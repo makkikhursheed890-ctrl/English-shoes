@@ -1,0 +1,200 @@
+<section class="es-faq" id="es-faq-{{ section.id }}">
+  <div class="es-faq__wrap">
+    {%- if section.settings.heading != blank -%}
+      <h2 class="es-faq__heading">{{ section.settings.heading }}</h2>
+    {%- endif -%}
+
+    <div class="es-faq__list" data-es-faq data-single="{{ section.settings.single_open }}">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign is_open = false
+          if section.settings.first_open and forloop.first
+            assign is_open = true
+          endif
+        -%}
+        <div class="es-faq__item{% if is_open %} is-open{% endif %}" {{ block.shopify_attributes }}>
+          <button
+            type="button"
+            class="es-faq__q"
+            id="es-faq-q-{{ block.id }}"
+            aria-expanded="{{ is_open }}"
+            aria-controls="es-faq-a-{{ block.id }}"
+          >
+            <span class="es-faq__q-text">{{ block.settings.question }}</span>
+            <span class="es-faq__icon" aria-hidden="true"><i></i><i></i></span>
+          </button>
+          <div class="es-faq__a" id="es-faq-a-{{ block.id }}" role="region" aria-labelledby="es-faq-q-{{ block.id }}">
+            <div class="es-faq__a-inner">
+              <div class="es-faq__a-body rte">{{ block.settings.answer }}</div>
+            </div>
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+<style>
+  #es-faq-{{ section.id }} {
+    --faq-q-bg: {{ section.settings.q_bg }};
+    --faq-q-color: {{ section.settings.q_color }};
+    --faq-a-color: {{ section.settings.a_color }};
+    --faq-btn-bg: {{ section.settings.btn_bg }};
+    --faq-btn-hover: {{ section.settings.btn_hover_bg }};
+    --faq-btn-icon: {{ section.settings.btn_icon }};
+    --faq-border: {{ section.settings.border_color }};
+    padding: {{ section.settings.pad_top }}px 20px {{ section.settings.pad_bottom }}px;
+    font-family: 'Poppins', sans-serif;
+  }
+  #es-faq-{{ section.id }} * { box-sizing: border-box; }
+  #es-faq-{{ section.id }} .es-faq__wrap { max-width: {{ section.settings.max_width }}px; margin: 0 auto; }
+  #es-faq-{{ section.id }} .es-faq__heading { font-size: 28px; font-weight: 600; color: var(--faq-q-color); text-align: center; margin: 0 0 30px; }
+
+  #es-faq-{{ section.id }} .es-faq__item { margin-bottom: 12px; }
+
+  /* Question bar */
+  #es-faq-{{ section.id }} .es-faq__q {
+    width: 100%; display: flex; align-items: stretch; justify-content: space-between;
+    background: var(--faq-q-bg); border: 0; padding: 0; margin: 0; cursor: pointer;
+    text-align: left; font-family: inherit; min-height: 43px;
+  }
+  #es-faq-{{ section.id }} .es-faq__q-text {
+    flex: 1; padding: 11px 24px; font-size: 14px; font-weight: 500; line-height: 21px; color: var(--faq-q-color);
+  }
+
+  /* Square +/- button */
+  #es-faq-{{ section.id }} .es-faq__icon {
+    position: relative; flex: 0 0 43px; width: 43px; background: var(--faq-btn-bg);
+    transition: background-color .3s ease;
+  }
+  #es-faq-{{ section.id }} .es-faq__q:hover .es-faq__icon { background: var(--faq-btn-hover); }
+  #es-faq-{{ section.id }} .es-faq__icon i {
+    position: absolute; top: 50%; left: 50%; width: 16px; height: 2px; margin: -1px 0 0 -8px;
+    background: var(--faq-btn-icon); transition: transform .3s ease, opacity .3s ease;
+  }
+  #es-faq-{{ section.id }} .es-faq__icon i:last-child { transform: rotate(90deg); }
+  #es-faq-{{ section.id }} .is-open .es-faq__icon i:last-child { transform: rotate(0deg); opacity: 0; }
+
+  /* Answer panel (smooth open/close) */
+  #es-faq-{{ section.id }} .es-faq__a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s ease; }
+  #es-faq-{{ section.id }} .is-open .es-faq__a { grid-template-rows: 1fr; }
+  #es-faq-{{ section.id }} .es-faq__a-inner { overflow: hidden; min-height: 0; }
+  #es-faq-{{ section.id }} .es-faq__a-body {
+    border: 1px solid var(--faq-border); border-top: 0;
+    padding: 20px 20px 1px; font-size: 14px; line-height: 24px; color: var(--faq-a-color);
+  }
+  #es-faq-{{ section.id }} .es-faq__a-body p { margin: 0 0 19px; }
+  #es-faq-{{ section.id }} .es-faq__a-body strong,
+  #es-faq-{{ section.id }} .es-faq__a-body b { font-weight: 600; }
+  #es-faq-{{ section.id }} .es-faq__a-body a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+  #es-faq-{{ section.id }} .es-faq__a-body a:hover { color: var(--faq-btn-hover); }
+  #es-faq-{{ section.id }} .es-faq__a-body ul,
+  #es-faq-{{ section.id }} .es-faq__a-body ol { margin: 0 0 19px; padding-left: 20px; }
+
+  #es-faq-{{ section.id }} .es-faq__q:focus-visible { outline: 2px solid var(--faq-btn-bg); outline-offset: 2px; }
+
+  @media (max-width: 768px) {
+    #es-faq-{{ section.id }} { padding-left: 15px; padding-right: 15px; }
+    #es-faq-{{ section.id }} .es-faq__q-text { padding: 10px 16px; font-size: 13.5px; }
+    #es-faq-{{ section.id }} .es-faq__a-body { padding: 16px 16px 1px; }
+  }
+  @media (max-width: 480px) {
+    #es-faq-{{ section.id }} .es-faq__item { margin-bottom: 10px; }
+    #es-faq-{{ section.id }} .es-faq__q-text { font-size: 13px; padding: 10px 12px; }
+    #es-faq-{{ section.id }} .es-faq__icon { flex-basis: 40px; width: 40px; }
+    #es-faq-{{ section.id }} .es-faq__a-body { font-size: 13px; line-height: 22px; padding: 14px 12px 1px; }
+    #es-faq-{{ section.id }} .es-faq__a-body p { margin-bottom: 14px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #es-faq-{{ section.id }} .es-faq__a,
+    #es-faq-{{ section.id }} .es-faq__icon i { transition: none; }
+  }
+</style>
+
+<script>
+  (function () {
+    var root = document.getElementById('es-faq-{{ section.id }}');
+    if (!root) return;
+    var list = root.querySelector('[data-es-faq]');
+    var single = list.getAttribute('data-single') === 'true';
+
+    function setState(item, open) {
+      item.classList.toggle('is-open', open);
+      item.querySelector('.es-faq__q').setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    list.addEventListener('click', function (e) {
+      var btn = e.target.closest('.es-faq__q');
+      if (!btn) return;
+      var item = btn.parentNode;
+      var willOpen = !item.classList.contains('is-open');
+      if (single && willOpen) {
+        list.querySelectorAll('.es-faq__item.is-open').forEach(function (o) { setState(o, false); });
+      }
+      setState(item, willOpen);
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "FAQ Accordion",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading (optional)" },
+    { "type": "checkbox", "id": "first_open", "label": "First FAQ open by default", "default": true },
+    { "type": "checkbox", "id": "single_open", "label": "Only one FAQ open at a time", "default": true },
+    { "type": "range", "id": "max_width", "label": "Max width", "min": 700, "max": 1400, "step": 20, "unit": "px", "default": 1140 },
+    { "type": "range", "id": "pad_top", "label": "Top padding", "min": 0, "max": 120, "step": 4, "unit": "px", "default": 68 },
+    { "type": "range", "id": "pad_bottom", "label": "Bottom padding", "min": 0, "max": 120, "step": 2, "unit": "px", "default": 78 },
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "q_bg", "label": "Question background", "default": "#f5f5f7" },
+    { "type": "color", "id": "q_color", "label": "Question text", "default": "#111111" },
+    { "type": "color", "id": "a_color", "label": "Answer text", "default": "#777777" },
+    { "type": "color", "id": "btn_bg", "label": "+/- button background", "default": "#111111" },
+    { "type": "color", "id": "btn_hover_bg", "label": "+/- button hover background", "default": "#8b1a1a" },
+    { "type": "color", "id": "btn_icon", "label": "+/- icon color", "default": "#ffffff" },
+    { "type": "color", "id": "border_color", "label": "Answer border", "default": "#efeff1" }
+  ],
+  "blocks": [
+    {
+      "type": "faq",
+      "name": "FAQ",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question", "default": "Your question here" },
+        { "type": "richtext", "id": "answer", "label": "Answer", "default": "<p>Your answer here.</p>" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "FAQ Accordion",
+      "blocks": [
+        {
+          "type": "faq",
+          "settings": {
+            "question": "How can i place order",
+            "answer": "<p>You can place an order on our website (or) you can call us on <a href=\"tel:061-6511850\">061-6511850</a> /<a href=\"tel:03006346442\">03006346442</a> to place an order over the phone.</p><p>Our working hours are as below:</p><p><strong>Customer Support</strong></p><p>Monday-Friday 9 AM to 6 PM</p><p><strong>Sales</strong><br>Monday-Sunday 9 AM to 11 PM</p>"
+          }
+        },
+        { "type": "faq", "settings": { "question": "How Long will it take for my order to be delivered?" } },
+        { "type": "faq", "settings": { "question": "How will my parcel be delivered?" } },
+        { "type": "faq", "settings": { "question": "Can I have my shoes delivered to an address other than my home address" } },
+        { "type": "faq", "settings": { "question": "what are the available payment methods?" } },
+        { "type": "faq", "settings": { "question": "Will i be Charged Sales Tax on my order?" } },
+        { "type": "faq", "settings": { "question": "Do you Store my payment information?" } },
+        { "type": "faq", "settings": { "question": "What if i have missed the delivery attempted by the courier?" } },
+        { "type": "faq", "settings": { "question": "i need the items by tomorrow for a special occasion-can you expedite/fast track my order?" } },
+        { "type": "faq", "settings": { "question": "What are the delivery Charges?" } },
+        { "type": "faq", "settings": { "question": "Can I get a Saturday delivery?" } },
+        { "type": "faq", "settings": { "question": "Can i track my order?" } },
+        { "type": "faq", "settings": { "question": "Can i make Changes to my order?" } },
+        { "type": "faq", "settings": { "question": "Can i cancel my order?" } },
+        { "type": "faq", "settings": { "question": "Whats other products does EnglisShoes sell online?" } },
+        { "type": "faq", "settings": { "question": "what are the alternative contact channels for EnglishshoesOnline" } },
+        { "type": "faq", "settings": { "question": "What is your Refund Policy?" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

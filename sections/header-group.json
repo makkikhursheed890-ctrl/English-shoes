@@ -1,0 +1,41 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "type": "header",
+  "name": "Header",
+  "sections": {
+    "header": {
+      "type": "es-header",
+      "settings": {
+        "logo": "shopify://shop_images/WhatsApp_Image_2026-08-15_at_7.21.28_PM.jpg",
+        "logo_width_desktop": 95,
+        "logo_width_mobile": 95,
+        "menu": "shoes-header-menu",
+        "highlight_titles": "New In, UP TO 70% OFF",
+        "drawer_title": "Menu",
+        "menu_font_size": 18,
+        "icon_size": 22,
+        "show_search": true,
+        "show_zero_badge": true,
+        "desktop_height": 120,
+        "mobile_height": 60,
+        "bg_color": "#ffffff",
+        "text_color": "#111111",
+        "accent_color": "#c8102e",
+        "border_color": "#FFF9F9",
+        "badge_color": "#000000",
+        "badge_text_color": "#ffffff"
+      }
+    }
+  },
+  "order": [
+    "header"
+  ]
+}

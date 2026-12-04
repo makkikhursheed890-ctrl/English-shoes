@@ -1,0 +1,47 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "type": "footer",
+  "name": "Footer",
+  "sections": {
+    "footer": {
+      "type": "es-footer",
+      "settings": {
+        "contact_title": "Get In Touch",
+        "address": "English Shoes Pakistan",
+        "email": "englishshoesonline@gmail.com",
+        "phone": "03006346442",
+        "facebook": "",
+        "twitter": "",
+        "instagram": "",
+        "pinterest": "",
+        "tiktok": "",
+        "menu1_title": "Categories",
+        "menu1": "footer-categories",
+        "menu2_title": "Information",
+        "menu2": "footer-information",
+        "menu3_title": "Useful links",
+        "menu3": "footer-useful-links",
+        "news_title": "Newsletter Signup",
+        "news_text": "Subscribe to our newsletter to get updates about new arrivals and amazing offers.",
+        "bg_color": "#f7f7f8",
+        "text_color": "#6b6b6b",
+        "heading_color": "#111111",
+        "accent_color": "#8b1a1a",
+        "btn_color": "#111111",
+        "btn_hover_color": "#8b1a1a",
+        "icon_hover_bg": "#8b1a1a"
+      }
+    }
+  },
+  "order": [
+    "footer"
+  ]
+}

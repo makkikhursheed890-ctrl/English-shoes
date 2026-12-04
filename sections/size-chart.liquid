@@ -1,0 +1,286 @@
+
+{% style %}
+  #size-chart-{{ section.id }} {
+    width: 100%;
+    box-sizing: border-box;
+    background: {{ section.settings.background }};
+    padding: 40px 20px 40px;
+    color: #111;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+
+  #size-chart-{{ section.id }} .sc-container {
+    max-width: 660px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  #size-chart-{{ section.id }} .sc-logo {
+    width: 94px;
+    height: 106px;
+    object-fit: contain;
+    display: block;
+    margin: 0 auto 46px;
+  }
+
+  #size-chart-{{ section.id }} .sc-tables {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 38px;
+    align-items: start;
+  }
+
+  #size-chart-{{ section.id }} .sc-group-title {
+    font-size: 38px;
+    line-height: 1.2;
+    font-weight: 400;
+    margin: 0 0 27px;
+    color: #111;
+  }
+
+  #size-chart-{{ section.id }} .sc-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 5px;
+    table-layout: fixed;
+  }
+
+  #size-chart-{{ section.id }} .sc-table td {
+    border: 1px solid #777;
+    height: 40px;
+    padding: 5px;
+    width: 50%;
+    font-size: 13px;
+    font-weight: 600;
+    color: #111;
+    text-align: center;
+    vertical-align: middle;
+  }
+
+  #size-chart-{{ section.id }} .sc-table td + td {
+    border-left: 2px solid #d1d1d1;
+  }
+
+  #size-chart-{{ section.id }} .sc-table thead td {
+    height: 40px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  #size-chart-{{ section.id }} .sc-contact {
+    margin-top: 48px;
+    font-size: 18px;
+    line-height: 1.5;
+    color: #111;
+  }
+
+  #size-chart-{{ section.id }} .sc-contact-text {
+    margin: 0 0 2px;
+  }
+
+  #size-chart-{{ section.id }} .sc-phone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    font-size: 18px;
+    font-weight: 700;
+    text-decoration: none;
+    color: #111;
+  }
+
+  #size-chart-{{ section.id }} .sc-phone svg {
+    width: 17px;
+    height: 17px;
+    fill: #650000;
+  }
+
+  #size-chart-{{ section.id }} .sc-bottom-line {
+    width: 75%;
+    height: 8px;
+    background: #650000;
+    margin: 7px auto 0;
+  }
+
+  @media screen and (max-width: 767px) {
+    #size-chart-{{ section.id }} {
+      padding: 30px 15px 40px;
+    }
+
+    #size-chart-{{ section.id }} .sc-container {
+      max-width: 100%;
+    }
+
+    #size-chart-{{ section.id }} .sc-logo {
+      width: 80px;
+      height: 90px;
+      margin-bottom: 35px;
+    }
+
+    #size-chart-{{ section.id }} .sc-tables {
+      gap: 12px;
+    }
+
+    #size-chart-{{ section.id }} .sc-group-title {
+      font-size: 25px;
+      margin-bottom: 20px;
+    }
+
+    #size-chart-{{ section.id }} .sc-table td {
+      font-size: 11px;
+      height: 36px;
+      padding: 3px 2px;
+    }
+
+    #size-chart-{{ section.id }} .sc-table thead td {
+      font-size: 10px;
+      height: 42px;
+    }
+
+    #size-chart-{{ section.id }} .sc-contact {
+      margin-top: 35px;
+      font-size: 16px;
+    }
+
+    #size-chart-{{ section.id }} .sc-phone {
+      font-size: 16px;
+    }
+
+    #size-chart-{{ section.id }} .sc-bottom-line {
+      width: 90%;
+      height: 6px;
+      margin-top: 8px;
+    }
+  }
+{% endstyle %}
+
+<section id="size-chart-{{ section.id }}">
+  <div class="sc-container">
+
+    {% if section.settings.logo != blank %}
+      <img
+        class="sc-logo"
+        src="{{ section.settings.logo | image_url: width: 300 }}"
+        alt="English Shoes"
+        width="94"
+        height="106"
+        loading="lazy"
+      >
+    {% endif %}
+
+    <div class="sc-tables">
+
+      <!-- GENTS SIZE CHART -->
+      <div class="sc-group">
+        <h2 class="sc-group-title">GENTS</h2>
+
+        {% assign gents_uk = '39,40,41,42,43,44,45' | split: ',' %}
+        {% assign gents_eur = '6,7,8,9,10,11,12' | split: ',' %}
+
+        <table class="sc-table">
+          <thead>
+            <tr>
+              <td>UK</td>
+              <td>EUR<br>ENGLISH SHOES</td>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for size in gents_uk %}
+              <tr>
+                <td>{{ size }}</td>
+                <td>{{ gents_eur[forloop.index0] }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- LADIES SIZE CHART -->
+      <div class="sc-group">
+        <h2 class="sc-group-title">LADIES</h2>
+
+        {% assign ladies_uk = '36,37,38,39,40,41,42' | split: ',' %}
+        {% assign ladies_eur = '6,7,8,9,10,11,12' | split: ',' %}
+
+        <table class="sc-table">
+          <thead>
+            <tr>
+              <td>UK</td>
+              <td>EUR<br>ENGLISH SHOES</td>
+            </tr>
+          </thead>
+
+          <tbody>
+            {% for size in ladies_uk %}
+              <tr>
+                <td>{{ size }}</td>
+                <td>{{ ladies_eur[forloop.index0] }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+    <!-- CONTACT INFORMATION -->
+    <div class="sc-contact">
+
+      <p class="sc-contact-text">
+        {{ section.settings.contact_text }}
+      </p>
+
+      <a
+        class="sc-phone"
+        href="tel:{{ section.settings.phone | remove: ' ' | remove: '-' }}"
+      >
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.56 3.58.56a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.19 2.46.56 3.58a1 1 0 01-.25 1.01l-2.19 2.2z"/>
+        </svg>
+
+        {{ section.settings.phone }}
+      </a>
+
+    </div>
+
+    <div class="sc-bottom-line"></div>
+
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "English Shoes Size Chart",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "English Shoes Logo"
+    },
+    {
+      "type": "text",
+      "id": "contact_text",
+      "label": "Contact Text",
+      "default": "For More Info Contact Us"
+    },
+    {
+      "type": "text",
+      "id": "phone",
+      "label": "Phone Number",
+      "default": "0300-6346442"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background Color",
+      "default": "#ffffff"
+    }
+  ],
+  "presets": [
+    {
+      "name": "English Shoes Size Chart"
+    }
+  ]
+}
+{% endschema %}

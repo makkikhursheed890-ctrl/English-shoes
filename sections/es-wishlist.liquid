@@ -1,0 +1,367 @@
+{%- comment -%}
+  ============================================================
+  English Shoes Wishlist Page  —  sections/es-wishlist.liquid
+  ------------------------------------------------------------
+  - Grey title banner ("Wishlist / View your wishlist products")
+  - Empty state (heart icon, heading, text, button)
+  - Product grid when items exist (read from localStorage)
+  - Hides floating WhatsApp icon + "Reviews" tab on THIS page only
+  ============================================================
+{%- endcomment -%}
+
+{%- liquid
+  assign key = section.settings.storage_key | default: 'es_wishlist'
+  assign banner_img = section.settings.banner_image
+  assign shop_url = section.settings.button_url | default: routes.all_products_collection_url
+-%}
+
+{%- if section.settings.hide_widgets -%}
+  {%- style -%}
+    .jdgm-revs-tab-btn,
+    [class*="jdgm-revs-tab"],
+    .jdgm-all-reviews-tab,
+    #wa-widget-send-button,
+    .wa__btn_popup,
+    .wa__popup_chat_box,
+    .whatsapp-float,
+    .whatsapp-button,
+    .whatsapp-chat,
+    .whatsapp-widget,
+    #whatsapp-chat-widget,
+    #whatsapp-widget,
+    #whatsapp-button,
+    .floating-whatsapp,
+    .eapps-whatsapp-chat { display: none !important; }
+  {%- endstyle -%}
+  {%- if section.settings.extra_selectors != blank -%}
+    {%- style -%}
+      {{ section.settings.extra_selectors | strip_html }} { display: none !important; }
+    {%- endstyle -%}
+  {%- endif -%}
+{%- endif -%}
+
+<noscript>
+  <style>.eswl[data-state="loading"] .eswl__empty { display: block !important; }</style>
+</noscript>
+
+<div
+  class="eswl"
+  data-es-wishlist
+  data-state="loading"
+  data-key="{{ key | escape }}"
+  data-money="{{ shop.money_format | escape }}"
+  data-currency="{{ cart.currency.iso_code }}"
+  data-hide-widgets="{{ section.settings.hide_widgets }}"
+  style="
+    --eswl-banner-bg: {{ section.settings.banner_bg }};
+    --eswl-banner-text: {{ section.settings.banner_text }};
+    --eswl-banner-h: {{ section.settings.banner_height }}px;
+    --eswl-accent: {{ section.settings.accent_color }};
+    --eswl-cols: {{ section.settings.columns_desktop }};
+    --eswl-cols-m: {{ section.settings.columns_mobile }};
+  "
+>
+  {%- comment -%} Banner {%- endcomment -%}
+  <div class="eswl__banner">
+    {%- if banner_img != blank -%}
+      {{ banner_img | image_url: width: 2000 | image_tag: class: 'eswl__banner-img', alt: '', loading: 'eager', widths: '800, 1200, 1600, 2000', sizes: '100vw' }}
+      <span class="eswl__banner-overlay" style="opacity: {{ section.settings.overlay_opacity | divided_by: 100.0 }};"></span>
+    {%- endif -%}
+    <div class="eswl__banner-inner">
+      <h1 class="eswl__title">{{ section.settings.title }}</h1>
+      {%- if section.settings.subtitle != blank -%}
+        <p class="eswl__subtitle">{{ section.settings.subtitle }}</p>
+      {%- endif -%}
+    </div>
+  </div>
+
+  <div class="eswl__body">
+    {%- comment -%} Product grid (filled by JS) {%- endcomment -%}
+    <div class="eswl__list" data-es-wl-list>
+      <ul class="eswl__grid" data-es-wl-grid></ul>
+      <div class="eswl__actions">
+        <button type="button" class="eswl__link-btn" data-es-wl-clear>Clear wishlist</button>
+      </div>
+    </div>
+
+    {%- comment -%} Empty state {%- endcomment -%}
+    <div class="eswl__empty" data-es-wl-empty>
+      <svg class="eswl__empty-icon" viewBox="0 0 160 130" fill="none" aria-hidden="true">
+        <path d="M60 114 22 70C8 52 12 28 30 18c14-8 30-4 40 8 4 5 8 7 10 7s6-2 10-7c9-11 24-15 37-8 8 5 13 12 13 22" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="116" cy="88" r="33" fill="#fff" stroke="currentColor" stroke-width="5"/>
+        <path d="m104 76 24 24M128 76l-24 24" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+      <h2 class="eswl__empty-title">{{ section.settings.empty_heading }}</h2>
+      <div class="eswl__empty-text">{{ section.settings.empty_text }}</div>
+      {%- if section.settings.button_label != blank -%}
+        <a class="eswl__btn" href="{{ shop_url }}">{{ section.settings.button_label }}</a>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .eswl { font-family: inherit; color: #1a1a1a; }
+  .eswl [hidden] { display: none !important; }
+
+  /* ---------- Banner ---------- */
+  .eswl__banner {
+    position: relative; display: flex; align-items: center; justify-content: center; text-align: center;
+    min-height: var(--eswl-banner-h); padding: 24px 20px; background: var(--eswl-banner-bg); color: var(--eswl-banner-text); overflow: hidden;
+  }
+  .eswl__banner-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .eswl__banner-overlay { position: absolute; inset: 0; background: #000; }
+  .eswl__banner-inner { position: relative; z-index: 1; }
+  .eswl__title { margin: 0; font-size: 20px; font-weight: 500; line-height: 1.3; letter-spacing: .01em; color: inherit; }
+  .eswl__subtitle { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: inherit; }
+
+  /* ---------- Body / states ---------- */
+  .eswl__body { max-width: 1400px; margin: 0 auto; padding: 0 24px; }
+  .eswl[data-state="loading"] .eswl__list,
+  .eswl[data-state="loading"] .eswl__empty,
+  .eswl[data-state="empty"] .eswl__list,
+  .eswl[data-state="list"] .eswl__empty { display: none; }
+  .eswl[data-state="loading"] .eswl__body { min-height: 360px; }
+
+  /* ---------- Empty state ---------- */
+  .eswl__empty { text-align: center; padding: clamp(60px, 10vw, 130px) 0 clamp(70px, 10vw, 140px); }
+  .eswl__empty-icon { width: 150px; height: auto; color: #e2e2e2; margin: 0 auto 36px; display: block; }
+  .eswl__empty-title { margin: 0 0 18px; font-size: clamp(24px, 3vw, 32px); font-weight: 600; line-height: 1.2; color: #1a1a1a; }
+  .eswl__empty-text { max-width: 520px; margin: 0 auto 30px; font-size: 14px; line-height: 1.8; color: #777; }
+  .eswl__empty-text p { margin: 0; }
+  .eswl__btn {
+    display: inline-block; padding: 14px 34px; background: #111; color: #fff; font-size: 13px; font-weight: 600;
+    letter-spacing: .08em; text-transform: uppercase; text-decoration: none; border: 1px solid #111;
+    transition: background .2s ease, color .2s ease;
+  }
+  .eswl__btn:hover { background: #fff; color: #111; }
+
+  /* ---------- Product grid ---------- */
+  .eswl__list { padding: 40px 0 70px; }
+  .eswl__grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px 20px; grid-template-columns: repeat(var(--eswl-cols), minmax(0, 1fr)); }
+  .eswl__card { position: relative; }
+  .eswl__media { position: relative; display: block; aspect-ratio: 4 / 5; background: #f4f4f4; overflow: hidden; }
+  .eswl__media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s ease; }
+  .eswl__card:hover .eswl__media img { transform: scale(1.04); }
+  .eswl__remove {
+    position: absolute; top: 10px; right: 10px; z-index: 2; width: 34px; height: 34px; border-radius: 50%;
+    background: #fff; color: #111; border: 0; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .15); transition: background .2s ease, color .2s ease;
+  }
+  .eswl__remove:hover { background: var(--eswl-accent); color: #fff; }
+  .eswl__remove svg { width: 14px; height: 14px; }
+  .eswl__badge { position: absolute; top: 10px; left: 10px; z-index: 1; padding: 3px 8px; background: var(--eswl-accent); color: #fff; font-size: 12px; font-weight: 600; }
+  .eswl__info { padding-top: 14px; text-align: center; }
+  .eswl__name { display: block; font-size: 14px; line-height: 1.4; color: #1a1a1a; text-decoration: none; }
+  .eswl__name:hover { color: var(--eswl-accent); }
+  .eswl__price { margin-top: 6px; font-size: 14px; font-weight: 600; color: var(--eswl-accent); }
+  .eswl__price s { margin-right: 6px; font-weight: 400; color: #999; }
+  .eswl__actions { text-align: center; margin-top: 36px; }
+  .eswl__link-btn { background: none; border: 0; padding: 0; font: inherit; font-size: 13px; color: #777; text-decoration: underline; cursor: pointer; }
+  .eswl__link-btn:hover { color: var(--eswl-accent); }
+  .eswl :focus-visible { outline: 2px solid var(--eswl-accent); outline-offset: 2px; }
+
+  @media (max-width: 989px) {
+    .eswl__body { padding: 0 14px; }
+    .eswl__grid { grid-template-columns: repeat(var(--eswl-cols-m), minmax(0, 1fr)); gap: 22px 12px; }
+    .eswl__empty-icon { width: 120px; }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    /* ---------- Hide floating WhatsApp / Reviews widgets (this page only) ---------- */
+    var WIDGET_SELECTOR = [
+      '[class*="whatsapp" i]', '[id*="whatsapp" i]', '[class*="wa-widget" i]', '[class*="wa__" i]',
+      'a[href*="wa.me"]', 'a[href*="api.whatsapp.com"]', 'a[href*="web.whatsapp.com"]',
+      '[class*="jdgm-revs-tab" i]', '[class*="jdgm-all-reviews" i]', '[class*="reviews-tab" i]'
+    ].join(',');
+
+    function sweepWidgets() {
+      document.querySelectorAll(WIDGET_SELECTOR).forEach(function (node) {
+        for (var n = node; n && n !== document.body; n = n.parentElement) {
+          if (n.classList && (n.classList.contains('shopify-section') || n.querySelector('.shopify-section'))) return;
+          if (window.getComputedStyle(n).position === 'fixed') {
+            if (!n.closest('.shopify-section')) n.style.setProperty('display', 'none', 'important');
+            return;
+          }
+        }
+      });
+    }
+
+    function watchWidgets() {
+      var timer;
+      var run = function () { clearTimeout(timer); timer = setTimeout(sweepWidgets, 150); };
+      sweepWidgets();
+      var observer = new MutationObserver(run);
+      observer.observe(document.body, { childList: true, subtree: true });
+      setTimeout(function () { observer.disconnect(); sweepWidgets(); }, 15000); /* apps load late; stop after 15s */
+    }
+
+    /* ---------- Wishlist ---------- */
+    function el(tag, cls, text) {
+      var n = document.createElement(tag);
+      if (cls) n.className = cls;
+      if (text != null) n.textContent = text;
+      return n;
+    }
+
+    function init(root) {
+      if (root.dataset.esReady) return;
+      root.dataset.esReady = '1';
+
+      var key = root.dataset.key;
+      var moneyFormat = root.dataset.money;
+      var currency = root.dataset.currency;
+      var grid = root.querySelector('[data-es-wl-grid]');
+      var clearBtn = root.querySelector('[data-es-wl-clear]');
+      var rootUrl = (window.Shopify && Shopify.routes && Shopify.routes.root) || '/';
+
+      if (root.dataset.hideWidgets === 'true') watchWidgets();
+
+      function read() {
+        try {
+          var raw = localStorage.getItem(key);
+          if (!raw) return [];
+          var data = JSON.parse(raw);
+          if (!Array.isArray(data)) return [];
+          return data.map(function (x) { return typeof x === 'string' ? x : (x && x.handle); }).filter(Boolean);
+        } catch (e) { return []; }
+      }
+      function write(list) {
+        try { localStorage.setItem(key, JSON.stringify(list)); } catch (e) {}
+        document.dispatchEvent(new CustomEvent('es-wishlist:change', { detail: { handles: list } }));
+      }
+      function money(cents) {
+        if (window.Shopify && typeof Shopify.formatMoney === 'function' && moneyFormat) return Shopify.formatMoney(cents, moneyFormat);
+        try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: currency || 'PKR', maximumFractionDigits: 0 }).format(cents / 100); }
+        catch (e) { return (cents / 100).toFixed(0); }
+      }
+      function imgUrl(src, w) { return src ? src + (src.indexOf('?') > -1 ? '&' : '?') + 'width=' + w : ''; }
+
+      function card(p) {
+        var li = el('li', 'eswl__card');
+        var url = rootUrl + 'products/' + p.handle;
+
+        var media = el('a', 'eswl__media');
+        media.href = url;
+        media.setAttribute('aria-label', p.title);
+        if (p.featured_image) {
+          var img = document.createElement('img');
+          img.src = imgUrl(p.featured_image, 600);
+          img.alt = p.title;
+          img.loading = 'lazy';
+          media.appendChild(img);
+        }
+        if (p.compare_at_price && p.compare_at_price > p.price) {
+          media.appendChild(el('span', 'eswl__badge', '-' + Math.round((1 - p.price / p.compare_at_price) * 100) + '%'));
+        }
+
+        var rm = el('button', 'eswl__remove');
+        rm.type = 'button';
+        rm.setAttribute('aria-label', 'Remove ' + p.title + ' from wishlist');
+        rm.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>';
+        rm.addEventListener('click', function () {
+          write(read().filter(function (h) { return h !== p.handle; }));
+          li.remove();
+          if (!grid.children.length) root.dataset.state = 'empty';
+        });
+
+        var info = el('div', 'eswl__info');
+        var name = el('a', 'eswl__name', p.title);
+        name.href = url;
+        var price = el('div', 'eswl__price');
+        if (p.compare_at_price && p.compare_at_price > p.price) price.appendChild(el('s', null, money(p.compare_at_price)));
+        price.appendChild(document.createTextNode(money(p.price)));
+        info.appendChild(name);
+        info.appendChild(price);
+
+        li.appendChild(media);
+        li.appendChild(rm);
+        li.appendChild(info);
+        return li;
+      }
+
+      var handles = read();
+      if (!handles.length) { root.dataset.state = 'empty'; }
+      else {
+        Promise.all(handles.map(function (h) {
+          return fetch(rootUrl + 'products/' + encodeURIComponent(h) + '.js', { headers: { Accept: 'application/json' } })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .catch(function () { return null; });
+        })).then(function (products) {
+          var valid = products.filter(Boolean);
+          if (valid.length !== handles.length) write(valid.map(function (p) { return p.handle; })); /* drop deleted products */
+          if (!valid.length) { root.dataset.state = 'empty'; return; }
+          valid.forEach(function (p) { grid.appendChild(card(p)); });
+          root.dataset.state = 'list';
+        });
+      }
+
+      if (clearBtn) clearBtn.addEventListener('click', function () {
+        write([]);
+        grid.innerHTML = '';
+        root.dataset.state = 'empty';
+      });
+    }
+
+    function boot() { document.querySelectorAll('[data-es-wishlist]').forEach(init); }
+    boot();
+    document.addEventListener('shopify:section:load', boot);
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "English Shoes Wishlist",
+  "class": "es-wishlist-section",
+  "settings": [
+    { "type": "header", "content": "Banner" },
+    { "type": "text", "id": "title", "label": "Title", "default": "Wishlist" },
+    { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "View your wishlist products" },
+    { "type": "image_picker", "id": "banner_image", "label": "Banner image (optional)" },
+    { "type": "range", "id": "overlay_opacity", "label": "Image overlay", "min": 0, "max": 80, "step": 5, "unit": "%", "default": 40 },
+    { "type": "color", "id": "banner_bg", "label": "Banner background", "default": "#757575" },
+    { "type": "color", "id": "banner_text", "label": "Banner text", "default": "#ffffff" },
+    { "type": "range", "id": "banner_height", "label": "Banner height", "min": 100, "max": 320, "step": 10, "unit": "px", "default": 150 },
+
+    { "type": "header", "content": "Empty state" },
+    { "type": "text", "id": "empty_heading", "label": "Heading", "default": "Wishlist is empty." },
+    {
+      "type": "richtext",
+      "id": "empty_text",
+      "label": "Text",
+      "default": "<p>You don't have any products in the wishlist yet.<br>You will find a lot of interesting products on our \"Shop\" page.</p>"
+    },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Return to shop" },
+    { "type": "url", "id": "button_url", "label": "Button link", "info": "Leave empty to use the all-products page." },
+
+    { "type": "header", "content": "Products" },
+    { "type": "text", "id": "storage_key", "label": "Wishlist storage key", "default": "es_wishlist", "info": "The browser localStorage key holding a list of product handles. Change it to match your wishlist button/app." },
+    { "type": "range", "id": "columns_desktop", "label": "Columns (desktop)", "min": 2, "max": 5, "step": 1, "default": 4 },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Columns (mobile)",
+      "options": [
+        { "value": "1", "label": "1" },
+        { "value": "2", "label": "2" }
+      ],
+      "default": "2"
+    },
+    { "type": "color", "id": "accent_color", "label": "Accent color", "default": "#c8102e" },
+
+    { "type": "header", "content": "Floating widgets" },
+    { "type": "checkbox", "id": "hide_widgets", "label": "Hide WhatsApp icon & Reviews tab on this page", "default": true },
+    {
+      "type": "textarea",
+      "id": "extra_selectors",
+      "label": "Extra CSS selectors to hide (optional)",
+      "info": "Comma separated, e.g. #my-chat-button, .some-widget. Use this if a widget is still visible."
+    }
+  ],
+  "presets": [
+    { "name": "English Shoes Wishlist" }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,1201 @@
+{%- comment -%}
+  ============================================================
+  English Shoes Header  —  sections/es-header.liquid
+  ------------------------------------------------------------
+  Desktop : Logo (left) | Menu (center) | Search, Cart (right)
+  Mobile  : Toggle button (left) | Logo (center) | Icons (right)
+  Drawer  : Slides in from the left, "+" accordions, black close tab
+  Uploads : Logo, Mobile logo, Toggle icon, Close icon (Theme editor)
+  Menu    : Supports 3 levels (dropdown + side flyout on desktop)
+  ============================================================
+{%- endcomment -%}
+
+{%- liquid
+  assign menu = section.settings.menu
+  assign logo = section.settings.logo
+  assign logo_m = section.settings.mobile_logo
+  assign toggle_img = section.settings.toggle_icon
+  assign close_img = section.settings.close_icon
+  assign highlight = ',' | append: section.settings.highlight_titles | replace: ', ', ',' | replace: ' ,', ',' | append: ',' | downcase
+  assign drawer_title = section.settings.drawer_title | default: 'Menu'
+-%}
+
+{%- style -%}
+  #shopify-section-{{ section.id }} {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 1000;
+    align-self: start;
+  }
+{%- endstyle -%}
+
+<svg class="esh__icon-sprite" aria-hidden="true" focusable="false">
+  <symbol id="icon-h-search" viewBox="0 0 18 19" fill="none">
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M11.03 11.68A5.784 5.784 0 112.85 3.5a5.784 5.784 0 018.18 8.18zm.26 1.12a6.78 6.78 0 11.72-.7l5.4 5.4a.5.5 0 11-.71.7l-5.41-5.4z" fill="currentColor"/>
+  </symbol>
+  <symbol id="icon-h-heart" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+  </symbol>
+  <symbol id="icon-h-cart" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="9" cy="21" r="1"/>
+    <circle cx="20" cy="21" r="1"/>
+    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+  </symbol>
+</svg>
+
+<div
+  class="esh-root"
+  data-es-header
+  data-show-zero="{{ section.settings.show_zero_badge }}"
+  style="
+    --esh-bg: {{ section.settings.bg_color }};
+    --esh-text: {{ section.settings.text_color }};
+    --esh-accent: {{ section.settings.accent_color }};
+    --esh-border: {{ section.settings.border_color }};
+    --esh-badge: {{ section.settings.badge_color }};
+    --esh-badge-text: {{ section.settings.badge_text_color }};
+    --esh-logo-d: {{ section.settings.logo_width_desktop }}px;
+    --esh-logo-m: {{ section.settings.logo_width_mobile }}px;
+    --esh-icon: {{ section.settings.icon_size }}px;
+    --esh-font: {{ section.settings.menu_font_size }}px;
+    --esh-h-d: {{ section.settings.desktop_height }}px;
+    --esh-h-m: {{ section.settings.mobile_height }}px;
+  "
+>
+  <div class="esh">
+    <div class="esh__bar">
+      {%- comment -%} Mobile toggle button (hidden on desktop) {%- endcomment -%}
+      <button
+        type="button"
+        class="esh__btn esh__toggle"
+        data-es-open
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="esd-{{ section.id }}"
+      >
+        {%- if toggle_img != blank -%}
+          {{ toggle_img | image_url: width: 96 | image_tag: class: 'esh__icon-img', alt: '', loading: 'eager' }}
+        {%- else -%}
+          <svg
+            class="esh__toggle-svg"
+            xmlns="http://www.w3.org/2000/svg"
+            width="30"
+            height="16"
+            viewBox="0 0 30 16"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <rect width="30" height="1.5"></rect>
+            <rect y="7" width="20" height="1.5"></rect>
+            <rect y="14" width="30" height="1.5"></rect>
+          </svg>
+        {%- endif -%}
+      </button>
+
+      {%- comment -%} Logo {%- endcomment -%}
+      <a
+        class="esh__logo{% if logo_m != blank and logo != blank %} esh__logo--swap{% endif %}"
+        href="{{ routes.root_url }}"
+        aria-label="{{ shop.name | escape }}"
+      >
+        {%- if logo != blank -%}
+          {{
+            logo
+            | image_url: width: 480
+            | image_tag:
+              class: 'esh__logo-img esh__logo-img--d',
+              alt: shop.name,
+              loading: 'eager',
+              fetchpriority: 'high'
+          }}
+          {%- if logo_m != blank -%}
+            {{
+              logo_m
+              | image_url: width: 480
+              | image_tag:
+                class: 'esh__logo-img esh__logo-img--m',
+                alt: shop.name,
+                loading: 'eager',
+                fetchpriority: 'high'
+            }}
+          {%- endif -%}
+        {%- else -%}
+          <span class="esh__logo-text">{{ shop.name }}</span>
+        {%- endif -%}
+      </a>
+
+      {%- comment -%} Desktop navigation {%- endcomment -%}
+      <nav class="esh__nav" aria-label="Main navigation">
+        <ul class="esh__list">
+          {%- for link in menu.links -%}
+            {%- liquid
+              assign needle = ',' | append: link.title | strip | downcase | append: ','
+              assign is_hl = false
+              if highlight contains needle
+                assign is_hl = true
+              endif
+              assign link_title = link.title | strip | downcase
+              assign show_chev = false
+              if link.links.size > 0 or link_title == 'the big formal sale'
+                assign show_chev = true
+              endif
+            -%}
+            <li class="esh__item{% if link.links.size > 0 %} has-sub{% endif %}">
+              <a
+                href="{{ link.url }}"
+                class="esh__link{% if is_hl %} is-hl{% endif %}"
+                {% if link.current %}
+                  aria-current="page"
+                {% endif %}
+                {% if link.links.size > 0 %}
+                  aria-haspopup="true"
+                {% endif %}
+              >
+                <span>{{ link.title }}</span>
+                {%- if show_chev -%}
+                  <svg
+                    class="esh__chev"
+                    viewBox="0 0 12 12"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.3"
+                    aria-hidden="true"
+                  >
+                    <path d="M2.5 4.5 6 8l3.5-3.5"/>
+                  </svg>
+                {%- endif -%}
+              </a>
+
+              {%- if link.links.size > 0 -%}
+                <div class="esh__panel">
+                  <ul class="esh__cols">
+                    {%- for child in link.links -%}
+                      <li class="esh__col{% if child.links.size > 0 %} has-fly{% endif %}">
+                        <a
+                          href="{{ child.url }}"
+                          class="esh__sublink"
+                          {% if child.links.size > 0 %}
+                            aria-haspopup="true"
+                          {% endif %}
+                        >
+                          <span>{{ child.title }}</span>
+                          {%- if child.links.size > 0 -%}
+                            <svg
+                              class="esh__arrow"
+                              viewBox="0 0 12 12"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="1.3"
+                              aria-hidden="true"
+                            >
+                              <path d="M2.5 4.5 6 8l3.5-3.5"/>
+                            </svg>
+                          {%- endif -%}
+                        </a>
+                        {%- if child.links.size > 0 -%}
+                          <ul class="esh__subsub">
+                            {%- for grand in child.links -%}
+                              <li>
+                                <a href="{{ grand.url }}">{{ grand.title }}</a>
+                              </li>
+                            {%- endfor -%}
+                          </ul>
+                        {%- endif -%}
+                      </li>
+                    {%- endfor -%}
+                  </ul>
+                </div>
+              {%- endif -%}
+            </li>
+          {%- endfor -%}
+        </ul>
+      </nav>
+
+      {%- comment -%} Icons {%- endcomment -%}
+      <div class="esh__icons">
+        {%- if section.settings.show_search -%}
+          <button type="button" class="esh__btn" data-es-search-toggle aria-label="Search" aria-expanded="false">
+            <svg
+              class="t4s-icon t4s-icon--search esh__svg-icon"
+              aria-hidden="true"
+              focusable="false"
+              role="presentation"
+            >
+              <use href="#icon-h-search"></use>
+            </svg>
+          </button>
+        {%- endif -%}
+
+        <a
+          class="esh__btn esh__wishlist"
+          href="{{ routes.root_url }}pages/about-us?view=wishlist"
+          aria-label="Wishlist"
+        >
+          <svg class="t4s-icon t4s-icon--heart esh__svg-icon" aria-hidden="true" focusable="false" role="presentation">
+            <use href="#icon-h-heart"></use>
+          </svg>
+          <span
+            class="esh__badge"
+            data-es-wishlist-count
+            {% if section.settings.show_zero_badge == false %}
+              hidden
+            {% endif %}
+            >0</span
+          >
+        </a>
+
+        <a class="esh__btn" href="{{ routes.cart_url }}" aria-label="Cart">
+          <svg class="t4s-icon t4s-icon--cart esh__svg-icon" aria-hidden="true" focusable="false" role="presentation">
+            <use href="#icon-h-cart"></use>
+          </svg>
+          <span
+            class="esh__badge"
+            data-es-cart-count
+            {% if cart.item_count == 0 and section.settings.show_zero_badge == false %}
+              hidden
+            {% endif %}
+          >
+            {{- cart.item_count -}}
+          </span>
+        </a>
+      </div>
+    </div>
+
+    {%- comment -%} Search panel {%- endcomment -%}
+    {%- if section.settings.show_search -%}
+      <div class="esh__search" data-es-search hidden>
+        <form action="{{ routes.search_url }}" method="get" role="search" class="esh__search-form">
+          <input
+            type="search"
+            name="q"
+            placeholder="Search for shoes…"
+            autocomplete="off"
+            aria-label="Search"
+            data-es-search-input
+          >
+          <button type="submit" aria-label="Submit search">
+            <svg
+              class="esh__svg"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/>
+            </svg>
+          </button>
+        </form>
+      </div>
+    {%- endif -%}
+  </div>
+
+  {%- comment -%} Mobile drawer {%- endcomment -%}
+  <div class="esd" id="esd-{{ section.id }}" data-es-drawer aria-hidden="true">
+    <div class="esd__overlay" data-es-close></div>
+    <div class="esd__panel" role="dialog" aria-modal="true" aria-label="{{ drawer_title | escape }}" tabindex="-1">
+      <div class="esd__head">{{ drawer_title }}</div>
+
+      <ul class="esd__list">
+        {%- for link in menu.links -%}
+          {%- liquid
+            assign needle = ',' | append: link.title | strip | downcase | append: ','
+            assign is_hl = false
+            if highlight contains needle
+              assign is_hl = true
+            endif
+          -%}
+          <li class="esd__item">
+            <div class="esd__row">
+              <a href="{{ link.url }}" class="esd__link{% if is_hl %} is-hl{% endif %}">{{ link.title }}</a>
+              {%- if link.links.size > 0 -%}
+                <button
+                  type="button"
+                  class="esd__plus"
+                  data-es-acc
+                  aria-expanded="false"
+                  aria-controls="esd-{{ section.id }}-{{ forloop.index }}"
+                  aria-label="Show {{ link.title | escape }} submenu"
+                >
+                  <i></i>
+                </button>
+              {%- endif -%}
+            </div>
+
+            {%- if link.links.size > 0 -%}
+              <div class="esd__sub" id="esd-{{ section.id }}-{{ forloop.index }}">
+                <div class="esd__sub-inner">
+                  <ul class="esd__list esd__list--sub">
+                    {%- assign parent_index = forloop.index -%}
+                    {%- for child in link.links -%}
+                      <li class="esd__item">
+                        <div class="esd__row">
+                          <a href="{{ child.url }}" class="esd__link">{{ child.title }}</a>
+                          {%- if child.links.size > 0 -%}
+                            <button
+                              type="button"
+                              class="esd__plus"
+                              data-es-acc
+                              aria-expanded="false"
+                              aria-controls="esd-{{ section.id }}-{{ parent_index }}-{{ forloop.index }}"
+                              aria-label="Show {{ child.title | escape }} submenu"
+                            >
+                              <i></i>
+                            </button>
+                          {%- endif -%}
+                        </div>
+                        {%- if child.links.size > 0 -%}
+                          <div class="esd__sub" id="esd-{{ section.id }}-{{ parent_index }}-{{ forloop.index }}">
+                            <div class="esd__sub-inner">
+                              <ul class="esd__list esd__list--sub esd__list--deep">
+                                {%- for grand in child.links -%}
+                                  <li class="esd__item">
+                                    <div class="esd__row">
+                                      <a href="{{ grand.url }}" class="esd__link">{{ grand.title }}</a>
+                                    </div>
+                                  </li>
+                                {%- endfor -%}
+                              </ul>
+                            </div>
+                          </div>
+                        {%- endif -%}
+                      </li>
+                    {%- endfor -%}
+                  </ul>
+                </div>
+              </div>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    </div>
+
+    <button type="button" class="esd__close" data-es-close aria-label="Close menu">
+      {%- if close_img != blank -%}
+        {{ close_img | image_url: width: 96 | image_tag: class: 'esh__icon-img', alt: '', loading: 'lazy' }}
+      {%- else -%}
+        <svg
+          class="esh__svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M5 5l14 14M19 5 5 19"/>
+        </svg>
+      {%- endif -%}
+    </button>
+  </div>
+</div>
+
+{% stylesheet %}
+  .esh-root {
+    font-family: inherit;
+  }
+  .esh-root [hidden] {
+    display: none !important;
+  }
+  .esh-root ul {
+    list-style: none;
+    margin: 0;
+    padding: 0 15px;
+  }
+  .esh-root a {
+    text-decoration: none;
+    color: inherit;
+  }
+  .esh-root button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+  html.esh-lock {
+    overflow: hidden;
+  }
+
+  /* ---------- Bar ---------- */
+  .esh {
+    position: relative;
+    background: var(--esh-bg);
+    color: var(--esh-text);
+    border-top: 1px solid var(--esh-border);
+    border-bottom: 1px solid var(--esh-border);
+    transition: box-shadow 0.25s ease;
+  }
+
+  .esh__bar {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    height: 124px;
+    min-height: var(--esh-h-d);
+    margin: 0 auto;
+    padding: 0 15px 0 25px;
+  }
+
+  /* ---------- Logo ---------- */
+  .esh__logo {
+    display: inline-flex;
+    align-items: center;
+  }
+  .esh__logo-img {
+    display: block;
+    width: var(--esh-logo-d);
+    padding: 5px 0;
+    height: auto;
+    max-width: none;
+  }
+  .esh__logo-img--m {
+    display: none;
+  }
+  .esh__logo-text {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  /* ---------- Desktop nav ---------- */
+  .esh__nav {
+    display: flex;
+    justify-content: center;
+    align-self: stretch;
+    max-width: 1240px;
+    width: 100%;
+    margin: auto;
+  }
+  .esh__list {
+    display: flex;
+    align-items: stretch;
+
+  }
+  .esh__item {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .esh__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding:5px 17.500px;
+    font-family: 'Libre Baskerville';
+    font-size: var(--esh-font);
+    font-weight: 600;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    transition: color 0.2s ease;
+  }
+  .esh__link:hover,
+  .esh__item:focus-within > .esh__link {
+    color: var(--esh-accent);
+  }
+  .esh__link.is-hl,
+  .esd__link.is-hl {
+    color: var(--esh-accent);
+  }
+  .esh__link[aria-current='page'] span {
+    box-shadow: 0 1px 0 currentColor;
+  }
+  .esh__chev {
+    width: 10px;
+    height: 10px;
+    opacity: 0.6;
+  }
+
+  /* Dropdown panels */
+  .esh__panel {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    min-width: 230px;
+    transform: translate(-50%, 8px);
+    background: var(--esh-bg);
+    border: 1px solid var(--esh-border);
+    border-top: 0;
+    box-shadow: 0 18px 38px rgba(0, 0, 0, 0.1);
+    padding: 14px 0;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s 0.2s;
+    z-index: 10;
+  }
+  .esh__item:hover > .esh__panel,
+  .esh__item:focus-within > .esh__panel {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+    transition-delay: 0s;
+  }
+
+  /* Level 2 list */
+  .esh__cols {
+    display: block;
+  }
+  .esh__col {
+    position: relative;
+  }
+  .esh__sublink {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 9px 24px;
+    font-family: 'Libre Baskerville';
+    font-size: calc(var(--esh-font) - 1px);
+    white-space: nowrap;
+    transition: color 0.2s ease;
+  }
+  .esh__col:hover > .esh__sublink,
+  .esh__col:focus-within > .esh__sublink {
+    color: var(--esh-accent);
+  }
+  .esh__arrow {
+    width: 10px;
+    height: 10px;
+    flex: none;
+    opacity: 0.55;
+    transform: rotate(-90deg);
+  }
+
+  /* Level 3 flyout (opens to the right on hover) */
+  .esh__col.has-fly > .esh__subsub {
+    position: absolute;
+    top: -14px;
+    left: 100%;
+    min-width: 230px;
+    padding: 14px 0;
+    background: var(--esh-bg);
+    border: 1px solid var(--esh-border);
+    box-shadow: 0 18px 38px rgba(0, 0, 0, 0.1);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(8px);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s 0.2s;
+  }
+  .esh__col.has-fly:hover > .esh__subsub,
+  .esh__col.has-fly:focus-within > .esh__subsub {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(0);
+    transition-delay: 0s;
+  }
+  .esh__subsub a {
+    display: block;
+    padding: 9px 24px;
+    font-family: 'Libre Baskerville';
+    font-size: calc(var(--esh-font) - 1px);
+    white-space: nowrap;
+    transition: color 0.2s ease;
+  }
+  .esh__subsub a:hover {
+    color: var(--esh-accent);
+  }
+
+  /* ---------- Icons ---------- */
+  .esh__icons {
+    display: flex;
+    align-items: center;
+
+    justify-self: end;
+  }
+  .esh__btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    transition: color 0.2s ease;
+  }
+  .esh__btn:hover {
+    background: transparent;
+    color: var(--esh-accent);
+  }
+  .esh__svg,
+  .esh__icon-img {
+    width: var(--esh-icon);
+    height: var(--esh-icon);
+    display: block;
+    object-fit: contain;
+  }
+  .esh__toggle-svg {
+    display: block;
+    width: 30px;
+    height: 16px;
+  }
+  .esh__svg-icon {
+    display: block;
+    width: var(--esh-icon);
+    height: var(--esh-icon);
+    transition: transform 0.2s ease;
+  }
+  .esh__btn:hover .esh__svg-icon {
+    transform: scale(1.12);
+  }
+  .esh__icon-sprite {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .esh__badge {
+    position: absolute;
+    top: 4px;
+    right: 3px;
+    padding: 0 4px;
+    box-shadow: 1px 1px 3px #0000004d;
+    border-radius: 9px;
+    background: var(--esh-badge);
+    color: var(--esh-badge-text);
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 15px;
+    text-align: center;
+  }
+  .esh__toggle {
+    display: none;
+  }
+  .esh-root :focus-visible {
+    outline: 2px solid var(--esh-accent);
+    outline-offset: 2px;
+  }
+
+  /* ---------- Search ---------- */
+  .esh__search {
+    border-top: 1px solid var(--esh-border);
+    background: var(--esh-bg);
+  }
+  .esh__search-form {
+    display: flex;
+    align-items: center;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 14px 20px;
+    gap: 8px;
+  }
+  .esh__search-form input {
+    flex: 1;
+    min-width: 0;
+    height: 44px;
+    padding: 0 16px;
+    font: inherit;
+    font-size: 15px;
+    color: inherit;
+    border: 1px solid var(--esh-border);
+    border-radius: 22px;
+    background: transparent;
+  }
+  .esh__search-form button {
+    width: 44px;
+    height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ---------- Drawer (mobile only) ---------- */
+  .esd {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    visibility: hidden;
+    transition: visibility 0s 0.3s;
+  }
+  .esd.is-open {
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  .esd__overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .esd.is-open .esd__overlay {
+    opacity: 1;
+  }
+  .esd__panel {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: min(84vw, 340px);
+    background: #fff;
+    color: #111;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transform: translateX(-100%);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .esd.is-open .esd__panel {
+    transform: translateX(0);
+  }
+  .esd__close {
+    position: absolute;
+    top: 0;
+    left: min(84vw, 340px);
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #111;
+    color: #fff;
+    z-index: 2;
+    transform: translateX(-100%);
+    opacity: 0;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+  }
+  .esd.is-open .esd__close {
+    transform: translateX(0);
+    opacity: 1;
+  }
+  .esd__head {
+    padding: 16px 20px;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--esh-border);
+  }
+  .esd__item {
+    border-bottom: 1px solid var(--esh-border);
+  }
+  .esd__row {
+    display: flex;
+    align-items: stretch;
+  }
+  .esd__link {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    min-height: 50px;
+    padding: 0 20px;
+    font-family: 'Libre Baskerville';
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+  }
+  .esd__plus {
+    position: relative;
+    width: 52px;
+    flex: none;
+    border-left: 1px solid var(--esh-border);
+  }
+  .esd__plus i::before,
+  .esd__plus i::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    background: #444;
+    transition: transform 0.25s ease;
+  }
+  .esd__plus i::before {
+    width: 12px;
+    height: 1.5px;
+    margin: -0.75px 0 0 -6px;
+  }
+  .esd__plus i::after {
+    width: 1.5px;
+    height: 12px;
+    margin: -6px 0 0 -0.75px;
+  }
+  .esd__plus[aria-expanded='true'] i::after {
+    transform: rotate(90deg);
+  }
+  .esd__sub {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.3s ease;
+  }
+  .esd__sub.is-open {
+    grid-template-rows: 1fr;
+  }
+  .esd__sub-inner {
+    overflow: hidden;
+    background: #fafafa;
+  }
+  .esd__list--sub .esd__item:last-child {
+    border-bottom: 0;
+  }
+  .esd__list--sub > .esd__item > .esd__row > .esd__link {
+    padding-left: 32px;
+    font-size: 13.5px;
+  }
+  .esd__list--deep > .esd__item > .esd__row > .esd__link {
+    padding-left: 46px;
+    font-size: 13px;
+    opacity: 0.85;
+  }
+
+  @media (min-width: 1200px) and (max-width: 1499px) {
+    .esh__bar {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+    .esh__nav {
+      min-width: 0;
+    }
+    .esh__list {
+      padding-inline: 0;
+    }
+    .esh__link {
+      padding-inline: 7px;
+      font-size: calc(var(--esh-font) - 1px);
+      letter-spacing: 0;
+    }
+  }
+
+  /* ---------- Mobile layout ---------- */
+  @media (max-width: 1199px) {
+    .esh__bar {
+      grid-template-columns: 1fr auto 1fr;
+      height: 106px;
+      min-height: var(--esh-h-m);
+      padding: 0 10px;
+      column-gap: 8px;
+    }
+    .esh__nav {
+      display: none;
+    }
+    .esh__toggle {
+      display: inline-flex;
+      justify-self: start;
+    }
+    .esh__logo {
+      justify-self: center;
+    }
+    .esh__logo-img {
+      width: var(--esh-logo-m);
+    }
+    .esh__logo--swap .esh__logo-img--d {
+      display: none;
+    }
+    .esh__logo--swap .esh__logo-img--m {
+      display: block;
+    }
+    .esh__icons {
+      gap: 0;
+    }
+    .esh__wishlist {
+      display: none;
+    }
+    .esh__btn {
+      width: 38px;
+      height: 38px;
+    }
+  }
+  @media (min-width: 1200px) {
+    .esd {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .esh-root *,
+    .esh-root *::before,
+    .esh-root *::after {
+      transition-duration: 0.01ms !important;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function () {
+    function init(root) {
+      if (root.dataset.esReady) return;
+      root.dataset.esReady = '1';
+
+      var html = document.documentElement;
+      var header = root.querySelector('.esh');
+      var drawer = root.querySelector('[data-es-drawer]');
+      var panel = drawer && drawer.querySelector('.esd__panel');
+      var openBtn = root.querySelector('[data-es-open]');
+      var searchBtn = root.querySelector('[data-es-search-toggle]');
+      var searchBox = root.querySelector('[data-es-search]');
+      var searchInput = root.querySelector('[data-es-search-input]');
+      var showZero = root.dataset.showZero === 'true';
+      var desktop = window.matchMedia('(min-width: 990px)');
+
+      /* ----- Drawer ----- */
+      function openDrawer() {
+        drawer.classList.add('is-open');
+        drawer.setAttribute('aria-hidden', 'false');
+        openBtn.setAttribute('aria-expanded', 'true');
+        html.classList.add('esh-lock');
+        setTimeout(function () {
+          panel.focus({ preventScroll: true });
+        }, 50);
+      }
+      function closeDrawer() {
+        if (!drawer.classList.contains('is-open')) return;
+        drawer.classList.remove('is-open');
+        drawer.setAttribute('aria-hidden', 'true');
+        openBtn.setAttribute('aria-expanded', 'false');
+        html.classList.remove('esh-lock');
+        openBtn.focus({ preventScroll: true });
+      }
+      if (openBtn && drawer) {
+        openBtn.addEventListener('click', openDrawer);
+        drawer.querySelectorAll('[data-es-close]').forEach(function (el) {
+          el.addEventListener('click', closeDrawer);
+        });
+      }
+
+      /* ----- Accordions ----- */
+      root.querySelectorAll('[data-es-acc]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var target = document.getElementById(btn.getAttribute('aria-controls'));
+          if (!target) return;
+          var open = btn.getAttribute('aria-expanded') === 'true';
+          btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+          target.classList.toggle('is-open', !open);
+        });
+      });
+
+      /* ----- Search ----- */
+      function toggleSearch(force) {
+        if (!searchBox) return;
+        var show = typeof force === 'boolean' ? force : searchBox.hidden;
+        searchBox.hidden = !show;
+        searchBtn.setAttribute('aria-expanded', String(show));
+        if (show && searchInput) searchInput.focus();
+      }
+      if (searchBtn)
+        searchBtn.addEventListener('click', function () {
+          toggleSearch();
+        });
+
+      /* ----- Keyboard: ESC + focus trap ----- */
+      root.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          if (drawer && drawer.classList.contains('is-open')) closeDrawer();
+          else if (searchBox && !searchBox.hidden) {
+            toggleSearch(false);
+            searchBtn.focus();
+          }
+        }
+        if (e.key === 'Tab' && drawer && drawer.classList.contains('is-open')) {
+          var f = drawer.querySelectorAll('a[href], button:not([disabled])');
+          if (!f.length) return;
+          var first = f[0],
+            last = f[f.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      });
+
+      /* ----- Close drawer when resized to desktop ----- */
+      var onChange = function (e) {
+        if (e.matches) {
+          drawer.classList.remove('is-open');
+          html.classList.remove('esh-lock');
+        }
+      };
+      if (desktop.addEventListener) desktop.addEventListener('change', onChange);
+
+      /* ----- Shadow on scroll ----- */
+      var onScroll = function () {
+        header.classList.toggle('is-scrolled', window.scrollY > 4);
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+
+      /* ----- Live cart count ----- */
+      function refreshCart() {
+        var url = ((window.Shopify && Shopify.routes && Shopify.routes.root) || '/') + 'cart.js';
+        fetch(url, { headers: { Accept: 'application/json' } })
+          .then(function (r) {
+            return r.json();
+          })
+          .then(function (cart) {
+            root.querySelectorAll('[data-es-cart-count]').forEach(function (el) {
+              el.textContent = cart.item_count;
+              el.hidden = !showZero && cart.item_count === 0;
+            });
+          })
+          .catch(function () {});
+      }
+      window.addEventListener('pageshow', function (e) {
+        if (e.persisted) refreshCart();
+      });
+      document.addEventListener('cart:updated', refreshCart);
+      document.addEventListener('cart:refresh', refreshCart);
+
+      /* ----- Live wishlist count ----- */
+      function refreshWishlist() {
+        var count = 0;
+        if (typeof window.ESWishlistCount === 'number') {
+          count = window.ESWishlistCount;
+        } else {
+          try {
+            var items = JSON.parse(localStorage.getItem('es_wishlist') || 'null');
+            count = Array.isArray(items)
+              ? items.length
+              : parseInt(localStorage.getItem('esh-wishlist-count') || '0', 10) || 0;
+          } catch (error) {}
+        }
+        root.querySelectorAll('[data-es-wishlist-count]').forEach(function (el) {
+          el.textContent = count;
+          el.hidden = !showZero && count === 0;
+        });
+      }
+      window.addEventListener('pageshow', function () {
+        refreshWishlist();
+      });
+      document.addEventListener('wishlist:updated', refreshWishlist);
+      document.addEventListener('wishlist:refresh', refreshWishlist);
+      document.addEventListener('es-wishlist:change', refreshWishlist);
+      document.addEventListener('es:wishlist:update', function (event) {
+        if (event.detail && typeof event.detail.count === 'number') {
+          window.ESWishlistCount = event.detail.count;
+        }
+        refreshWishlist();
+      });
+      refreshWishlist();
+
+    }
+
+    function boot() {
+      document.querySelectorAll('[data-es-header]').forEach(init);
+    }
+    boot();
+    document.addEventListener('shopify:section:load', boot);
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "English Shoes Header",
+  "class": "es-header-section",
+  "tag": "header",
+  "settings": [
+    { "type": "header", "content": "Logo" },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo",
+      "info": "Upload PNG/SVG/WebP. Recommended height: 120px or more."
+    },
+    {
+      "type": "image_picker",
+      "id": "mobile_logo",
+      "label": "Mobile logo (optional)",
+      "info": "If empty, the main logo is used on mobile."
+    },
+    {
+      "type": "range",
+      "id": "logo_width_desktop",
+      "label": "Logo width (desktop)",
+      "min": 50,
+      "max": 250,
+      "step": 5,
+      "unit": "px",
+      "default": 110
+    },
+    {
+      "type": "range",
+      "id": "logo_width_mobile",
+      "label": "Logo width (mobile)",
+      "min": 40,
+      "max": 160,
+      "step": 5,
+      "unit": "px",
+      "default": 70
+    },
+
+    { "type": "header", "content": "Menu" },
+    { "type": "link_list", "id": "menu", "label": "Menu", "default": "main-menu" },
+    {
+      "type": "text",
+      "id": "highlight_titles",
+      "label": "Highlighted menu items (accent color)",
+      "info": "Comma separated. Must match the menu item titles.",
+      "default": "New In, UP TO 70% OFF"
+    },
+    { "type": "text", "id": "drawer_title", "label": "Mobile menu title", "default": "Menu" },
+    {
+      "type": "range",
+      "id": "menu_font_size",
+      "label": "Menu font size",
+      "min": 12,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+
+    { "type": "header", "content": "Mobile toggle & close icons" },
+    {
+      "type": "image_picker",
+      "id": "toggle_icon",
+      "label": "Toggle (hamburger) icon",
+      "info": "Optional. Square PNG/SVG, transparent background."
+    },
+    {
+      "type": "image_picker",
+      "id": "close_icon",
+      "label": "Close icon",
+      "info": "Optional. Shown on the black close tab, use a white icon."
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "label": "Icon size",
+      "min": 16,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 22
+    },
+
+    { "type": "header", "content": "Header icons" },
+    { "type": "checkbox", "id": "show_search", "label": "Show search", "default": true },
+    { "type": "checkbox", "id": "show_zero_badge", "label": "Show cart badge when cart is empty", "default": true },
+
+    { "type": "header", "content": "Layout" },
+    {
+      "type": "range",
+      "id": "desktop_height",
+      "label": "Header height (desktop)",
+      "min": 60,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 76
+    },
+    {
+      "type": "range",
+      "id": "mobile_height",
+      "label": "Header height (mobile)",
+      "min": 48,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 60
+    },
+
+    { "type": "header", "content": "Colors" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#ffffff" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#111111" },
+    { "type": "color", "id": "accent_color", "label": "Accent (highlighted items, hover)", "default": "#c8102e" },
+    { "type": "color", "id": "border_color", "label": "Border", "default": "#ececec" },
+    { "type": "color", "id": "badge_color", "label": "Cart badge background", "default": "#000000" },
+    { "type": "color", "id": "badge_text_color", "label": "Cart badge text", "default": "#ffffff" }
+  ],
+  "presets": [{ "name": "English Shoes Header" }]
+}
+{% endschema %}

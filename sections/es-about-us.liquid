@@ -1,0 +1,144 @@
+{% style %}
+  #who-we-are-{{ section.id }} {
+    width: 100%;
+    box-sizing: border-box;
+    background: #ffffff;
+    padding: 62px 20px 100px;
+    color: #858585;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+
+  #who-we-are-{{ section.id }} .who-we-are__container {
+    max-width: 1180px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  #who-we-are-{{ section.id }} .who-we-are__subheading {
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1.6;
+    margin: 0 0 22px;
+    color: #858585;
+  }
+
+  #who-we-are-{{ section.id }} .who-we-are__text {
+    font-size: 14px;
+    line-height: 1.7;
+    font-weight: 400;
+    color: #858585;
+    margin: 0 0 20px;
+  }
+
+  #who-we-are-{{ section.id }} .who-we-are__text strong {
+    font-weight: 700;
+  }
+
+  #who-we-are-{{ section.id }} .who-we-are__offer {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #858585;
+    margin: 20px 0 22px;
+  }
+
+  #who-we-are-{{ section.id }} .who-we-are__offer strong {
+    font-weight: 700;
+    color: #777777;
+  }
+
+  #who-we-are-{{ section.id }} .who-we-are__heading {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 40px;
+    line-height: 1.3;
+    font-weight: 700;
+    font-style: italic;
+    color: #191919;
+    margin: 0;
+  }
+
+  #who-we-are-{{ section.id }} .who-we-are__description {
+    font-size: 14px;
+    line-height: 1.7;
+    font-weight: 400;
+    color: #858585;
+    margin: 0;
+  }
+
+  @media screen and (max-width: 767px) {
+    #who-we-are-{{ section.id }} {
+      padding: 35px 18px 55px;
+    }
+
+    #who-we-are-{{ section.id }} .who-we-are__subheading {
+      margin-bottom: 18px;
+    }
+
+    #who-we-are-{{ section.id }} .who-we-are__text {
+      font-size: 13px;
+      line-height: 1.7;
+    }
+
+    #who-we-are-{{ section.id }} .who-we-are__offer {
+      font-size: 13px;
+    }
+
+    #who-we-are-{{ section.id }} .who-we-are__heading {
+      font-size: 27px;
+      line-height: 1.3;
+    }
+
+    #who-we-are-{{ section.id }} .who-we-are__description {
+      font-size: 13px;
+      line-height: 1.7;
+    }
+  }
+{% endstyle %}
+
+<section id="who-we-are-{{ section.id }}">
+  <div class="who-we-are__container">
+    <p class="who-we-are__subheading">
+      Who We Are?
+    </p>
+
+    <p class="who-we-are__text">
+      We <strong>ENGLISH SHOES</strong> venture to create with passion and artistry.
+      Our enthusiasm for the amelioration of our skill of the arts of footwear
+      construction leads us to combine shades of elegance with high brow hues
+      and we follow our heart to create the most versatile yet nonchalant designs.
+      Being footwear maestros we try our best to add tinges of every occasion to
+      our articles, whether they due formal events, casual kicks, wedding or party
+      wear etc.
+    </p>
+
+    <div class="who-we-are__offer">
+      We offer:<br>
+      <strong>High Quality Men, Women and Kids Footwear</strong>
+    </div>
+
+    <h2 class="who-we-are__heading">
+      ENGLISH SHOES is a Best Online Shoes Shopping Store and premium brand,
+      rendering footwear since 1990
+    </h2>
+
+    <p class="who-we-are__description">
+      to its valuable customers with our comfortable yet eye catching footwear
+      made with incomparable leathers and bags capuche in the most vibrant colours
+      combined with luxurious fabric, our brand keeps in view the multi faced
+      lifestyle and offices affordable prices. The best part about us is it that
+      as the new trends sets, our brand evolves according providing our customers
+      with what they desire to wear, treasuring Men, Women and kids collection.
+    </p>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Who We Are",
+  "settings": [],
+  "presets": [
+    {
+      "name": "Who We Are"
+    }
+  ]
+}
+{% endschema %}
