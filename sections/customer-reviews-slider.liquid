@@ -1,0 +1,693 @@
+
+{% style %}
+  #CR-{{ section.id }} {
+    background: {{ section.settings.background }};
+    padding: {{ section.settings.padding_top }}px 20px {{ section.settings.padding_bottom }}px;
+    overflow: hidden;
+  }
+
+  #CR-{{ section.id }} .cr-container {
+    max-width: {{ section.settings.container_width }}px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  /* Heading */
+
+  #CR-{{ section.id }} .cr-header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  #CR-{{ section.id }} .cr-heading {
+    margin: 0 0 8px;
+    font-size: {{ section.settings.heading_size }}px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: {{ section.settings.heading_color }};
+  }
+
+  #CR-{{ section.id }} .cr-rating-summary {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    color: {{ section.settings.summary_color }};
+  }
+
+  #CR-{{ section.id }} .cr-summary-stars {
+    color: {{ section.settings.star_color }};
+    font-size: 21px;
+    letter-spacing: -2px;
+  }
+
+  /* Slider */
+
+  #CR-{{ section.id }} .cr-slider-wrapper {
+    position: relative;
+    padding: 0 45px;
+  }
+
+  #CR-{{ section.id }} .cr-track {
+    display: flex;
+    gap: {{ section.settings.card_gap }}px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #CR-{{ section.id }} .cr-track::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Review Card */
+
+  #CR-{{ section.id }} .cr-card {
+    flex: 0 0 calc((100% - ({{ section.settings.columns_desktop }} - 1) * {{ section.settings.card_gap }}px) / {{ section.settings.columns_desktop }});
+    min-width: 0;
+    background: {{ section.settings.card_background }};
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    scroll-snap-align: start;
+  }
+
+  #CR-{{ section.id }} .cr-image {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    background: #f1f1f1;
+  }
+
+  #CR-{{ section.id }} .cr-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  #CR-{{ section.id }} .cr-image-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #CR-{{ section.id }} .cr-image-placeholder svg {
+    width: 50%;
+    height: 50%;
+  }
+
+  #CR-{{ section.id }} .cr-content {
+    flex: 1;
+    min-height: {{ section.settings.content_height }}px;
+    padding: 17px 14px 15px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  #CR-{{ section.id }} .cr-review-text {
+    color: {{ section.settings.review_color }};
+    font-size: {{ section.settings.review_size }}px;
+    line-height: 1.3;
+    margin: 0;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    white-space: pre-line;
+  }
+
+  #CR-{{ section.id }} .cr-stars {
+    color: {{ section.settings.star_color }};
+    font-size: 29px;
+    line-height: 1;
+    letter-spacing: 1px;
+    margin: 12px 0;
+  }
+
+  #CR-{{ section.id }} .cr-customer-name {
+    color: {{ section.settings.name_color }};
+    font-size: {{ section.settings.name_size }}px;
+    font-weight: 700;
+    margin: 0 0 15px;
+  }
+
+  #CR-{{ section.id }} .cr-product-name {
+    color: {{ section.settings.product_color }};
+    font-size: {{ section.settings.product_size }}px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 100%;
+  }
+
+  /* Navigation Arrows */
+
+  #CR-{{ section.id }} .cr-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 38px;
+    height: 50px;
+    border: none;
+    background: transparent;
+    color: {{ section.settings.arrow_color }};
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 3;
+    padding: 0;
+  }
+
+  #CR-{{ section.id }} .cr-arrow svg {
+    width: 30px;
+    height: 30px;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    fill: none;
+  }
+
+  #CR-{{ section.id }} .cr-arrow--prev {
+    left: 0;
+  }
+
+  #CR-{{ section.id }} .cr-arrow--next {
+    right: 0;
+  }
+
+  #CR-{{ section.id }} .cr-arrow:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+
+  @media screen and (max-width: 749px) {
+    #CR-{{ section.id }} {
+      padding-left: 12px;
+      padding-right: 12px;
+    }
+
+    #CR-{{ section.id }} .cr-heading {
+      font-size: {{ section.settings.mobile_heading_size }}px;
+    }
+
+    #CR-{{ section.id }} .cr-header {
+      margin-bottom: 25px;
+    }
+
+    #CR-{{ section.id }} .cr-slider-wrapper {
+      padding: 0 30px;
+    }
+
+    #CR-{{ section.id }} .cr-card {
+      flex: 0 0 calc((100% - 12px) / 2);
+    }
+
+    #CR-{{ section.id }} .cr-track {
+      gap: 12px;
+    }
+
+    #CR-{{ section.id }} .cr-content {
+      padding: 13px 8px;
+      min-height: 225px;
+    }
+
+    #CR-{{ section.id }} .cr-review-text {
+      font-size: 12px;
+    }
+
+    #CR-{{ section.id }} .cr-stars {
+      font-size: 23px;
+      margin: 10px 0;
+    }
+
+    #CR-{{ section.id }} .cr-customer-name {
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    #CR-{{ section.id }} .cr-product-name {
+      font-size: 10px;
+    }
+
+    #CR-{{ section.id }} .cr-arrow {
+      width: 27px;
+    }
+
+    #CR-{{ section.id }} .cr-arrow svg {
+      width: 23px;
+      height: 23px;
+    }
+  }
+{% endstyle %}
+
+<section id="CR-{{ section.id }}">
+  <div class="cr-container">
+
+    <!-- Heading -->
+    <div class="cr-header">
+
+      <h2 class="cr-heading">
+        {{ section.settings.heading }}
+      </h2>
+
+      {% if section.settings.show_rating %}
+        <div class="cr-rating-summary">
+
+          <span class="cr-summary-stars">★★★★★</span>
+
+          <span>
+            {{ section.settings.rating_value }}
+          </span>
+
+          <span>★</span>
+
+          <span>
+            ({{ section.settings.total_reviews }})
+          </span>
+
+        </div>
+      {% endif %}
+
+    </div>
+
+    <!-- Reviews Slider -->
+    <div class="cr-slider-wrapper">
+
+      {% if section.settings.show_arrows %}
+        <button
+          type="button"
+          class="cr-arrow cr-arrow--prev"
+          aria-label="Previous reviews"
+          data-cr-prev
+        >
+          <svg viewBox="0 0 24 24">
+            <path d="M15 4L7 12L15 20"/>
+          </svg>
+        </button>
+      {% endif %}
+
+      <div class="cr-track" data-cr-track>
+
+        {% for block in section.blocks %}
+
+          <div class="cr-card" {{ block.shopify_attributes }}>
+
+            <!-- Customer Image -->
+            <div class="cr-image">
+
+              {% if block.settings.review_image != blank %}
+
+                {{
+                  block.settings.review_image
+                  | image_url: width: 600
+                  | image_tag:
+                    loading: 'lazy',
+                    alt: block.settings.customer_name
+                }}
+
+              {% else %}
+
+                <div class="cr-image-placeholder">
+                  {{ 'product-1' | placeholder_svg_tag }}
+                </div>
+
+              {% endif %}
+
+            </div>
+
+            <!-- Review Content -->
+            <div class="cr-content">
+
+              <p class="cr-review-text">
+                {{ block.settings.review_text }}
+              </p>
+
+              {% if block.settings.show_stars %}
+                <div class="cr-stars">
+                  ★★★★★
+                </div>
+              {% endif %}
+
+              <h3 class="cr-customer-name">
+                {{ block.settings.customer_name }}
+              </h3>
+
+              {% if block.settings.product_name != blank %}
+                <div class="cr-product-name">
+                  {{ block.settings.product_name }}
+                </div>
+              {% endif %}
+
+            </div>
+
+          </div>
+
+        {% endfor %}
+
+      </div>
+
+      {% if section.settings.show_arrows %}
+        <button
+          type="button"
+          class="cr-arrow cr-arrow--next"
+          aria-label="Next reviews"
+          data-cr-next
+        >
+          <svg viewBox="0 0 24 24">
+            <path d="M9 4L17 12L9 20"/>
+          </svg>
+        </button>
+      {% endif %}
+
+    </div>
+
+  </div>
+</section>
+
+<script>
+  (() => {
+    const section = document.getElementById('CR-{{ section.id }}');
+
+    if (!section || section.dataset.initialized === 'true') return;
+
+    section.dataset.initialized = 'true';
+
+    const track = section.querySelector('[data-cr-track]');
+    const prev = section.querySelector('[data-cr-prev]');
+    const next = section.querySelector('[data-cr-next]');
+
+    if (!track) return;
+
+    function updateArrows() {
+      if (!prev || !next) return;
+
+      const maxScroll = track.scrollWidth - track.clientWidth;
+
+      prev.disabled = track.scrollLeft <= 2;
+      next.disabled = track.scrollLeft >= maxScroll - 2;
+    }
+
+    function moveSlider(direction) {
+      const card = track.querySelector('.cr-card');
+
+      if (!card) return;
+
+      const gap = parseFloat(getComputedStyle(track).gap) || 0;
+      const amount = card.getBoundingClientRect().width + gap;
+
+      track.scrollBy({
+        left: direction * amount,
+        behavior: 'smooth'
+      });
+    }
+
+    if (prev) {
+      prev.addEventListener('click', () => moveSlider(-1));
+    }
+
+    if (next) {
+      next.addEventListener('click', () => moveSlider(1));
+    }
+
+    track.addEventListener('scroll', updateArrows, { passive: true });
+
+    window.addEventListener('resize', updateArrows);
+
+    updateArrows();
+
+    if (window.Shopify && Shopify.designMode) {
+      document.addEventListener('shopify:section:load', updateArrows);
+    }
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Customer Reviews Slider",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Customers are saying"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "label": "Show Overall Rating",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "rating_value",
+      "label": "Rating",
+      "default": "4.77"
+    },
+    {
+      "type": "text",
+      "id": "total_reviews",
+      "label": "Total Reviews",
+      "default": "803"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Desktop Cards Visible",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "Show Navigation Arrows",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Layout Settings"
+    },
+    {
+      "type": "range",
+      "id": "container_width",
+      "label": "Container Width",
+      "min": 800,
+      "max": 1600,
+      "step": 50,
+      "default": 1100
+    },
+    {
+      "type": "range",
+      "id": "card_gap",
+      "label": "Card Gap",
+      "min": 5,
+      "max": 40,
+      "step": 1,
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "content_height",
+      "label": "Review Content Height",
+      "min": 180,
+      "max": 350,
+      "step": 5,
+      "default": 250
+    },
+    {
+      "type": "header",
+      "content": "Heading Settings"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "label": "Desktop Heading Size",
+      "min": 20,
+      "max": 45,
+      "step": 1,
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "mobile_heading_size",
+      "label": "Mobile Heading Size",
+      "min": 18,
+      "max": 30,
+      "step": 1,
+      "default": 24
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading Color",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "summary_color",
+      "label": "Rating Text Color",
+      "default": "#111111"
+    },
+    {
+      "type": "header",
+      "content": "Review Settings"
+    },
+    {
+      "type": "range",
+      "id": "review_size",
+      "label": "Review Text Size",
+      "min": 11,
+      "max": 20,
+      "step": 1,
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "name_size",
+      "label": "Customer Name Size",
+      "min": 11,
+      "max": 20,
+      "step": 1,
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "product_size",
+      "label": "Product Name Size",
+      "min": 9,
+      "max": 16,
+      "step": 1,
+      "default": 12
+    },
+    {
+      "type": "color",
+      "id": "review_color",
+      "label": "Review Text Color",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "name_color",
+      "label": "Customer Name Color",
+      "default": "#111111"
+    },
+    {
+      "type": "color",
+      "id": "product_color",
+      "label": "Product Name Color",
+      "default": "#888888"
+    },
+    {
+      "type": "color",
+      "id": "star_color",
+      "label": "Star Color",
+      "default": "#168C7A"
+    },
+    {
+      "type": "header",
+      "content": "Card Settings"
+    },
+    {
+      "type": "color",
+      "id": "card_background",
+      "label": "Card Background",
+      "default": "#F8F8F8"
+    },
+    {
+      "type": "color",
+      "id": "arrow_color",
+      "label": "Arrow Color",
+      "default": "#000000"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Section Background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top Padding",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 50
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom Padding",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 40
+    }
+  ],
+  "blocks": [
+    {
+      "type": "review",
+      "name": "Customer Review",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "review_image",
+          "label": "Customer Review Image"
+        },
+        {
+          "type": "textarea",
+          "id": "review_text",
+          "label": "Review Text",
+          "default": "Excellent quality and finishing. Highly recommended!"
+        },
+        {
+          "type": "text",
+          "id": "customer_name",
+          "label": "Customer Name",
+          "default": "Customer Name"
+        },
+        {
+          "type": "text",
+          "id": "product_name",
+          "label": "Product Name",
+          "default": "Product Name"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_stars",
+          "label": "Show 5 Stars",
+          "default": true
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Customer Reviews Slider",
+      "blocks": [
+        {
+          "type": "review"
+        },
+        {
+          "type": "review"
+        },
+        {
+          "type": "review"
+        },
+        {
+          "type": "review"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,387 @@
+
+{% style %}
+  #CC-{{ section.id }} {
+    width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    box-sizing: border-box;
+    background: {{ section.settings.background }};
+    padding: {{ section.settings.padding_top }}px 20px {{ section.settings.padding_bottom }}px;
+  }
+
+  #CC-{{ section.id }} .cc-container {
+    width: 100%;
+    max-width: {{ section.settings.max_width }}px;
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+
+  #CC-{{ section.id }} .cc-grid {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat({{ section.settings.columns_desktop }}, minmax(0, 1fr));
+    gap: {{ section.settings.gap }}px;
+    justify-content: center;
+    box-sizing: border-box;
+  }
+
+  #CC-{{ section.id }} .cc-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    text-decoration: none;
+    color: inherit;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  #CC-{{ section.id }} .cc-image {
+    width: min({{ section.settings.image_size }}px, 100%);
+    max-width: 100%;
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    overflow: hidden;
+    border: {{ section.settings.border_width }}px solid {{ section.settings.border_color }};
+    flex-shrink: 0;
+    box-sizing: border-box;
+  }
+
+  #CC-{{ section.id }} .cc-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.4s ease;
+  }
+
+  #CC-{{ section.id }} .cc-item:hover .cc-image img {
+    transform: scale(1.06);
+  }
+
+  #CC-{{ section.id }} .cc-placeholder {
+    width: 100%;
+    height: 100%;
+    background: #f4eee7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #CC-{{ section.id }} .cc-placeholder svg {
+    width: 45%;
+    height: 45%;
+  }
+
+  #CC-{{ section.id }} .cc-title {
+    max-width: 100%;
+    margin-top: {{ section.settings.title_spacing }}px;
+    color: {{ section.settings.text_color }};
+    font-size: {{ section.settings.font_size }}px;
+    font-weight: {{ section.settings.font_weight }};
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  @media screen and (max-width: 749px) {
+    #CC-{{ section.id }} {
+      padding-left: 15px;
+      padding-right: 15px;
+    }
+
+    #CC-{{ section.id }} .cc-grid {
+      grid-template-columns: repeat({{ section.settings.columns_mobile }}, minmax(0, 1fr));
+      gap: 25px 12px;
+    }
+
+    #CC-{{ section.id }} .cc-image {
+      width: min({{ section.settings.mobile_image_size }}px, 100%);
+    }
+
+    #CC-{{ section.id }} .cc-title {
+      font-size: {{ section.settings.mobile_font_size }}px;
+    }
+  }
+{% endstyle %}
+
+<section id="CC-{{ section.id }}">
+  <div class="cc-container">
+    <div class="cc-grid">
+
+      {% for block in section.blocks %}
+        {% assign collection = block.settings.collection %}
+
+        {% if collection != blank %}
+          <a
+            href="{{ collection.url }}"
+            class="cc-item"
+            {{ block.shopify_attributes }}
+          >
+            <div class="cc-image">
+              {% if block.settings.custom_image != blank %}
+                {{
+                  block.settings.custom_image
+                  | image_url: width: 600
+                  | image_tag:
+                    loading: 'lazy',
+                    alt: collection.title
+                }}
+              {% elsif collection.featured_image != blank %}
+                {{
+                  collection.featured_image
+                  | image_url: width: 600
+                  | image_tag:
+                    loading: 'lazy',
+                    alt: collection.title
+                }}
+              {% else %}
+                <div class="cc-placeholder">
+                  {{ 'collection-1' | placeholder_svg_tag }}
+                </div>
+              {% endif %}
+            </div>
+
+            <div class="cc-title">
+              {% if block.settings.custom_title != blank %}
+                {{ block.settings.custom_title }}
+              {% else %}
+                {{ collection.title }}
+              {% endif %}
+            </div>
+          </a>
+        {% endif %}
+
+      {% endfor %}
+
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Collection Circles",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout Settings"
+    },
+    {
+      "type": "range",
+      "id": "max_width",
+      "label": "Container Width",
+      "min": 600,
+      "max": 1800,
+      "step": 50,
+      "default": 1200,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Desktop Columns",
+      "min": 2,
+      "max": 8,
+      "step": 1,
+      "default": 5
+    },
+    {
+      "type": "range",
+      "id": "columns_mobile",
+      "label": "Mobile Columns",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Desktop Gap",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "default": 30,
+      "unit": "px"
+    },
+    {
+      "type": "header",
+      "content": "Image Settings"
+    },
+    {
+      "type": "range",
+      "id": "image_size",
+      "label": "Desktop Image Size",
+      "min": 80,
+      "max": 300,
+      "step": 10,
+      "default": 200,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mobile_image_size",
+      "label": "Mobile Image Size",
+      "min": 60,
+      "max": 180,
+      "step": 5,
+      "default": 120,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "border_width",
+      "label": "Image Border Width",
+      "min": 0,
+      "max": 5,
+      "step": 1,
+      "default": 2,
+      "unit": "px"
+    },
+    {
+      "type": "color",
+      "id": "border_color",
+      "label": "Image Border Color",
+      "default": "#7D171B"
+    },
+    {
+      "type": "header",
+      "content": "Title Settings"
+    },
+    {
+      "type": "range",
+      "id": "font_size",
+      "label": "Desktop Font Size",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "default": 16,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "mobile_font_size",
+      "label": "Mobile Font Size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "default": 13,
+      "unit": "px"
+    },
+    {
+      "type": "select",
+      "id": "font_weight",
+      "label": "Font Weight",
+      "options": [
+        {
+          "value": "400",
+          "label": "Normal"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semi Bold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        }
+      ],
+      "default": "500"
+    },
+    {
+      "type": "range",
+      "id": "title_spacing",
+      "label": "Image to Title Spacing",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "default": 18,
+      "unit": "px"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Title Color",
+      "default": "#9B4249"
+    },
+    {
+      "type": "header",
+      "content": "Section Settings"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top Padding",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 45,
+      "unit": "px"
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom Padding",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "default": 45,
+      "unit": "px"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "collection_item",
+      "name": "Collection",
+      "settings": [
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "Select Collection"
+        },
+        {
+          "type": "image_picker",
+          "id": "custom_image",
+          "label": "Custom Image (Optional)"
+        },
+        {
+          "type": "text",
+          "id": "custom_title",
+          "label": "Custom Title (Optional)"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection Circles",
+      "blocks": [
+        {
+          "type": "collection_item"
+        },
+        {
+          "type": "collection_item"
+        },
+        {
+          "type": "collection_item"
+        },
+        {
+          "type": "collection_item"
+        },
+        {
+          "type": "collection_item"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

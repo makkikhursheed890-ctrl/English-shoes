@@ -14,9 +14,436 @@
       "settings": {
         "image": "shopify://shop_images/WhatsApp_Image_2026-11-18_at_12.50.16_PM_1.jpg"
       }
+    },
+    "top_picks_rLNUYB": {
+      "type": "top-picks",
+      "name": "Top Picks",
+      "settings": {
+        "heading": "Top Picks",
+        "collection": "top-picks",
+        "limit": 4,
+        "columns": 4,
+        "btn_bg": "#1f1f1f",
+        "btn_text_color": "#ffffff",
+        "btn_hover_bg": "#8b0000",
+        "btn_hover_icon": "#ffffff",
+        "badge_color": "#8b0000",
+        "pt": 40,
+        "pb": 40
+      }
+    },
+    "homepage_banner_tK974y": {
+      "type": "homepage-banner",
+      "name": "Homepage banner",
+      "settings": {
+        "image": "shopify://shop_images/WhatsApp_Image_2026-11-05_at_12.36.02_PM.jpg"
+      }
+    },
+    "collection_circles_RD4qH7": {
+      "type": "collection-circles",
+      "blocks": {
+        "collection_item_8yPg3k": {
+          "type": "collection_item",
+          "settings": {
+            "collection": "peshawari-chappal",
+            "custom_title": ""
+          }
+        },
+        "collection_item_DAQLVQ": {
+          "type": "collection_item",
+          "settings": {
+            "collection": "sandal",
+            "custom_title": ""
+          }
+        },
+        "collection_item_npjYGV": {
+          "type": "collection_item",
+          "settings": {
+            "collection": "slipper",
+            "custom_title": ""
+          }
+        },
+        "collection_item_JxETYb": {
+          "type": "collection_item",
+          "settings": {
+            "collection": "sandal-1",
+            "custom_title": ""
+          }
+        },
+        "collection_item_epWM4d": {
+          "type": "collection_item",
+          "settings": {
+            "collection": "slipper-1",
+            "custom_title": ""
+          }
+        },
+        "collection_item_EpRbTc": {
+          "type": "collection_item",
+          "settings": {
+            "collection": "",
+            "custom_title": ""
+          }
+        }
+      },
+      "block_order": [
+        "collection_item_8yPg3k",
+        "collection_item_DAQLVQ",
+        "collection_item_npjYGV",
+        "collection_item_JxETYb",
+        "collection_item_epWM4d",
+        "collection_item_EpRbTc"
+      ],
+      "name": "Collection Circles",
+      "settings": {
+        "max_width": 1200,
+        "columns_desktop": 5,
+        "columns_mobile": 2,
+        "gap": 30,
+        "image_size": 200,
+        "mobile_image_size": 120,
+        "border_width": 2,
+        "border_color": "#7d171b",
+        "font_size": 16,
+        "mobile_font_size": 13,
+        "font_weight": "500",
+        "title_spacing": 18,
+        "text_color": "#9b4249",
+        "background": "#ffffff",
+        "padding_top": 45,
+        "padding_bottom": 45
+      }
+    },
+    "featured_collection_products_bTyL4q": {
+      "type": "featured-collection-products",
+      "name": "Featured Collection Grid",
+      "settings": {
+        "collection": "gents-footwear",
+        "heading": "Gents Footwear New Arrival",
+        "show_view_all": true,
+        "view_all_text": "View All",
+        "products_limit": 4,
+        "columns_desktop": 4,
+        "columns_mobile": "2",
+        "image_ratio": "3 / 4",
+        "image_fit": "cover",
+        "image_radius": 5,
+        "show_sale_badge": true,
+        "badge_background": "#8f0000",
+        "badge_text": "#ffffff",
+        "show_variant_images": true,
+        "heading_size": 24,
+        "mobile_heading_size": 18,
+        "product_title_size": 14,
+        "price_size": 14,
+        "heading_color": "#222222",
+        "product_title_color": "#222222",
+        "price_color": "#a52e32",
+        "compare_price_color": "#777777",
+        "button_background": "#a52e32",
+        "button_text": "#ffffff",
+        "container_width": 1200,
+        "product_gap": 30,
+        "header_spacing": 20,
+        "background": "#ffffff",
+        "padding_top": 60,
+        "padding_bottom": 40
+      }
+    },
+    "homepage_banner_e7mnYd": {
+      "type": "homepage-banner",
+      "name": "Homepage banner",
+      "settings": {
+        "image": "shopify://shop_images/WhatsApp_Image_2026-11-05_at_1.00.22_PM.png"
+      }
+    },
+    "featured_collection_products_ja9Xfi": {
+      "type": "featured-collection-products",
+      "name": "Featured Collection Grid",
+      "settings": {
+        "collection": "ladies-footwear",
+        "heading": "Gents Footwear New Arrival",
+        "show_view_all": true,
+        "view_all_text": "View All",
+        "products_limit": 4,
+        "columns_desktop": 4,
+        "columns_mobile": "2",
+        "image_ratio": "3 / 4",
+        "image_fit": "cover",
+        "image_radius": 5,
+        "show_sale_badge": true,
+        "badge_background": "#8f0000",
+        "badge_text": "#ffffff",
+        "show_variant_images": true,
+        "heading_size": 24,
+        "mobile_heading_size": 18,
+        "product_title_size": 14,
+        "price_size": 14,
+        "heading_color": "#222222",
+        "product_title_color": "#222222",
+        "price_color": "#a52e32",
+        "compare_price_color": "#777777",
+        "button_background": "#a52e32",
+        "button_text": "#ffffff",
+        "container_width": 1200,
+        "product_gap": 30,
+        "header_spacing": 20,
+        "background": "#ffffff",
+        "padding_top": 60,
+        "padding_bottom": 40
+      }
+    },
+    "customer_reviews_slider_Ljkdhx": {
+      "type": "customer-reviews-slider",
+      "blocks": {
+        "review_nKtngk": {
+          "type": "review",
+          "settings": {
+            "review_text": "Excellent quality and finishing. Highly recommended!",
+            "customer_name": "Customer Name",
+            "product_name": "Product Name",
+            "show_stars": true
+          }
+        },
+        "review_xyYiPX": {
+          "type": "review",
+          "settings": {
+            "review_text": "Excellent quality and finishing. Highly recommended!",
+            "customer_name": "Customer Name",
+            "product_name": "Product Name",
+            "show_stars": true
+          }
+        },
+        "review_4qQbR4": {
+          "type": "review",
+          "settings": {
+            "review_text": "Excellent quality and finishing. Highly recommended!",
+            "customer_name": "Customer Name",
+            "product_name": "Product Name",
+            "show_stars": true
+          }
+        },
+        "review_FeBdij": {
+          "type": "review",
+          "settings": {
+            "review_text": "Excellent quality and finishing. Highly recommended!",
+            "customer_name": "Customer Name",
+            "product_name": "Product Name",
+            "show_stars": true
+          }
+        }
+      },
+      "block_order": [
+        "review_nKtngk",
+        "review_xyYiPX",
+        "review_4qQbR4",
+        "review_FeBdij"
+      ],
+      "name": "Customer Reviews Slider",
+      "settings": {
+        "heading": "Customers are saying",
+        "show_rating": true,
+        "rating_value": "4.77",
+        "total_reviews": "803",
+        "columns_desktop": 4,
+        "show_arrows": true,
+        "container_width": 1100,
+        "card_gap": 20,
+        "content_height": 250,
+        "heading_size": 36,
+        "mobile_heading_size": 24,
+        "heading_color": "#111111",
+        "summary_color": "#111111",
+        "review_size": 16,
+        "name_size": 15,
+        "product_size": 12,
+        "review_color": "#111111",
+        "name_color": "#111111",
+        "product_color": "#888888",
+        "star_color": "#168c7a",
+        "card_background": "#f8f8f8",
+        "arrow_color": "#000000",
+        "background": "#ffffff",
+        "padding_top": 50,
+        "padding_bottom": 40
+      }
+    },
+    "styled_by_favorites_VcVqrR": {
+      "type": "styled-by-favorites",
+      "blocks": {
+        "video_item_MHfFNc": {
+          "type": "video_item",
+          "settings": {
+            "video": "shopify://files/videos/86084370cda64968800f5553a6c08290.HD-720p-1.6Mbps-100285241.mp4",
+            "video_file_url": "",
+            "video_url": "",
+            "link": "",
+            "link_label": "Shop Now",
+            "alt_text": "Styled video"
+          }
+        },
+        "video_item_hVHUVL": {
+          "type": "video_item",
+          "settings": {
+            "video": "shopify://files/videos/9dd66b6c40b8405f8bae57e63a9b81d6.HD-720p-1.6Mbps-100108193.mp4",
+            "video_file_url": "",
+            "video_url": "",
+            "link": "",
+            "link_label": "Shop Now",
+            "alt_text": "Styled video"
+          }
+        },
+        "video_item_XaREyf": {
+          "type": "video_item",
+          "settings": {
+            "video": "shopify://files/videos/a86892128cb943eea8a20edd0e401cc5.HD-720p-1.6Mbps-100285305.mp4",
+            "video_file_url": "",
+            "video_url": "",
+            "link": "",
+            "link_label": "Shop Now",
+            "alt_text": "Styled video"
+          }
+        },
+        "video_item_7fM9LR": {
+          "type": "video_item",
+          "settings": {
+            "video": "shopify://files/videos/61c88fb585194b748c0e62ba982888dc.HD-720p-1.6Mbps-100357737.mp4",
+            "video_file_url": "",
+            "video_url": "",
+            "link": "",
+            "link_label": "Shop Now",
+            "alt_text": "Styled video"
+          }
+        },
+        "video_item_8iMAD9": {
+          "type": "video_item",
+          "settings": {
+            "video": "shopify://files/videos/60bf091ee1c346d3b806b78b09693a4c.HD-1080p-7.2Mbps-100529932.mp4",
+            "video_file_url": "",
+            "video_url": "",
+            "link": "",
+            "link_label": "Shop Now",
+            "alt_text": "Styled video"
+          }
+        },
+        "video_item_CB8pJM": {
+          "type": "video_item",
+          "settings": {
+            "video": "shopify://files/videos/38f985ba58fe4dbd9a139f13b09c4067.HD-720p-1.6Mbps-100529966.mp4",
+            "video_file_url": "",
+            "video_url": "",
+            "link": "",
+            "link_label": "Shop Now",
+            "alt_text": "Styled video"
+          }
+        }
+      },
+      "block_order": [
+        "video_item_MHfFNc",
+        "video_item_hVHUVL",
+        "video_item_XaREyf",
+        "video_item_7fM9LR",
+        "video_item_8iMAD9",
+        "video_item_CB8pJM"
+      ],
+      "name": "Styled By Favorites",
+      "settings": {
+        "heading": "Styled By Your Favorites",
+        "subtitle": "Explore styles. Shop your favorite.",
+        "heading_color": "#111111",
+        "subtitle_color": "#555555",
+        "heading_size": 28,
+        "mobile_heading_size": 24,
+        "subtitle_size": 14,
+        "autoplay": true,
+        "loop": true,
+        "controls": false,
+        "video_ratio": "9 / 16",
+        "video_fit": "cover",
+        "open_new_tab": false,
+        "label_bg": "#ffffff",
+        "label_color": "#111111",
+        "columns_desktop": 6,
+        "columns_mobile": "2",
+        "card_gap": 10,
+        "mobile_gap": 10,
+        "side_padding": 0,
+        "border_radius": 10,
+        "header_spacing": 24,
+        "padding_top": 32,
+        "padding_bottom": 32,
+        "mobile_padding_top": 32,
+        "mobile_padding_bottom": 32,
+        "background": "#ffffff"
+      }
+    },
+    "icon_benefits_bar_MeVegg": {
+      "type": "icon-benefits-bar",
+      "blocks": {
+        "benefit_GKpUGx": {
+          "type": "benefit",
+          "settings": {
+            "icon": "shipping",
+            "title": "FREE SHIPPING for orders above PKR 3000",
+            "description": "Now Enjoy Free shipping All Over Pakistan"
+          }
+        },
+        "benefit_rgCJHg": {
+          "type": "benefit",
+          "settings": {
+            "icon": "support",
+            "title": "SUPPORT 24/7",
+            "description": "Contact us 24 hours a day, 7 days a week"
+          }
+        },
+        "benefit_dzWNQM": {
+          "type": "benefit",
+          "settings": {
+            "icon": "return",
+            "title": "7 DAYS RETURN",
+            "description": "Simply return it within 7 days for an exchange."
+          }
+        },
+        "benefit_NTFLTB": {
+          "type": "benefit",
+          "settings": {
+            "icon": "secure",
+            "title": "100% PAYMENT SECURE",
+            "description": "We ensure secure payment with PEV"
+          }
+        }
+      },
+      "block_order": [
+        "benefit_GKpUGx",
+        "benefit_rgCJHg",
+        "benefit_dzWNQM",
+        "benefit_NTFLTB"
+      ],
+      "name": "Icon Benefits Bar",
+      "settings": {
+        "container_width": 1300,
+        "column_gap": 30,
+        "icon_size": 40,
+        "title_size": 15,
+        "description_size": 13,
+        "title_color": "#222222",
+        "description_color": "#888888",
+        "icon_color": "#999999",
+        "background": "#ffffff",
+        "padding_top": 25,
+        "padding_bottom": 25
+      }
     }
   },
   "order": [
-    "homepage_banner"
+    "homepage_banner",
+    "top_picks_rLNUYB",
+    "homepage_banner_tK974y",
+    "collection_circles_RD4qH7",
+    "featured_collection_products_bTyL4q",
+    "homepage_banner_e7mnYd",
+    "featured_collection_products_ja9Xfi",
+    "customer_reviews_slider_Ljkdhx",
+    "styled_by_favorites_VcVqrR",
+    "icon_benefits_bar_MeVegg"
   ]
 }

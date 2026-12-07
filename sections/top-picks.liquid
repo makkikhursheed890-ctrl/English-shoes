@@ -1,0 +1,303 @@
+{%- comment -%}
+  Section: Top Picks
+  - Card hover par "Quick View" button text ke sath aata hai
+  - Button par hover karne se text hide hota hai, eye icon show hota hai aur background color change hota hai
+{%- endcomment -%}
+
+{%- liquid
+  assign cols = section.settings.columns
+  assign coll = section.settings.collection
+-%}
+
+<section class="tp-section" id="tp-{{ section.id }}">
+  <div class="tp-container">
+    {%- if section.settings.heading != blank -%}
+      <h2 class="tp-heading"><span>{{ section.settings.heading }}</span></h2>
+    {%- endif -%}
+
+    <div class="tp-grid">
+      {%- if coll != blank -%}
+        {%- for product in coll.products limit: section.settings.limit -%}
+          {%- assign compare = product.compare_at_price -%}
+          {%- if compare > product.price -%}
+            {%- assign discount = compare | minus: product.price | times: 100 | divided_by: compare -%}
+          {%- else -%}
+            {%- assign discount = 0 -%}
+          {%- endif -%}
+
+          <article class="tp-card">
+            <div class="tp-media">
+              <a href="{{ product.url }}" class="tp-media-link" aria-label="{{ product.title | escape }}">
+                {%- if product.featured_image -%}
+                  {{
+                    product.featured_image
+                    | image_url: width: 600
+                    | image_tag: loading: 'lazy', widths: '300, 450, 600', class: 'tp-img'
+                  }}
+                {%- else -%}
+                  {{ 'product-1' | placeholder_svg_tag: 'tp-img' }}
+                {%- endif -%}
+              </a>
+
+              {%- if discount > 0 -%}
+                <span class="tp-badge">-{{ discount }}%</span>
+              {%- endif -%}
+
+              <button
+                type="button"
+                class="tp-quick"
+                data-product-url="{{ product.url }}"
+                data-product-handle="{{ product.handle }}"
+                aria-label="Quick view {{ product.title | escape }}"
+              >
+                <span class="tp-quick-text">Quick View</span>
+                <svg class="tp-quick-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+
+            <div class="tp-info">
+              <a href="{{ product.url }}" class="tp-title">{{ product.title }}</a>
+              <div class="tp-price">
+                {%- if compare > product.price -%}
+                  <s class="tp-compare">{{ compare | money_with_currency }}</s>
+                {%- endif -%}
+                <span class="tp-sale">{{ product.price | money_with_currency }}</span>
+              </div>
+            </div>
+          </article>
+        {%- endfor -%}
+      {%- else -%}
+        <p class="tp-empty">Section settings mein collection select karein.</p>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+<style>
+  #tp-{{ section.id }} {
+    --tp-accent: {{ section.settings.badge_color }};
+    --tp-btn-bg: {{ section.settings.btn_bg }};
+    --tp-btn-text: {{ section.settings.btn_text_color }};
+    --tp-btn-hover-bg: {{ section.settings.btn_hover_bg }};
+    --tp-btn-hover-icon: {{ section.settings.btn_hover_icon }};
+    --tp-cols: {{ cols }};
+    padding: {{ section.settings.pt }}px 0 {{ section.settings.pb }}px;
+    background: #fff;
+  }
+
+  #tp-{{ section.id }} .tp-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  /* Heading with side lines */
+  #tp-{{ section.id }} .tp-heading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    margin: 0 0 40px;
+    font-size: 24px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: #1b1b1b;
+  }
+  #tp-{{ section.id }} .tp-heading::before,
+  #tp-{{ section.id }} .tp-heading::after {
+    content: "";
+    width: 60px;
+    height: 2px;
+    background: #1b1b1b;
+  }
+
+  #tp-{{ section.id }} .tp-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--tp-cols), 1fr);
+    gap: 30px;
+  }
+
+  #tp-{{ section.id }} .tp-card { min-width: 0; }
+
+  #tp-{{ section.id }} .tp-media {
+    position: relative;
+    overflow: hidden;
+    border-radius: 3px;
+    aspect-ratio: 2 / 3;
+    background: #f4f4f4;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  }
+  #tp-{{ section.id }} .tp-media-link { display: block; width: 100%; height: 100%; }
+  #tp-{{ section.id }} .tp-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  #tp-{{ section.id }} .tp-badge {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 2;
+    padding: 4px 12px;
+    background: var(--tp-accent);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  /* ===== Quick view button ===== */
+  #tp-{{ section.id }} .tp-quick {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 3;
+    transform: translate(-50%, -40%);
+    min-width: 136px;
+    height: 40px;
+    padding: 0 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 30px;
+    background: var(--tp-btn-bg);
+    color: var(--tp-btn-text);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .25s ease, transform .25s ease, background-color .25s ease, color .25s ease, visibility .25s;
+  }
+
+  /* Card hover => button show hota hai (text ke sath) */
+  #tp-{{ section.id }} .tp-media:hover .tp-quick,
+  #tp-{{ section.id }} .tp-quick:focus-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, -50%);
+  }
+
+  #tp-{{ section.id }} .tp-quick-text,
+  #tp-{{ section.id }} .tp-quick-icon {
+    transition: opacity .2s ease, transform .2s ease;
+  }
+  #tp-{{ section.id }} .tp-quick-text { white-space: nowrap; }
+  #tp-{{ section.id }} .tp-quick-icon {
+    position: absolute;
+    opacity: 0;
+    transform: scale(.6);
+  }
+
+  /* Button hover => text hide, eye icon show, background color change */
+  #tp-{{ section.id }} .tp-quick:hover,
+  #tp-{{ section.id }} .tp-quick:focus-visible {
+    background: var(--tp-btn-hover-bg);
+    color: var(--tp-btn-hover-icon);
+  }
+  #tp-{{ section.id }} .tp-quick:hover .tp-quick-text,
+  #tp-{{ section.id }} .tp-quick:focus-visible .tp-quick-text {
+    opacity: 0;
+    transform: scale(.8);
+  }
+  #tp-{{ section.id }} .tp-quick:hover .tp-quick-icon,
+  #tp-{{ section.id }} .tp-quick:focus-visible .tp-quick-icon {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  /* Touch devices: hover nahi hota, isliye button hamesha dikhe (sirf icon) */
+  @media (hover: none) {
+    #tp-{{ section.id }} .tp-quick {
+      opacity: 1;
+      visibility: visible;
+      min-width: 40px;
+      width: 40px;
+      padding: 0;
+      top: auto;
+      bottom: 12px;
+      left: auto;
+      right: 12px;
+      transform: none;
+    }
+    #tp-{{ section.id }} .tp-quick-text { display: none; }
+    #tp-{{ section.id }} .tp-quick-icon { position: static; opacity: 1; transform: none; }
+  }
+
+  /* Info */
+  #tp-{{ section.id }} .tp-info { padding-top: 14px; }
+  #tp-{{ section.id }} .tp-title {
+    display: block;
+    color: #1b1b1b;
+    font-size: 15px;
+    line-height: 1.4;
+    text-decoration: none;
+  }
+  #tp-{{ section.id }} .tp-price { margin-top: 4px; font-size: 14px; }
+  #tp-{{ section.id }} .tp-compare { color: #777; margin-right: 6px; }
+  #tp-{{ section.id }} .tp-sale { color: #e0242b; }
+
+  @media (max-width: 989px) {
+    #tp-{{ section.id }} .tp-grid { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  }
+  @media (max-width: 749px) {
+    #tp-{{ section.id }} .tp-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    #tp-{{ section.id }} .tp-heading { font-size: 20px; gap: 14px; }
+    #tp-{{ section.id }} .tp-heading::before,
+    #tp-{{ section.id }} .tp-heading::after { width: 30px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #tp-{{ section.id }} .tp-quick,
+    #tp-{{ section.id }} .tp-quick-text,
+    #tp-{{ section.id }} .tp-quick-icon { transition: none; }
+  }
+</style>
+
+<script>
+  (function () {
+    var root = document.getElementById('tp-{{ section.id }}');
+    if (!root) return;
+    root.addEventListener('click', function (e) {
+      var btn = e.target.closest('.tp-quick');
+      if (!btn) return;
+      e.preventDefault();
+      // Yahan apna quick view modal open karne ka code lagayein.
+      // Example: openQuickView(btn.dataset.productHandle);
+      // Abhi ke liye product page par le jata hai:
+      window.location.href = btn.dataset.productUrl;
+    });
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Top Picks",
+  "tag": "section",
+  "class": "section-top-picks",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Top Picks" },
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    { "type": "range", "id": "limit", "label": "Products", "min": 2, "max": 12, "step": 1, "default": 4 },
+    { "type": "range", "id": "columns", "label": "Desktop columns", "min": 2, "max": 5, "step": 1, "default": 4 },
+
+    { "type": "header", "content": "Quick view button" },
+    { "type": "color", "id": "btn_bg", "label": "Button background", "default": "#1f1f1f" },
+    { "type": "color", "id": "btn_text_color", "label": "Button text", "default": "#ffffff" },
+    { "type": "color", "id": "btn_hover_bg", "label": "Button hover background", "default": "#8b0000" },
+    { "type": "color", "id": "btn_hover_icon", "label": "Eye icon color (hover)", "default": "#ffffff" },
+
+    { "type": "header", "content": "Style" },
+    { "type": "color", "id": "badge_color", "label": "Discount badge", "default": "#8b0000" },
+    { "type": "range", "id": "pt", "label": "Padding top", "min": 0, "max": 100, "step": 4, "default": 40 },
+    { "type": "range", "id": "pb", "label": "Padding bottom", "min": 0, "max": 100, "step": 4, "default": 40 }
+  ],
+  "presets": [{ "name": "Top Picks" }]
+}
+{% endschema %}

@@ -1,0 +1,385 @@
+
+{% style %}
+  #IB-{{ section.id }} {
+    background: {{ section.settings.background }};
+    padding: {{ section.settings.padding_top }}px 20px {{ section.settings.padding_bottom }}px;
+  }
+
+  #IB-{{ section.id }} .ib-container {
+    max-width: {{ section.settings.container_width }}px;
+    margin: 0 auto;
+  }
+
+  #IB-{{ section.id }} .ib-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: {{ section.settings.column_gap }}px;
+  }
+
+  #IB-{{ section.id }} .ib-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 17px;
+    min-width: 0;
+  }
+
+  #IB-{{ section.id }} .ib-icon {
+    width: {{ section.settings.icon_size }}px;
+    height: {{ section.settings.icon_size }}px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #IB-{{ section.id }} .ib-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+
+  #IB-{{ section.id }} .ib-icon svg {
+    width: 100%;
+    height: 100%;
+    stroke: {{ section.settings.icon_color }};
+    fill: none;
+    stroke-width: 1.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  #IB-{{ section.id }} .ib-content {
+    min-width: 0;
+  }
+
+  #IB-{{ section.id }} .ib-title {
+    margin: 0 0 7px;
+    color: {{ section.settings.title_color }};
+    font-size: {{ section.settings.title_size }}px;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  #IB-{{ section.id }} .ib-description {
+    margin: 0;
+    color: {{ section.settings.description_color }};
+    font-size: {{ section.settings.description_size }}px;
+    line-height: 1.7;
+  }
+
+  @media screen and (max-width: 749px) {
+    #IB-{{ section.id }} {
+      padding-left: 15px;
+      padding-right: 15px;
+    }
+
+    #IB-{{ section.id }} .ib-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 25px 15px;
+    }
+
+    #IB-{{ section.id }} .ib-item {
+      gap: 10px;
+    }
+
+    #IB-{{ section.id }} .ib-icon {
+      width: 25px;
+      height: 25px;
+    }
+
+    #IB-{{ section.id }} .ib-title {
+      font-size: 12px;
+      margin-bottom: 5px;
+    }
+
+    #IB-{{ section.id }} .ib-description {
+      font-size: 11px;
+      line-height: 1.6;
+    }
+  }
+{% endstyle %}
+
+<section id="IB-{{ section.id }}">
+  <div class="ib-container">
+
+    <div class="ib-grid">
+
+      {% for block in section.blocks %}
+
+        <div class="ib-item" {{ block.shopify_attributes }}>
+
+          <div class="ib-icon">
+
+            {% if block.settings.icon_image != blank %}
+
+              {{
+                block.settings.icon_image
+                | image_url: width: 100
+                | image_tag:
+                  loading: 'lazy',
+                  alt: block.settings.title
+              }}
+
+            {% else %}
+
+              {% case block.settings.icon %}
+
+                {% when 'shipping' %}
+                  <svg viewBox="0 0 40 40">
+                    <path d="M5 15h30l-2 15H7L5 15Z"/>
+                    <path d="M10 15l3-9h14l3 9"/>
+                    <circle cx="12" cy="33" r="3"/>
+                    <circle cx="28" cy="33" r="3"/>
+                    <path d="M9 21h22M15 10h10"/>
+                  </svg>
+
+                {% when 'support' %}
+                  <svg viewBox="0 0 40 40">
+                    <circle cx="20" cy="20" r="16"/>
+                    <circle cx="20" cy="20" r="8"/>
+                    <path d="M20 4v8M20 28v8M4 20h8M28 20h8"/>
+                    <path d="m9 9 6 6m10 10 6 6m0-22-6 6M15 25l-6 6"/>
+                  </svg>
+
+                {% when 'return' %}
+                  <svg viewBox="0 0 40 40">
+                    <path d="M8 20a14 14 0 1 0 5-10"/>
+                    <path d="M8 4v8h8"/>
+                    <path d="m20 8 1-2 1 2"/>
+                  </svg>
+
+                {% when 'secure' %}
+                  <svg viewBox="0 0 40 40">
+                    <circle cx="20" cy="20" r="16"/>
+                    <path d="M16 17a4 4 0 1 1 8 0c0 2-2 3-2 5h-4c0-2-2-3-2-5Z"/>
+                    <path d="M18 26h4m-3 3h2"/>
+                  </svg>
+
+                {% else %}
+                  <svg viewBox="0 0 40 40">
+                    <circle cx="20" cy="20" r="16"/>
+                  </svg>
+
+              {% endcase %}
+
+            {% endif %}
+
+          </div>
+
+          <div class="ib-content">
+
+            <h3 class="ib-title">
+              {{ block.settings.title }}
+            </h3>
+
+            <p class="ib-description">
+              {{ block.settings.description }}
+            </p>
+
+          </div>
+
+        </div>
+
+      {% endfor %}
+
+    </div>
+
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Icon Benefits Bar",
+  "max_blocks": 4,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout Settings"
+    },
+    {
+      "type": "range",
+      "id": "container_width",
+      "label": "Container Width",
+      "min": 800,
+      "max": 1800,
+      "step": 50,
+      "default": 1300
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "label": "Column Gap",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "default": 30
+    },
+    {
+      "type": "range",
+      "id": "icon_size",
+      "label": "Icon Size",
+      "min": 25,
+      "max": 60,
+      "step": 5,
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Typography Settings"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Title Size",
+      "min": 11,
+      "max": 20,
+      "step": 1,
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "description_size",
+      "label": "Description Size",
+      "min": 10,
+      "max": 18,
+      "step": 1,
+      "default": 13
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title Color",
+      "default": "#222222"
+    },
+    {
+      "type": "color",
+      "id": "description_color",
+      "label": "Description Color",
+      "default": "#888888"
+    },
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon Color",
+      "default": "#999999"
+    },
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background Color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "header",
+      "content": "Section Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "label": "Top Padding",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "default": 25
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "label": "Bottom Padding",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "default": 25
+    }
+  ],
+  "blocks": [
+    {
+      "type": "benefit",
+      "name": "Benefit Item",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Select Icon",
+          "options": [
+            {
+              "value": "shipping",
+              "label": "Free Shipping"
+            },
+            {
+              "value": "support",
+              "label": "24/7 Support"
+            },
+            {
+              "value": "return",
+              "label": "Return"
+            },
+            {
+              "value": "secure",
+              "label": "Secure Payment"
+            }
+          ],
+          "default": "shipping"
+        },
+        {
+          "type": "image_picker",
+          "id": "icon_image",
+          "label": "Custom Icon (Optional)"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "FREE SHIPPING for orders above PKR 3000"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "Description",
+          "default": "Now Enjoy Free shipping All Over Pakistan"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Icon Benefits Bar",
+      "blocks": [
+        {
+          "type": "benefit",
+          "settings": {
+            "icon": "shipping",
+            "title": "FREE SHIPPING for orders above PKR 3000",
+            "description": "Now Enjoy Free shipping All Over Pakistan"
+          }
+        },
+        {
+          "type": "benefit",
+          "settings": {
+            "icon": "support",
+            "title": "SUPPORT 24/7",
+            "description": "Contact us 24 hours a day, 7 days a week"
+          }
+        },
+        {
+          "type": "benefit",
+          "settings": {
+            "icon": "return",
+            "title": "7 DAYS RETURN",
+            "description": "Simply return it within 7 days for an exchange."
+          }
+        },
+        {
+          "type": "benefit",
+          "settings": {
+            "icon": "secure",
+            "title": "100% PAYMENT SECURE",
+            "description": "We ensure secure payment with PEV"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
