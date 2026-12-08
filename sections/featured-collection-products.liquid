@@ -344,11 +344,11 @@
     }
   }
 
-  {% if section.settings.desktop_eye_icon_always_show %}
+  {% if section.settings.desktop_eye_icon_on_hover %}
     @media (hover: hover) and (min-width: 750px) {
       #FC-{{ section.id }} .fc-quick {
-        opacity: 1;
-        visibility: visible;
+        opacity: 0;
+        visibility: hidden;
         min-width: 40px;
         width: 40px;
         height: 40px;
@@ -357,13 +357,24 @@
         bottom: 12px;
         left: 12px;
         transform: none;
+        border-radius: 50%;
+        background: {{ section.settings.quick_view_background }};
+        color: {{ section.settings.quick_view_text_color }};
       }
 
       #FC-{{ section.id }} .fc-image-wrap:hover .fc-quick,
       #FC-{{ section.id }} .fc-quick:focus-visible {
+        opacity: 1;
+        visibility: visible;
         transform: none;
         background: {{ section.settings.quick_view_background }};
         color: {{ section.settings.quick_view_text_color }};
+      }
+
+      #FC-{{ section.id }} .fc-quick:hover,
+      #FC-{{ section.id }} .fc-quick:focus-visible {
+        background: #000000;
+        color: #ffffff;
       }
 
       #FC-{{ section.id }} .fc-quick-text {
@@ -376,6 +387,33 @@
         position: static;
         opacity: 1;
         transform: none;
+      }
+
+      #FC-{{ section.id }} .fc-quick::after {
+        position: absolute;
+        bottom: calc(100% + 8px);
+        left: 0;
+        z-index: 4;
+        padding: 6px 10px;
+        border-radius: 2px;
+        background: #222222;
+        color: #ffffff;
+        content: "Quick view";
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.2;
+        white-space: nowrap;
+        opacity: 0;
+        visibility: hidden;
+        transform: none;
+        transition: opacity .2s ease, visibility .2s ease;
+        pointer-events: none;
+      }
+
+      #FC-{{ section.id }} .fc-quick:hover::after,
+      #FC-{{ section.id }} .fc-quick:focus-visible::after {
+        opacity: 1;
+        visibility: visible;
       }
     }
   {% endif %}
@@ -954,8 +992,8 @@
     },
     {
       "type": "checkbox",
-      "id": "desktop_eye_icon_always_show",
-      "label": "Always Show Eye Icon on Desktop",
+      "id": "desktop_eye_icon_on_hover",
+      "label": "Show Eye Icon on Image Hover (Desktop)",
       "default": false
     },
     {
