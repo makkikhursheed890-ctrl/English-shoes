@@ -55,8 +55,14 @@
     transition: transform 0.4s ease;
   }
 
-  #CC-{{ section.id }} .cc-item:hover .cc-image img {
-    transform: scale(1.06);
+  @media screen and (min-width: 750px) {
+    #CC-{{ section.id }} .cc-image {
+      border-bottom: 0;
+    }
+  }
+
+  #CC-{{ section.id }} .cc-progress {
+    display: none;
   }
 
   #CC-{{ section.id }} .cc-placeholder {
@@ -90,16 +96,56 @@
     }
 
     #CC-{{ section.id }} .cc-grid {
-      grid-template-columns: repeat({{ section.settings.columns_mobile }}, minmax(0, 1fr));
-      gap: 25px 12px;
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    #CC-{{ section.id }} .cc-grid::-webkit-scrollbar {
+      display: none;
+    }
+
+    #CC-{{ section.id }} .cc-item {
+      flex: 0 0 calc((100% - ({{ section.settings.columns_mobile }} - 1) * 12px) / {{ section.settings.columns_mobile }});
+      scroll-snap-align: start;
+    }
+
+    #CC-{{ section.id }} .cc-item.is-active .cc-image {
+      border-color: #000000;
     }
 
     #CC-{{ section.id }} .cc-image {
-      width: min({{ section.settings.mobile_image_size }}px, 100%);
+      width: 160px;
+      height: 160px;
     }
 
     #CC-{{ section.id }} .cc-title {
       font-size: {{ section.settings.mobile_font_size }}px;
+    }
+
+    #CC-{{ section.id }} .cc-item:hover .cc-image img {
+      transform: scale(1.06);
+    }
+
+    #CC-{{ section.id }} .cc-progress {
+      position: relative;
+      display: block;
+      height: 3px;
+      margin-top: 16px;
+      overflow: hidden;
+      background: #e5e5e5;
+    }
+
+    #CC-{{ section.id }} .cc-progress-fill {
+      display: block;
+      width: 0;
+      height: 100%;
+      background: {{ section.settings.border_color }};
+      transition: width 0.2s ease, transform 0.2s ease;
     }
   }
 {% endstyle %}
@@ -154,8 +200,90 @@
       {% endfor %}
 
     </div>
+    <div
+      class="cc-progress"
+      role="progressbar"
+      aria-label="Collection slider progress"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+      data-cc-progress
+    >
+      <span class="cc-progress-fill" data-cc-progress-fill></span>
+    </div>
   </div>
 </section>
+
+<script>
+  (() => {
+    const section = document.getElementById('CC-{{ section.id }}');
+    if (!section || section.dataset.sliderInitialized === 'true') return;
+
+    section.dataset.sliderInitialized = 'true';
+
+    const track = section.querySelector('.cc-grid');
+    const progress = section.querySelector('[data-cc-progress]');
+    const fill = section.querySelector('[data-cc-progress-fill]');
+    if (!track || !progress || !fill) return;
+
+    const updateProgress = () => {
+      const trackRect = track.getBoundingClientRect();
+      const progressRect = progress.getBoundingClientRect();
+      const items = Array.from(track.querySelectorAll('.cc-item'));
+      let activeItem = null;
+      let nearestDistance = Infinity;
+
+      items.forEach((item) => {
+        const itemRect = item.getBoundingClientRect();
+        if (itemRect.right <= trackRect.left || itemRect.left >= trackRect.right) return;
+
+        const distance = Math.abs(itemRect.left - trackRect.left);
+        if (distance < nearestDistance) {
+          activeItem = item;
+          nearestDistance = distance;
+        }
+      });
+
+      items.forEach((item) => {
+        item.classList.toggle('is-active', item === activeItem);
+      });
+
+      const title = activeItem && activeItem.querySelector('.cc-title');
+      if (!title || progress.clientWidth === 0) return;
+
+      const titleRect = title.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(title);
+      const textRects = range.getClientRects();
+      let titleWidth = 0;
+
+      for (let index = 0; index < textRects.length; index += 1) {
+        titleWidth = Math.max(titleWidth, textRects[index].width);
+      }
+
+      if (titleWidth === 0) titleWidth = titleRect.width;
+
+      const width = Math.min(titleWidth, progress.clientWidth);
+      const titleCenter = titleRect.left + titleRect.width / 2;
+      const offset = Math.max(
+        0,
+        Math.min(
+          progress.clientWidth - width,
+          titleCenter - progressRect.left - width / 2
+        )
+      );
+      const value = (width / progress.clientWidth) * 100;
+
+      fill.style.width = `${width}px`;
+      fill.style.transform = `translateX(${offset}px)`;
+      progress.setAttribute('aria-valuenow', String(Math.round(value)));
+    };
+
+    track.addEventListener('scroll', updateProgress, { passive: true });
+    window.addEventListener('resize', updateProgress);
+    updateProgress();
+  })();
+</script>
 
 {% schema %}
 {

@@ -1,24 +1,28 @@
 <footer class="es-footer" id="es-footer-{{ section.id }}">
   <div class="es-footer__top">
     <div class="es-footer__grid">
-      <div class="es-col">
-        <h4 class="es-title">{{ section.settings.contact_title }}</h4>
-        <ul class="es-contact">
-          <li>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
-            <span>{{ section.settings.address }}</span>
-          </li>
-          <li>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="2" y="5" width="20" height="14" rx="1"/><path d="m2 6 10 8 10-8"/></svg>
-            <a href="mailto:{{ section.settings.email }}">{{ section.settings.email }}</a>
-          </li>
-          <li>
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
-            <a href="tel:{{ section.settings.phone | replace: ' ', '' }}">{{ section.settings.phone }}</a>
-          </li>
-        </ul>
+      <details class="es-col" open>
+        <summary class="es-title">
+          {{ section.settings.contact_title }}
+          <span class="es-footer__toggle-icon" aria-hidden="true"><i></i><i></i></span>
+        </summary>
+        <div class="es-footer__content">
+          <ul class="es-contact">
+            <li>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>
+              <span>{{ section.settings.address }}</span>
+            </li>
+            <li>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="2" y="5" width="20" height="14" rx="1"/><path d="m2 6 10 8 10-8"/></svg>
+              <a href="mailto:{{ section.settings.email }}">{{ section.settings.email }}</a>
+            </li>
+            <li>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
+              <a href="tel:{{ section.settings.phone | replace: ' ', '' }}">{{ section.settings.phone }}</a>
+            </li>
+          </ul>
 
-        <div class="es-social">
+          <div class="es-social">
           {%- if section.settings.facebook != blank -%}
             <a href="{{ section.settings.facebook }}" target="_blank" rel="noopener" aria-label="Facebook" title="Follow on Facebook">
           {%- else -%}
@@ -54,80 +58,101 @@
           {%- endif -%}
             <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>
           {%- if section.settings.tiktok != blank -%}</a>{%- else -%}</span>{%- endif -%}
+          </div>
         </div>
-      </div>
+      </details>
 
-      <div class="es-col">
-        <h4 class="es-title">{{ section.settings.menu1_title }}</h4>
-        <ul class="es-links">
-          {%- for link in linklists[section.settings.menu1].links -%}
-            <li><a href="{{ link.url }}">{{ link.title }}</a></li>
-          {%- endfor -%}
-        </ul>
-      </div>
-
-      <div class="es-col">
-        <h4 class="es-title">{{ section.settings.menu2_title }}</h4>
-        <ul class="es-links">
-          {%- assign contact_link_found = false -%}
-          {%- for link in linklists[section.settings.menu2].links -%}
-            {%- assign normalized_link_title = link.title | downcase | replace: '-', ' ' | strip -%}
-            {%- if normalized_link_title contains 'about us' or normalized_link_title == 'about' -%}
-              <li><a href="{{ routes.root_url }}pages/about-us?view=about-us-section">{{ link.title }}</a></li>
-            {%- elsif normalized_link_title contains 'size chart' -%}
-              <li><a href="{{ routes.root_url }}pages/size-chart?view=size-chart">{{ link.title }}</a></li>
-            {%- elsif normalized_link_title contains 'contact us' or normalized_link_title == 'contact' -%}
-              {%- assign contact_link_found = true -%}
-              <li><a href="{{ routes.root_url }}pages/contact?view=contact.form">{{ link.title }}</a></li>
-            {%- else -%}
+      <details class="es-col" open>
+        <summary class="es-title">
+          {{ section.settings.menu1_title }}
+          <span class="es-footer__toggle-icon" aria-hidden="true"><i></i><i></i></span>
+        </summary>
+        <div class="es-footer__content">
+          <ul class="es-links">
+            {%- for link in linklists[section.settings.menu1].links -%}
               <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+            {%- endfor -%}
+          </ul>
+        </div>
+      </details>
+
+      <details class="es-col" open>
+        <summary class="es-title">
+          {{ section.settings.menu2_title }}
+          <span class="es-footer__toggle-icon" aria-hidden="true"><i></i><i></i></span>
+        </summary>
+        <div class="es-footer__content">
+          <ul class="es-links">
+            {%- assign contact_link_found = false -%}
+            {%- for link in linklists[section.settings.menu2].links -%}
+              {%- assign normalized_link_title = link.title | downcase | replace: '-', ' ' | strip -%}
+              {%- if normalized_link_title contains 'about us' or normalized_link_title == 'about' -%}
+                <li><a href="{{ routes.root_url }}pages/about-us?view=about-us-section">{{ link.title }}</a></li>
+              {%- elsif normalized_link_title contains 'size chart' -%}
+                <li><a href="{{ routes.root_url }}pages/size-chart?view=size-chart">{{ link.title }}</a></li>
+              {%- elsif normalized_link_title contains 'contact us' or normalized_link_title == 'contact' -%}
+                {%- assign contact_link_found = true -%}
+                <li><a href="{{ routes.root_url }}pages/contact?view=contact.form">{{ link.title }}</a></li>
+              {%- else -%}
+                <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+              {%- endif -%}
+            {%- endfor -%}
+            {%- unless contact_link_found -%}
+              <li><a href="{{ routes.root_url }}pages/contact?view=contact.form">Contact Us</a></li>
+            {%- endunless -%}
+          </ul>
+        </div>
+      </details>
+
+      <details class="es-col" open>
+        <summary class="es-title">
+          {{ section.settings.menu3_title }}
+          <span class="es-footer__toggle-icon" aria-hidden="true"><i></i><i></i></span>
+        </summary>
+        <div class="es-footer__content">
+          <ul class="es-links">
+            {%- assign faq_link_found = false -%}
+            {%- assign about_us_link_found = false -%}
+            {%- for link in linklists[section.settings.menu3].links -%}
+              {%- assign normalized_link_title = link.title | downcase | replace: '-', ' ' | strip -%}
+              {%- if normalized_link_title contains 'faq' or normalized_link_title contains 'frequently asked' -%}
+                {%- assign faq_link_found = true -%}
+                <li><a href="{{ routes.root_url }}pages/faq">{{ link.title }}</a></li>
+              {%- elsif normalized_link_title contains 'about us' or normalized_link_title == 'about' -%}
+                {%- assign about_us_link_found = true -%}
+                <li><a href="{{ routes.root_url }}pages/about-us?view=about-us-section">{{ link.title }}</a></li>
+              {%- else -%}
+                <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+              {%- endif -%}
+            {%- endfor -%}
+            {%- unless faq_link_found -%}
+              <li><a href="{{ routes.root_url }}pages/faq">FAQ</a></li>
+            {%- endunless -%}
+            {%- unless about_us_link_found -%}
+              <li><a href="{{ routes.root_url }}pages/about-us?view=about-us-section">About Us</a></li>
+            {%- endunless -%}
+          </ul>
+        </div>
+      </details>
+
+      <details class="es-col es-col--news" open>
+        <summary class="es-title">
+          {{ section.settings.news_title }}
+          <span class="es-footer__toggle-icon" aria-hidden="true"><i></i><i></i></span>
+        </summary>
+        <div class="es-footer__content">
+          <p class="es-news-text">{{ section.settings.news_text }}</p>
+
+          {%- form 'customer', class: 'es-form' -%}
+            <input type="hidden" name="contact[tags]" value="newsletter">
+            <input type="email" name="contact[email]" placeholder="Your email address" required autocomplete="email" aria-label="Email address">
+            <button type="submit" class="es-subscribe">Subscribe</button>
+            {%- if form.posted_successfully? -%}
+              <p class="es-msg">Thank you for subscribing!</p>
             {%- endif -%}
-          {%- endfor -%}
-          {%- unless contact_link_found -%}
-            <li><a href="{{ routes.root_url }}pages/contact?view=contact.form">Contact Us</a></li>
-          {%- endunless -%}
-        </ul>
-      </div>
-
-      <div class="es-col">
-        <h4 class="es-title">{{ section.settings.menu3_title }}</h4>
-        <ul class="es-links">
-          {%- assign faq_link_found = false -%}
-          {%- assign about_us_link_found = false -%}
-          {%- for link in linklists[section.settings.menu3].links -%}
-            {%- assign normalized_link_title = link.title | downcase | replace: '-', ' ' | strip -%}
-            {%- if normalized_link_title contains 'faq' or normalized_link_title contains 'frequently asked' -%}
-              {%- assign faq_link_found = true -%}
-              <li><a href="{{ routes.root_url }}pages/faq">{{ link.title }}</a></li>
-            {%- elsif normalized_link_title contains 'about us' or normalized_link_title == 'about' -%}
-              {%- assign about_us_link_found = true -%}
-              <li><a href="{{ routes.root_url }}pages/about-us?view=about-us-section">{{ link.title }}</a></li>
-            {%- else -%}
-              <li><a href="{{ link.url }}">{{ link.title }}</a></li>
-            {%- endif -%}
-          {%- endfor -%}
-          {%- unless faq_link_found -%}
-            <li><a href="{{ routes.root_url }}pages/faq">FAQ</a></li>
-          {%- endunless -%}
-          {%- unless about_us_link_found -%}
-            <li><a href="{{ routes.root_url }}pages/about-us?view=about-us-section">About Us</a></li>
-          {%- endunless -%}
-        </ul>
-      </div>
-
-      <div class="es-col es-col--news">
-        <h4 class="es-title">{{ section.settings.news_title }}</h4>
-        <p class="es-news-text">{{ section.settings.news_text }}</p>
-
-        {%- form 'customer', class: 'es-form' -%}
-          <input type="hidden" name="contact[tags]" value="newsletter">
-          <input type="email" name="contact[email]" placeholder="Your email address" required autocomplete="email" aria-label="Email address">
-          <button type="submit" class="es-subscribe">Subscribe</button>
-          {%- if form.posted_successfully? -%}
-            <p class="es-msg">Thank you for subscribing!</p>
-          {%- endif -%}
-        {%- endform -%}
-      </div>
+          {%- endform -%}
+        </div>
+      </details>
     </div>
   </div>
 
@@ -156,7 +181,12 @@
     max-width: 1200px; margin: 0 auto;
     display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr 1.6fr; gap: 30px;
   }
-  #es-footer-{{ section.id }} .es-title { font-size: 17px; font-weight: 500; color: var(--es-heading); margin: 0 0 24px; }
+  #es-footer-{{ section.id }} .es-title {
+    display: flex; align-items: center; justify-content: space-between;
+    list-style: none; font-size: 17px; font-weight: 500; color: var(--es-heading); margin: 0 0 24px;
+  }
+  #es-footer-{{ section.id }} .es-title::-webkit-details-marker { display: none; }
+  #es-footer-{{ section.id }} .es-footer__toggle-icon { display: none; }
   #es-footer-{{ section.id }} .es-links li { margin-bottom: 14px; font-size: 15px; }
   #es-footer-{{ section.id }} .es-links a:hover { color: var(--es-accent); }
   #es-footer-{{ section.id }} .es-contact li { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 18px; font-size: 15px; word-break: break-word; }
@@ -197,18 +227,64 @@
   }
   @media (max-width: 768px) {
     #es-footer-{{ section.id }} .es-footer__top { padding: 40px 18px 45px; }
-    #es-footer-{{ section.id }} .es-footer__grid { grid-template-columns: repeat(2, 1fr); }
-    #es-footer-{{ section.id }} .es-col:first-child,
-    #es-footer-{{ section.id }} .es-col--news { grid-column: 1 / -1; }
+    #es-footer-{{ section.id }} .es-footer__grid { grid-template-columns: 1fr; gap: 0; }
+    #es-footer-{{ section.id }} .es-col { grid-column: 1 / -1; }
+    #es-footer-{{ section.id }} .es-title {
+      margin: 0; padding: 12px 0; cursor: pointer;
+    }
+    #es-footer-{{ section.id }} .es-title::-webkit-details-marker { display: none; }
+    #es-footer-{{ section.id }} .es-footer__content { padding: 0 0 18px; }
+    #es-footer-{{ section.id }} .es-footer__toggle-icon {
+      position: relative; display: block; flex: 0 0 38px; width: 38px; height: 38px;
+    }
+    #es-footer-{{ section.id }} .es-footer__toggle-icon i {
+      position: absolute; top: 50%; left: 50%; width: 16px; height: 2px;
+      margin: -1px 0 0 -8px; background: var(--es-heading);
+      transition: transform .3s ease, opacity .3s ease;
+    }
+    #es-footer-{{ section.id }} .es-footer__toggle-icon i:last-child { transform: rotate(90deg); }
+    #es-footer-{{ section.id }} .es-col[open] .es-footer__toggle-icon i:last-child { transform: rotate(0deg); opacity: 0; }
     #es-footer-{{ section.id }} .es-form { max-width: 100%; }
     #es-footer-{{ section.id }} .es-news-text { max-width: 100%; }
   }
   @media (max-width: 480px) {
-    #es-footer-{{ section.id }} .es-title { margin-bottom: 16px; }
     #es-footer-{{ section.id }} .es-subscribe { padding: 10px 16px; }
     #es-footer-{{ section.id }} .es-footer__bottom p { text-align: center; }
   }
+  @media (prefers-reduced-motion: reduce) {
+    #es-footer-{{ section.id }} .es-footer__toggle-icon i { transition: none; }
+  }
 </style>
+
+<script>
+  (() => {
+    const root = document.getElementById('es-footer-{{ section.id }}');
+    if (!root) return;
+
+    const columns = Array.from(root.querySelectorAll('details.es-col'));
+    const mobileQuery = window.matchMedia('(max-width: 768px)');
+
+    function syncColumns() {
+      columns.forEach((column) => {
+        column.open = !mobileQuery.matches;
+      });
+    }
+
+    columns.forEach((column) => {
+      const summary = column.querySelector('summary');
+      if (!summary) return;
+
+      summary.addEventListener('click', (event) => {
+        if (!mobileQuery.matches) {
+          event.preventDefault();
+        }
+      });
+    });
+
+    syncColumns();
+    mobileQuery.addEventListener('change', syncColumns);
+  })();
+</script>
 
 {% schema %}
 {

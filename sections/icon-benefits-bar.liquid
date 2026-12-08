@@ -16,6 +16,10 @@
     gap: {{ section.settings.column_gap }}px;
   }
 
+  #IB-{{ section.id }} .ib-pagination {
+    display: none;
+  }
+
   #IB-{{ section.id }} .ib-item {
     display: flex;
     align-items: flex-start;
@@ -70,32 +74,87 @@
 
   @media screen and (max-width: 749px) {
     #IB-{{ section.id }} {
-      padding-left: 15px;
-      padding-right: 15px;
+      padding: 55px 0 25px;
+      margin-bottom: 50px;
     }
 
     #IB-{{ section.id }} .ib-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 25px 15px;
+      display: flex;
+      gap: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    #IB-{{ section.id }} .ib-grid::-webkit-scrollbar {
+      display: none;
     }
 
     #IB-{{ section.id }} .ib-item {
+      flex: 0 0 100%;
+      min-width: 100%;
+      box-sizing: border-box;
+      align-items: center;
+      justify-content: center;
       gap: 10px;
+      text-align: left;
+      scroll-snap-align: start;
     }
 
     #IB-{{ section.id }} .ib-icon {
-      width: 25px;
-      height: 25px;
+      width: 36px;
+      height: 36px;
+    }
+
+    #IB-{{ section.id }} .ib-content {
+      max-width: calc(100% - 35px);
+      text-align: left;
     }
 
     #IB-{{ section.id }} .ib-title {
-      font-size: 12px;
+      font-size: 16px;
       margin-bottom: 5px;
     }
 
     #IB-{{ section.id }} .ib-description {
-      font-size: 11px;
+      font-size: 13px;
       line-height: 1.6;
+    }
+
+    #IB-{{ section.id }} .ib-pagination {
+      display: flex;
+      justify-content: center;
+      margin-top: 20px;
+      padding:0 15px;
+    }
+
+    #IB-{{ section.id }} .ib-dot {
+      display: grid;
+     
+      margin: 0 5px;
+      padding: 0;
+      place-items: center;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    #IB-{{ section.id }} .ib-dot::before {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #b8b8b8;
+      content: '';
+    }
+
+    #IB-{{ section.id }} .ib-dot[aria-current='true']::before {
+      background: #222222;
+    }
+
+    #IB-{{ section.id }} .ib-dot:focus-visible {
+      outline: 2px solid {{ section.settings.icon_color }};
+      outline-offset: 2px;
     }
   }
 {% endstyle %}
@@ -185,8 +244,79 @@
 
     </div>
 
+    {% if section.blocks.size > 0 %}
+      <div class="ib-pagination" role="group" aria-label="Benefits slides">
+        {% for block in section.blocks %}
+          <button
+            type="button"
+            class="ib-dot"
+            aria-label="Go to benefit {{ forloop.index }}"
+            aria-current="{% if forloop.first %}true{% else %}false{% endif %}"
+            data-ib-dot="{{ forloop.index0 }}"
+          ></button>
+        {% endfor %}
+      </div>
+    {% endif %}
+
   </div>
 </section>
+
+<script>
+  (() => {
+    const section = document.getElementById('IB-{{ section.id }}');
+
+    if (!section || section.dataset.initialized === 'true') return;
+
+    section.dataset.initialized = 'true';
+
+    const track = section.querySelector('.ib-grid');
+    const slides = track ? Array.from(track.querySelectorAll('.ib-item')) : [];
+    const dots = Array.from(section.querySelectorAll('[data-ib-dot]'));
+
+    if (!track || slides.length === 0 || dots.length === 0) return;
+
+    function setActiveDot(index) {
+      dots.forEach((dot, dotIndex) => {
+        dot.setAttribute('aria-current', dotIndex === index ? 'true' : 'false');
+      });
+    }
+
+    function updateActiveDot() {
+      if (window.innerWidth > 749) return;
+
+      const trackLeft = track.getBoundingClientRect().left;
+      let activeIndex = 0;
+      let closestDistance = Infinity;
+
+      slides.forEach((slide, index) => {
+        const distance = Math.abs(slide.getBoundingClientRect().left - trackLeft);
+
+        if (distance < closestDistance) {
+          closestDistance = distance;
+          activeIndex = index;
+        }
+      });
+
+      setActiveDot(activeIndex);
+    }
+
+    dots.forEach((dot, index) => {
+      dot.addEventListener('click', () => {
+        if (window.innerWidth > 749) return;
+
+        track.scrollTo({
+          left: slides[index].offsetLeft - slides[0].offsetLeft,
+          behavior: 'smooth'
+        });
+        setActiveDot(index);
+      });
+    });
+
+    track.addEventListener('scroll', updateActiveDot, { passive: true });
+    window.addEventListener('resize', updateActiveDot);
+    updateActiveDot();
+  })();
+</script>
 
 {% schema %}
 {

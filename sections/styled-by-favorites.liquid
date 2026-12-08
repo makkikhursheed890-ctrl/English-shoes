@@ -1,4 +1,3 @@
-
 {% style %}
   #SF-{{ section.id }} {
     background: {{ section.settings.background }};
@@ -9,14 +8,13 @@
   #SF-{{ section.id }} .sf-header {
     text-align: center;
     margin-bottom: {{ section.settings.header_spacing }}px;
-    padding: 0 15px;
   }
 
   #SF-{{ section.id }} .sf-heading {
     color: {{ section.settings.heading_color }};
     font-size: {{ section.settings.heading_size }}px;
     font-weight: 600;
-    line-height: 1.3;
+    line-height: 35px;
     margin: 0 0 8px;
   }
 
@@ -52,6 +50,8 @@
     border-radius: {{ section.settings.border_radius }}px;
     background: #f5f5f5;
     scroll-snap-align: start;
+    border-left:2px solid rgb(34,34,34);
+    border-right:2px solid rgb(34,34,34);
     position: relative;
   }
 
@@ -90,6 +90,49 @@
     height: 50%;
   }
 
+  /* ===== Link overlay: poori card clickable ===== */
+  #SF-{{ section.id }} .sf-link {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 12px;
+    text-decoration: none;
+    color: #ffffff;
+  }
+
+  #SF-{{ section.id }} .sf-link-label {
+    display: inline-block;
+    padding: 8px 18px;
+    border-radius: 30px;
+    background: {{ section.settings.label_bg }};
+    color: {{ section.settings.label_color }};
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transition: transform .2s ease;
+  }
+
+  #SF-{{ section.id }} .sf-link:hover .sf-link-label {
+    transform: translateY(-2px);
+  }
+
+  #SF-{{ section.id }} .sf-link:focus-visible {
+    outline: 2px solid {{ section.settings.label_bg }};
+    outline-offset: -4px;
+  }
+
+  /* Controls on hon to overlay sirf label tak limited (taake controls click ho sakein) */
+  #SF-{{ section.id }} .sf-card--controls .sf-link {
+    inset: auto 0 0 0;
+  }
+
   @media screen and (max-width: 749px) {
     #SF-{{ section.id }} {
       padding-top: {{ section.settings.mobile_padding_top }}px;
@@ -98,19 +141,21 @@
 
     #SF-{{ section.id }} .sf-heading {
       font-size: {{ section.settings.mobile_heading_size }}px;
+      line-height:30px;
     }
 
     #SF-{{ section.id }} .sf-subheading {
-      font-size: 13px;
+      font-size: 14px;
+      line-height:21px;
     }
 
     #SF-{{ section.id }} .sf-header {
-      margin-bottom: 22px;
+      margin-bottom: 24px;
     }
 
     #SF-{{ section.id }} .sf-track {
       gap: {{ section.settings.mobile_gap }}px;
-      padding: 0 10px;
+      padding: 0 16px;
     }
 
     #SF-{{ section.id }} .sf-card {
@@ -119,10 +164,15 @@
         / {{ section.settings.columns_mobile }}
       );
     }
+
+    #SF-{{ section.id }} .sf-link-label {
+      font-size: 12px;
+      padding: 6px 14px;
+    }
   }
 {% endstyle %}
 
-<section id="SF-{{ section.id }}">
+<section id="SF-{{ section.id }}" data-autoplay="{{ section.settings.autoplay }}">
 
   <!-- Section Heading -->
   <div class="sf-header">
@@ -146,18 +196,29 @@
 
     {% for block in section.blocks %}
 
-      <div class="sf-card" {{ block.shopify_attributes }}>
+      {% liquid
+        assign card_class = 'sf-card'
+        if section.settings.controls
+          assign card_class = 'sf-card sf-card--controls'
+        endif
+
+        assign poster_url = nil
+        if block.settings.poster != blank
+          assign poster_url = block.settings.poster | image_url: width: 800
+        elsif block.settings.video != blank
+          assign poster_url = block.settings.video.preview_image | image_url: width: 800
+        endif
+      %}
+
+      <div class="{{ card_class }}" {{ block.shopify_attributes }}>
 
         <div class="sf-media">
 
-          {% if block.settings.video != blank %}
+          {%- comment -%}
+            Priority: 1) Shopify video  2) Direct MP4 link  3) YouTube/Vimeo  4) Poster image  5) Placeholder
+          {%- endcomment -%}
 
-            {% liquid
-              assign video_poster = block.settings.poster
-              if video_poster == blank
-                assign video_poster = block.settings.video.preview_image
-              endif
-            %}
+          {% if block.settings.video != blank %}
 
             {{
               block.settings.video
@@ -168,8 +229,33 @@
                 muted: true,
                 controls: section.settings.controls,
                 playsinline: true,
-                preload: 'metadata',
-                poster: video_poster
+                preload: 'auto',
+                image_size: '800x'
+            }}
+
+          {% elsif block.settings.video_file_url != blank %}
+
+            <video
+              class="sf-video"
+              src="{{ block.settings.video_file_url }}"
+              {% if poster_url != blank %}poster="{{ poster_url }}"{% endif %}
+              {% if section.settings.autoplay %}autoplay{% endif %}
+              {% if section.settings.loop %}loop{% endif %}
+              {% if section.settings.controls %}controls{% endif %}
+              muted
+              playsinline
+              preload="auto"
+            ></video>
+
+          {% elsif block.settings.video_url != blank %}
+
+            {{
+              block.settings.video_url
+              | external_video_url:
+                autoplay: section.settings.autoplay,
+                loop: section.settings.loop,
+                mute: true
+              | external_video_tag
             }}
 
           {% elsif block.settings.poster != blank %}
@@ -192,6 +278,19 @@
 
         </div>
 
+        {% if block.settings.link != blank %}
+          <a
+            class="sf-link"
+            href="{{ block.settings.link }}"
+            {% if section.settings.open_new_tab %}target="_blank" rel="noopener"{% endif %}
+            aria-label="{{ block.settings.link_label | default: block.settings.alt_text | escape }}"
+          >
+            {% if block.settings.link_label != blank %}
+              <span class="sf-link-label">{{ block.settings.link_label }}</span>
+            {% endif %}
+          </a>
+        {% endif %}
+
       </div>
 
     {% endfor %}
@@ -199,6 +298,55 @@
   </div>
 
 </section>
+
+<script>
+  (function () {
+    var root = document.getElementById('SF-{{ section.id }}');
+    if (!root) return;
+
+    var autoplay = root.getAttribute('data-autoplay') === 'true';
+    var videos = root.querySelectorAll('video.sf-video');
+    if (!videos.length) return;
+
+    // Browsers autoplay sirf muted video allow karte hain
+    videos.forEach(function (v) {
+      v.muted = true;
+      v.setAttribute('muted', '');
+      v.setAttribute('playsinline', '');
+    });
+
+    function tryPlay(v) {
+      var p = v.play();
+      if (p && typeof p.catch === 'function') p.catch(function () {});
+    }
+
+    if (!autoplay) return;
+
+    // Sirf nazar aane wali videos play hon, baqi pause (performance ke liye)
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) tryPlay(entry.target);
+          else entry.target.pause();
+        });
+      }, { threshold: 0.25 });
+      videos.forEach(function (v) { io.observe(v); });
+    } else {
+      videos.forEach(tryPlay);
+    }
+
+    // Agar browser ne autoplay roka ho to pehle touch/click par play kar do
+    function resume() {
+      videos.forEach(function (v) { if (v.paused) tryPlay(v); });
+      ['touchstart', 'click', 'scroll'].forEach(function (e) {
+        window.removeEventListener(e, resume);
+      });
+    }
+    ['touchstart', 'click', 'scroll'].forEach(function (e) {
+      window.addEventListener(e, resume, { passive: true });
+    });
+  })();
+</script>
 
 {% schema %}
 {
@@ -287,22 +435,10 @@
       "id": "video_ratio",
       "label": "Video Aspect Ratio",
       "options": [
-        {
-          "value": "9 / 16",
-          "label": "Vertical 9:16"
-        },
-        {
-          "value": "3 / 4",
-          "label": "Portrait 3:4"
-        },
-        {
-          "value": "4 / 5",
-          "label": "Portrait 4:5"
-        },
-        {
-          "value": "1 / 1",
-          "label": "Square 1:1"
-        }
+        { "value": "9 / 16", "label": "Vertical 9:16" },
+        { "value": "3 / 4", "label": "Portrait 3:4" },
+        { "value": "4 / 5", "label": "Portrait 4:5" },
+        { "value": "1 / 1", "label": "Square 1:1" }
       ],
       "default": "9 / 16"
     },
@@ -311,16 +447,32 @@
       "id": "video_fit",
       "label": "Video Image Fit",
       "options": [
-        {
-          "value": "cover",
-          "label": "Cover"
-        },
-        {
-          "value": "contain",
-          "label": "Contain"
-        }
+        { "value": "cover", "label": "Cover" },
+        { "value": "contain", "label": "Contain" }
       ],
       "default": "cover"
+    },
+    {
+      "type": "header",
+      "content": "Link Settings"
+    },
+    {
+      "type": "checkbox",
+      "id": "open_new_tab",
+      "label": "Open links in new tab",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "label_bg",
+      "label": "Link Label Background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "label_color",
+      "label": "Link Label Text Color",
+      "default": "#111111"
     },
     {
       "type": "header",
@@ -340,14 +492,8 @@
       "id": "columns_mobile",
       "label": "Mobile Videos Visible",
       "options": [
-        {
-          "value": "1",
-          "label": "1 Video"
-        },
-        {
-          "value": "2",
-          "label": "2 Videos"
-        }
+        { "value": "1", "label": "1 Video" },
+        { "value": "2", "label": "2 Videos" }
       ],
       "default": "2"
     },
@@ -375,7 +521,7 @@
       "label": "Desktop Side Padding",
       "min": 0,
       "max": 100,
-      "step": 5,
+      "step": 1,
       "default": 0
     },
     {
@@ -397,7 +543,7 @@
       "label": "Heading Bottom Spacing",
       "min": 10,
       "max": 60,
-      "step": 2,
+      "step": 1,
       "default": 26
     },
     {
@@ -406,7 +552,7 @@
       "label": "Desktop Top Padding",
       "min": 0,
       "max": 100,
-      "step": 5,
+      "step": 1,
       "default": 20
     },
     {
@@ -415,7 +561,7 @@
       "label": "Desktop Bottom Padding",
       "min": 0,
       "max": 100,
-      "step": 5,
+      "step": 1,
       "default": 25
     },
     {
@@ -424,7 +570,7 @@
       "label": "Mobile Top Padding",
       "min": 0,
       "max": 80,
-      "step": 5,
+      "step": 1,
       "default": 20
     },
     {
@@ -433,7 +579,7 @@
       "label": "Mobile Bottom Padding",
       "min": 0,
       "max": 80,
-      "step": 5,
+      "step": 1,
       "default": 20
     },
     {
@@ -454,9 +600,33 @@
           "label": "Select Shopify Video"
         },
         {
+          "type": "text",
+          "id": "video_file_url",
+          "label": "OR Direct MP4 Video URL",
+          "info": "Shopify video na ho to .mp4 ka link yahan paste karein"
+        },
+        {
+          "type": "video_url",
+          "id": "video_url",
+          "label": "OR YouTube / Vimeo URL",
+          "accept": ["youtube", "vimeo"]
+        },
+        {
           "type": "image_picker",
           "id": "poster",
           "label": "Custom Poster Image (Optional)"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Video Link",
+          "info": "Product, collection ya koi bhi page. Click par yahan jayega."
+        },
+        {
+          "type": "text",
+          "id": "link_label",
+          "label": "Link Button Text (Optional)",
+          "default": "Shop Now"
         },
         {
           "type": "text",
@@ -471,24 +641,12 @@
     {
       "name": "Styled By Favorites",
       "blocks": [
-        {
-          "type": "video_item"
-        },
-        {
-          "type": "video_item"
-        },
-        {
-          "type": "video_item"
-        },
-        {
-          "type": "video_item"
-        },
-        {
-          "type": "video_item"
-        },
-        {
-          "type": "video_item"
-        }
+        { "type": "video_item" },
+        { "type": "video_item" },
+        { "type": "video_item" },
+        { "type": "video_item" },
+        { "type": "video_item" },
+        { "type": "video_item" }
       ]
     }
   ]

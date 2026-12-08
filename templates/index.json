@@ -20,12 +20,13 @@
       "name": "Top Picks",
       "settings": {
         "heading": "Top Picks",
+        "product_source": "collection",
         "collection": "top-picks",
-        "limit": 4,
+        "limit": 12,
         "columns": 4,
-        "btn_bg": "#1f1f1f",
-        "btn_text_color": "#ffffff",
-        "btn_hover_bg": "#8b0000",
+        "btn_bg": "#ffffff",
+        "btn_text_color": "#645d5d",
+        "btn_hover_bg": "#453e3e",
         "btn_hover_icon": "#ffffff",
         "badge_color": "#8b0000",
         "pt": 40,
@@ -46,6 +47,7 @@
           "type": "collection_item",
           "settings": {
             "collection": "peshawari-chappal",
+            "custom_image": "shopify://shop_images/a1.webp",
             "custom_title": ""
           }
         },
@@ -53,6 +55,7 @@
           "type": "collection_item",
           "settings": {
             "collection": "sandal",
+            "custom_image": "shopify://shop_images/a2.webp",
             "custom_title": ""
           }
         },
@@ -60,6 +63,7 @@
           "type": "collection_item",
           "settings": {
             "collection": "slipper",
+            "custom_image": "shopify://shop_images/a3.webp",
             "custom_title": ""
           }
         },
@@ -67,6 +71,7 @@
           "type": "collection_item",
           "settings": {
             "collection": "sandal-1",
+            "custom_image": "shopify://shop_images/18-11-2026.webp",
             "custom_title": ""
           }
         },
@@ -74,6 +79,7 @@
           "type": "collection_item",
           "settings": {
             "collection": "slipper-1",
+            "custom_image": "shopify://shop_images/jfghgvh_ed8792a0-319e-4920-bade-d086d73a4f3f.webp",
             "custom_title": ""
           }
         },
@@ -101,13 +107,16 @@
         "gap": 30,
         "image_size": 200,
         "mobile_image_size": 120,
-        "border_width": 2,
+        "border_width": 0,
         "border_color": "#7d171b",
         "font_size": 16,
         "mobile_font_size": 13,
         "font_weight": "500",
         "title_spacing": 18,
         "text_color": "#9b4249",
+        "line_color": "#555555",
+        "track_color": "#d9d9d9",
+        "mobile_line_thickness": 2,
         "background": "#ffffff",
         "padding_top": 45,
         "padding_bottom": 45
@@ -121,7 +130,7 @@
         "heading": "Gents Footwear New Arrival",
         "show_view_all": true,
         "view_all_text": "View All",
-        "products_limit": 4,
+        "products_limit": 20,
         "columns_desktop": 4,
         "columns_mobile": "2",
         "image_ratio": "3 / 4",
@@ -141,6 +150,12 @@
         "compare_price_color": "#777777",
         "button_background": "#a52e32",
         "button_text": "#ffffff",
+        "quick_view_background": "#ffffff",
+        "quick_view_text_color": "#645d5d",
+        "quick_view_hover_background": "#453e3e",
+        "quick_view_hover_icon_color": "#ffffff",
+        "product_title_hover_color": "#1a73e8",
+        "desktop_eye_icon_always_show": true,
         "container_width": 1200,
         "product_gap": 30,
         "header_spacing": 20,
@@ -161,10 +176,10 @@
       "name": "Featured Collection Grid",
       "settings": {
         "collection": "ladies-footwear",
-        "heading": "Gents Footwear New Arrival",
+        "heading": "Ladies Footwear New Arrival",
         "show_view_all": true,
         "view_all_text": "View All",
-        "products_limit": 4,
+        "products_limit": 20,
         "columns_desktop": 4,
         "columns_mobile": "2",
         "image_ratio": "3 / 4",
@@ -184,6 +199,12 @@
         "compare_price_color": "#777777",
         "button_background": "#a52e32",
         "button_text": "#ffffff",
+        "quick_view_background": "#ffffff",
+        "quick_view_text_color": "#645d5d",
+        "quick_view_hover_background": "#453e3e",
+        "quick_view_hover_icon_color": "#ffffff",
+        "product_title_hover_color": "#1a73e8",
+        "desktop_eye_icon_always_show": true,
         "container_width": 1200,
         "product_gap": 30,
         "header_spacing": 20,
@@ -195,48 +216,338 @@
     "customer_reviews_slider_Ljkdhx": {
       "type": "customer-reviews-slider",
       "blocks": {
-        "review_nKtngk": {
+        "review_01": {
           "type": "review",
           "settings": {
-            "review_text": "Excellent quality and finishing. Highly recommended!",
-            "customer_name": "Customer Name",
-            "product_name": "Product Name",
+            "review_image_asset": "customer-review-01.jpg",
+            "review_text": "Size Galti se wrong select kr diya tha tha, easily exchange ho gaya,boht cooperative whatsap support hai inki",
+            "customer_name": "Laiba Dilawar",
+            "product_name": "WOMEN FANCY SANDAL SL-2617",
             "show_stars": true
           }
         },
-        "review_xyYiPX": {
+        "review_02": {
           "type": "review",
           "settings": {
-            "review_text": "Excellent quality and finishing. Highly recommended!",
-            "customer_name": "Customer Name",
-            "product_name": "Product Name",
+            "review_image_asset": "customer-review-02.jpg",
+            "review_text": "bohat soft aur comfortable hain. Ghar aur daily use dono ke liye perfect ha thank you english shoes deliver krne k liye",
+            "customer_name": "Naveed Sahil",
+            "product_name": "English Shoes",
             "show_stars": true
           }
         },
-        "review_4qQbR4": {
+        "review_03": {
           "type": "review",
           "settings": {
-            "review_text": "Excellent quality and finishing. Highly recommended!",
-            "customer_name": "Customer Name",
-            "product_name": "Product Name",
+            "review_image_asset": "customer-review-03.jpg",
+            "review_text": "Real mein aur bhi pretty hain",
+            "customer_name": "Yashfa Ahmed",
+            "product_name": "Casual Pumps ML-2705",
             "show_stars": true
           }
         },
-        "review_FeBdij": {
+        "review_04": {
           "type": "review",
           "settings": {
-            "review_text": "Excellent quality and finishing. Highly recommended!",
-            "customer_name": "Customer Name",
-            "product_name": "Product Name",
+            "review_image_asset": "customer-review-04.jpg",
+            "review_text": "Exceptional Quality in reasonable price 👍",
+            "customer_name": "Anonymous",
+            "product_name": "MEN CUSHIONED SANDAL SD-2505",
+            "show_stars": true
+          }
+        },
+        "review_05": {
+          "type": "review",
+          "settings": {
+            "review_image_asset": "customer-review-05.jpeg",
+            "review_text": "Its very nice article",
+            "customer_name": "Dilawar Hussain",
+            "product_name": "MEN LOAFER M-2540",
+            "show_stars": true
+          }
+        },
+        "review_06": {
+          "type": "review",
+          "settings": {
+            "review_image_asset": "customer-review-06.jpg",
+            "review_text": "V nice loafer",
+            "customer_name": "Anonymous",
+            "product_name": "MEN LOAFER M-2713",
+            "show_stars": true
+          }
+        },
+        "review_07": {
+          "type": "review",
+          "settings": {
+            "review_image_asset": "customer-review-07.jpg",
+            "review_text": "Zabardst shoes",
+            "customer_name": "Kamran Malik",
+            "product_name": "MEN FORMAL SHOES BOSSI B-2704",
+            "show_stars": true
+          }
+        },
+        "review_08": {
+          "type": "review",
+          "settings": {
+            "review_image_asset": "customer-review-08.jpg",
+            "review_text": "bohet acha ha",
+            "customer_name": "Ishtiaq Ahmed",
+            "product_name": "MEN LOAFER M-2710",
+            "show_stars": true
+          }
+        },
+        "review_09": {
+          "type": "review",
+          "settings": {
+            "review_image_asset": "customer-review-09.jpg",
+            "review_text": "Thanks english shoes",
+            "customer_name": "Munir Ahmed",
+            "product_name": "MEN LOAFER M-2713",
+            "show_stars": true
+          }
+        },
+        "review_10": {
+          "type": "review",
+          "settings": {
+            "review_image_asset": "customer-review-10.jpg",
+            "review_text": "Satisfied",
+            "customer_name": "Baqir Ali",
+            "product_name": "MEN FORMAL SHOES G-2729",
+            "show_stars": true
+          }
+        },
+        "review_11": {
+          "type": "review",
+          "settings": {
+            "review_image_asset": "customer-review-11.jpg",
+            "review_text": "Recommended",
+            "customer_name": "Arbazz",
+            "product_name": "Casual Pumps ML-2724",
+            "show_stars": true
+          }
+        },
+        "review_12": {
+          "type": "review",
+          "settings": {
+            "review_image_asset": "customer-review-12.jpg",
+            "review_text": "👍",
+            "customer_name": "Anonymous",
+            "product_name": "MEN FORMAL SHOES G-2717",
+            "show_stars": true
+          }
+        },
+        "review_13": {
+          "type": "review",
+          "settings": {
+            "review_image_asset": "customer-review-13.jpg",
+            "review_text": "Received this in same color size",
+            "customer_name": "Anonymous",
+            "product_name": "MEN SNEAKER A-2504",
+            "show_stars": true
+          }
+        },
+        "review_14": {
+          "type": "review",
+          "settings": {
+            "review_image_asset": "customer-review-14.jpg",
+            "review_text": "Sir receive Ho Gaya\n\nThanx good quality 👌",
+            "customer_name": "Mr Yaseen",
+            "product_name": "MEN CASUAL SLIPPER F-2648",
+            "show_stars": true
+          }
+        },
+        "review_15": {
+          "type": "review",
+          "settings": {
+            "review_image_asset": "customer-review-15.jpg",
+            "review_text": "Thanks for deliver,Very good quality,i'm satisfied👍🏻",
+            "customer_name": "Zaryab Nawaz",
+            "product_name": "MEN LOAFER M-2541",
+            "show_stars": true
+          }
+        },
+        "review_16": {
+          "type": "review",
+          "settings": {
+            "review_image_asset": "customer-review-16.jpg",
+            "review_text": "Good👍",
+            "customer_name": "Inaam Ali",
+            "product_name": "MEN CUSHIONED SANDAL SD-2641",
+            "show_stars": true
+          }
+        },
+        "review_17": {
+          "type": "review",
+          "settings": {
+            "review_image_asset": "customer-review-17.jpg",
+            "review_text": "Mujhe ye exactly pictures jaisa receive hoa,",
+            "customer_name": "Ali Asad",
+            "product_name": "MEN CASUAL SLIPPER F-2648",
+            "show_stars": true
+          }
+        },
+        "review_18": {
+          "type": "review",
+          "settings": {
+            "review_image_asset": "customer-review-18.jpg",
+            "review_text": "Good Sandal",
+            "customer_name": "Shakeel Ahmed",
+            "product_name": "MEN CUSHIONED SANDAL SD-2641",
+            "show_stars": true
+          }
+        },
+        "review_19": {
+          "type": "review",
+          "settings": {
+            "review_image_asset": "customer-review-19.jpg",
+            "review_text": "Received Same good service",
+            "customer_name": "Bilal Haider",
+            "product_name": "English Shoes",
+            "show_stars": true
+          }
+        },
+        "review_20": {
+          "type": "review",
+          "settings": {
+            "review_image_asset": "customer-review-20.jpg",
+            "review_text": "Good Quality",
+            "customer_name": "Kamal Khan",
+            "product_name": "MEN CUSHIONED SANDAL SD-2604",
+            "show_stars": true
+          }
+        },
+        "review_21": {
+          "type": "review",
+          "settings": {
+            "review_image_asset": "customer-review-21.jpg",
+            "review_text": "Lightweight aur easy to wear sandal hai mujhe bht pasand aya",
+            "customer_name": "Sabir Iqbal",
+            "product_name": "MEN CUSHIONED SANDAL SD-2612",
+            "show_stars": true
+          }
+        },
+        "review_22": {
+          "type": "review",
+          "settings": {
+            "review_image_asset": "customer-review-22.jpg",
+            "review_text": "Recommended",
+            "customer_name": "Tanveer Abbas",
+            "product_name": "MEN CASUAL SLIPPER F-2635",
+            "show_stars": true
+          }
+        },
+        "review_23": {
+          "type": "review",
+          "settings": {
+            "review_image_asset": "customer-review-23.jpg",
+            "review_text": "Size Issue ho gaya tha Inke support se cooperate kr k change kr diya Quality b achi hai inki",
+            "customer_name": "Ms habiba",
+            "product_name": "WOMEN FANCY SANDAL SL-2617",
+            "show_stars": true
+          }
+        },
+        "review_24": {
+          "type": "review",
+          "settings": {
+            "review_image_asset": "customer-review-24.jpg",
+            "review_text": "Totally satisfied with this purchase",
+            "customer_name": "Ahmed Daha",
+            "product_name": "MEN LOAFER M-2522",
+            "show_stars": true
+          }
+        },
+        "review_25": {
+          "type": "review",
+          "settings": {
+            "review_image_asset": "customer-review-25.jpg",
+            "review_text": "This is an amazing sandal it's so comfortable soft or adjustable",
+            "customer_name": "Muhammad Riaz",
+            "product_name": "MEN CUSHIONED SANDAL SD-2651",
+            "show_stars": true
+          }
+        },
+        "review_26": {
+          "type": "review",
+          "settings": {
+            "review_image_asset": "customer-review-26.jpg",
+            "review_text": "Ordered it for my daughter its v nice",
+            "customer_name": "Sakhawat Shah",
+            "product_name": "KIDS JOGGER JG-173",
+            "show_stars": true
+          }
+        },
+        "review_27": {
+          "type": "review",
+          "settings": {
+            "review_image_asset": "customer-review-27.jpg",
+            "review_text": "Quality ke sath service bhi 10/10",
+            "customer_name": "Kaswar Baloch",
+            "product_name": "MEN CUSHIONED SANDAL SD-2626",
+            "show_stars": true
+          }
+        },
+        "review_28": {
+          "type": "review",
+          "settings": {
+            "review_image_asset": "customer-review-28.jpg",
+            "review_text": "Order krne se pehle soch raha tha k itna costly q hai receive hone k bad quality dekh kr pata chala k ye original xtouch hai ...Much recommended",
+            "customer_name": "Muhammad Haider",
+            "product_name": "MEN CASUAL SLIPPER F-25101",
+            "show_stars": true
+          }
+        },
+        "review_29": {
+          "type": "review",
+          "settings": {
+            "review_image_asset": "customer-review-29.jpg",
+            "review_text": "Good Softness and finishing..",
+            "customer_name": "Aakash Kumar",
+            "product_name": "MEN CUSHIONED SANDAL SD-2651",
+            "show_stars": true
+          }
+        },
+        "review_30": {
+          "type": "review",
+          "settings": {
+            "review_image_asset": "customer-review-30.jpg",
+            "review_text": "Perfect ✔",
+            "customer_name": "Sohrab magsi",
+            "product_name": "MEN FORMAL SHOES G-2708",
             "show_stars": true
           }
         }
       },
       "block_order": [
-        "review_nKtngk",
-        "review_xyYiPX",
-        "review_4qQbR4",
-        "review_FeBdij"
+        "review_01",
+        "review_02",
+        "review_03",
+        "review_04",
+        "review_05",
+        "review_06",
+        "review_07",
+        "review_08",
+        "review_09",
+        "review_10",
+        "review_11",
+        "review_12",
+        "review_13",
+        "review_14",
+        "review_15",
+        "review_16",
+        "review_17",
+        "review_18",
+        "review_19",
+        "review_20",
+        "review_21",
+        "review_22",
+        "review_23",
+        "review_24",
+        "review_25",
+        "review_26",
+        "review_27",
+        "review_28",
+        "review_29",
+        "review_30"
       ],
       "name": "Customer Reviews Slider",
       "settings": {
@@ -263,8 +574,8 @@
         "card_background": "#f8f8f8",
         "arrow_color": "#000000",
         "background": "#ffffff",
-        "padding_top": 50,
-        "padding_bottom": 40
+        "padding_top": 20,
+        "padding_bottom": 20
       }
     },
     "styled_by_favorites_VcVqrR": {
@@ -420,7 +731,7 @@
       ],
       "name": "Icon Benefits Bar",
       "settings": {
-        "container_width": 1300,
+        "container_width": 1200,
         "column_gap": 30,
         "icon_size": 40,
         "title_size": 15,
@@ -429,7 +740,7 @@
         "description_color": "#888888",
         "icon_color": "#999999",
         "background": "#ffffff",
-        "padding_top": 25,
+        "padding_top": 55,
         "padding_bottom": 25
       }
     }

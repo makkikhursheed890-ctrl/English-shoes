@@ -430,10 +430,13 @@
   }
 
   .esh__bar {
+    --esh-bar-height: 124px;
+    position: relative;
+    z-index: 1;
     display: grid;
     grid-template-columns: auto 1fr auto;
     align-items: center;
-    height: 124px;
+    height: var(--esh-bar-height);
     min-height: var(--esh-h-d);
     margin: 0 auto;
     padding: 0 15px 0 25px;
@@ -465,6 +468,7 @@
     display: flex;
     justify-content: center;
     align-self: stretch;
+    height: 100%;
     max-width: 1240px;
     width: 100%;
     margin: auto;
@@ -472,12 +476,18 @@
   .esh__list {
     display: flex;
     align-items: stretch;
-
+    height: 100%;
   }
   .esh__item {
     position: relative;
     display: flex;
+    align-self: stretch;
     align-items: center;
+    height: 100%;
+  }
+  .esh__item:hover,
+  .esh__item:focus-within {
+    z-index: 2;
   }
   .esh__link {
     display: inline-flex;
@@ -511,10 +521,10 @@
   /* Dropdown panels */
   .esh__panel {
     position: absolute;
-    top: 100%;
+    top: calc(var(--esh-bar-height) + 1px);
     left: 50%;
     min-width: 230px;
-    transform: translate(-50%, 8px);
+    transform: translate(-50%, 0);
     background: var(--esh-bg);
     border: 1px solid var(--esh-border);
     border-top: 0;
@@ -566,7 +576,7 @@
   /* Level 3 flyout (opens to the right on hover) */
   .esh__col.has-fly > .esh__subsub {
     position: absolute;
-    top: -14px;
+    top: 0;
     left: 100%;
     min-width: 230px;
     padding: 14px 0;
@@ -858,8 +868,9 @@
   /* ---------- Mobile layout ---------- */
   @media (max-width: 1199px) {
     .esh__bar {
+      --esh-bar-height: 106px;
       grid-template-columns: 1fr auto 1fr;
-      height: 106px;
+      height: var(--esh-bar-height);
       min-height: var(--esh-h-m);
       padding: 0 10px;
       column-gap: 8px;

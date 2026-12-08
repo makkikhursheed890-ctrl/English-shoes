@@ -12,6 +12,7 @@
   #FC-{{ section.id }} .fc-container {
     max-width: {{ section.settings.container_width }}px;
     margin: 0 auto;
+    overflow: hidden;
   }
 
   #FC-{{ section.id }} .fc-header {
@@ -52,8 +53,21 @@
 
   #FC-{{ section.id }} .fc-grid {
     display: grid;
-    grid-template-columns: repeat({{ section.settings.columns_desktop }}, minmax(0, 1fr));
+    grid-auto-flow: column;
+    grid-auto-columns: calc((100% - ({{ section.settings.columns_desktop }} - 1) * {{ section.settings.product_gap }}px) / {{ section.settings.columns_desktop }});
     gap: {{ section.settings.product_gap }}px;
+    transition: transform .55s ease;
+    touch-action: pan-y;
+  }
+
+  #FC-{{ section.id }} .fc-grid.is-draggable {
+    cursor: grab;
+  }
+
+  #FC-{{ section.id }} .fc-grid.is-dragging {
+    cursor: grabbing;
+    user-select: none;
+    transition: none;
   }
 
   #FC-{{ section.id }} .fc-card {
@@ -113,6 +127,70 @@
     line-height: 1.2;
   }
 
+  #FC-{{ section.id }} .fc-quick {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    z-index: 3;
+    transform: translate(-50%, -40%);
+    min-width: 136px;
+    height: 40px;
+    padding: 0 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 30px;
+    background: {{ section.settings.quick_view_background }};
+    color: {{ section.settings.quick_view_text_color }};
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .25s ease, transform .25s ease, background-color .25s ease, color .25s ease, visibility .25s;
+  }
+
+  #FC-{{ section.id }} .fc-image-wrap:hover .fc-quick,
+  #FC-{{ section.id }} .fc-quick:focus-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, -50%);
+  }
+
+  #FC-{{ section.id }} .fc-quick-text,
+  #FC-{{ section.id }} .fc-quick-icon {
+    transition: opacity .2s ease, transform .2s ease;
+  }
+
+  #FC-{{ section.id }} .fc-quick-text {
+    white-space: nowrap;
+  }
+
+  #FC-{{ section.id }} .fc-quick-icon {
+    position: absolute;
+    opacity: 0;
+    transform: scale(.6);
+  }
+
+  #FC-{{ section.id }} .fc-quick:hover,
+  #FC-{{ section.id }} .fc-quick:focus-visible {
+    background: {{ section.settings.quick_view_hover_background }};
+    color: {{ section.settings.quick_view_hover_icon_color }};
+  }
+
+  #FC-{{ section.id }} .fc-quick:hover .fc-quick-text,
+  #FC-{{ section.id }} .fc-quick:focus-visible .fc-quick-text {
+    opacity: 0;
+    transform: scale(.8);
+  }
+
+  #FC-{{ section.id }} .fc-quick:hover .fc-quick-icon,
+  #FC-{{ section.id }} .fc-quick:focus-visible .fc-quick-icon {
+    opacity: 1;
+    transform: scale(1);
+  }
+
   #FC-{{ section.id }} .fc-info {
     padding-top: 14px;
   }
@@ -125,6 +203,13 @@
     font-weight: 500;
     line-height: 1.4;
     text-decoration: none;
+    transition: color .2s ease;
+  }
+
+  @media (hover: hover) and (min-width: 750px) {
+    #FC-{{ section.id }} .fc-product-title:hover {
+      color: {{ section.settings.product_title_hover_color }};
+    }
   }
 
   #FC-{{ section.id }} .fc-prices {
@@ -178,6 +263,10 @@
     }
 
     #FC-{{ section.id }} .fc-header {
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
       margin-bottom: 18px;
       gap: 10px;
     }
@@ -193,8 +282,8 @@
     }
 
     #FC-{{ section.id }} .fc-grid {
-      grid-template-columns: repeat({{ section.settings.columns_mobile }}, minmax(0, 1fr));
-      gap: 25px 12px;
+      grid-auto-columns: calc((100% - ({{ section.settings.columns_mobile }} - 1) * 14px) / {{ section.settings.columns_mobile }});
+      gap: 14px;
     }
 
     #FC-{{ section.id }} .fc-sale-badge {
@@ -220,6 +309,84 @@
     #FC-{{ section.id }} .fc-swatch {
       width: 18px;
       height: 18px;
+    }
+  }
+
+  @media screen and (max-width: 989px) and (min-width: 750px) {
+    #FC-{{ section.id }} .fc-grid {
+      grid-auto-columns: calc((100% - 40px) / 3);
+      gap: 20px;
+    }
+  }
+
+  @media (hover: none) {
+    #FC-{{ section.id }} .fc-quick {
+      opacity: 1;
+      visibility: visible;
+      min-width: 40px;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      top: auto;
+      bottom: 12px;
+      left: 12px;
+      transform: none;
+    }
+
+    #FC-{{ section.id }} .fc-quick-text {
+      display: none;
+    }
+
+    #FC-{{ section.id }} .fc-quick-icon {
+      position: static;
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  {% if section.settings.desktop_eye_icon_always_show %}
+    @media (hover: hover) and (min-width: 750px) {
+      #FC-{{ section.id }} .fc-quick {
+        opacity: 1;
+        visibility: visible;
+        min-width: 40px;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        top: auto;
+        bottom: 12px;
+        left: 12px;
+        transform: none;
+      }
+
+      #FC-{{ section.id }} .fc-image-wrap:hover .fc-quick,
+      #FC-{{ section.id }} .fc-quick:focus-visible {
+        transform: none;
+        background: {{ section.settings.quick_view_background }};
+        color: {{ section.settings.quick_view_text_color }};
+      }
+
+      #FC-{{ section.id }} .fc-quick-text {
+        display: none;
+      }
+
+      #FC-{{ section.id }} .fc-quick-icon,
+      #FC-{{ section.id }} .fc-quick:hover .fc-quick-icon,
+      #FC-{{ section.id }} .fc-quick:focus-visible .fc-quick-icon {
+        position: static;
+        opacity: 1;
+        transform: none;
+      }
+    }
+  {% endif %}
+
+  @media (prefers-reduced-motion: reduce) {
+    #FC-{{ section.id }} .fc-grid,
+    #FC-{{ section.id }} .fc-product-image,
+    #FC-{{ section.id }} .fc-quick,
+    #FC-{{ section.id }} .fc-quick-text,
+    #FC-{{ section.id }} .fc-quick-icon {
+      transition: none;
     }
   }
 {% endstyle %}
@@ -277,6 +444,18 @@
                 </span>
               {% endif %}
 
+              <button
+                type="button"
+                class="fc-quick"
+                data-product-url="{{ product.url }}"
+                aria-label="Quick view {{ product.title | escape }}"
+              >
+                <span class="fc-quick-text">Quick View</span>
+                <svg class="fc-quick-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
             </div>
 
             <div class="fc-info">
@@ -349,6 +528,177 @@
 
   </div>
 </section>
+
+<script>
+  (() => {
+    const root = document.getElementById('FC-{{ section.id }}');
+    if (!root || root.dataset.sliderInitialized === 'true') return;
+
+    root.dataset.sliderInitialized = 'true';
+
+    const grid = root.querySelector('.fc-grid');
+    const cards = grid ? Array.from(grid.querySelectorAll('.fc-card')) : [];
+    if (!grid || !cards.length) return;
+
+    let index = 0;
+    let timer = null;
+    let dragging = false;
+    let dragStartX = 0;
+    let dragStartOffset = 0;
+    let dragDistance = 0;
+    let suppressClick = false;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const visibleCount = () => {
+      if (window.matchMedia('(max-width: 749px)').matches) {
+        return Number({{ section.settings.columns_mobile | json }});
+      }
+      if (window.matchMedia('(max-width: 989px)').matches) return 3;
+      return {{ section.settings.columns_desktop }};
+    };
+
+    const maxIndex = () => Math.max(0, cards.length - visibleCount());
+
+    const maxOffset = () => cards[maxIndex()].offsetLeft - cards[0].offsetLeft;
+
+    const updateDraggable = () => {
+      grid.classList.toggle('is-draggable', maxIndex() > 0);
+    };
+
+    const moveTo = (nextIndex) => {
+      index = Math.max(0, Math.min(nextIndex, maxIndex()));
+      const left = cards[index].offsetLeft - cards[0].offsetLeft;
+      grid.style.transition = '';
+      grid.style.transform = `translateX(-${left}px)`;
+    };
+
+    const stop = () => {
+      if (timer !== null) {
+        window.clearInterval(timer);
+        timer = null;
+      }
+    };
+
+    const start = () => {
+      if (
+        timer !== null ||
+        dragging ||
+        reducedMotion.matches ||
+        document.hidden ||
+        root.contains(document.activeElement) ||
+        cards.length <= visibleCount()
+      ) {
+        return;
+      }
+
+      timer = window.setInterval(() => {
+        moveTo(index >= maxIndex() ? 0 : index + 1);
+      }, 3500);
+    };
+
+    root.addEventListener('mouseenter', stop);
+    root.addEventListener('mouseleave', start);
+    root.addEventListener('focusin', stop);
+    root.addEventListener('focusout', (event) => {
+      if (!root.contains(event.relatedTarget)) start();
+    });
+
+    grid.addEventListener('pointerdown', (event) => {
+      if (
+        event.button !== 0 ||
+        maxIndex() === 0 ||
+        event.target.closest('.fc-quick, .fc-swatch')
+      ) {
+        return;
+      }
+
+      const currentTransform = getComputedStyle(grid).transform;
+      const matrix = currentTransform.match(/matrix\(([^)]+)\)/);
+      const currentOffset = matrix
+        ? -parseFloat(matrix[1].split(',')[4])
+        : cards[index].offsetLeft - cards[0].offsetLeft;
+
+      dragging = true;
+      dragStartX = event.clientX;
+      dragStartOffset = Math.max(0, Math.min(currentOffset, maxOffset()));
+      dragDistance = 0;
+      stop();
+      grid.classList.add('is-dragging');
+      grid.style.transform = `translateX(-${dragStartOffset}px)`;
+      grid.setPointerCapture(event.pointerId);
+    });
+
+    grid.addEventListener('pointermove', (event) => {
+      if (!dragging) return;
+
+      dragDistance = event.clientX - dragStartX;
+      const offset = Math.max(
+        0,
+        Math.min(maxOffset(), dragStartOffset - dragDistance)
+      );
+
+      grid.style.transform = `translateX(-${offset}px)`;
+      if (Math.abs(dragDistance) > 5) event.preventDefault();
+    });
+
+    const finishDrag = (event) => {
+      if (!dragging) return;
+
+      dragging = false;
+      grid.classList.remove('is-dragging');
+      if (Math.abs(dragDistance) > 5) {
+        suppressClick = true;
+        window.setTimeout(() => {
+          suppressClick = false;
+        }, 0);
+      }
+
+      if (Math.abs(dragDistance) > 40) {
+        moveTo(index + (dragDistance < 0 ? 1 : -1));
+      } else {
+        moveTo(index);
+      }
+
+      if (grid.hasPointerCapture(event.pointerId)) {
+        grid.releasePointerCapture(event.pointerId);
+      }
+      if (event.pointerType !== 'mouse' || !root.matches(':hover')) start();
+    };
+
+    grid.addEventListener('pointerup', finishDrag);
+    grid.addEventListener('pointercancel', finishDrag);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stop();
+      else start();
+    });
+
+    window.addEventListener('resize', () => {
+      stop();
+      moveTo(index);
+      updateDraggable();
+      start();
+    });
+
+    root.addEventListener('click', (event) => {
+      if (suppressClick) {
+        event.preventDefault();
+        event.stopPropagation();
+        suppressClick = false;
+        return;
+      }
+
+      const button = event.target.closest('.fc-quick');
+      if (!button) return;
+      event.preventDefault();
+      window.location.href = button.dataset.productUrl;
+    });
+
+    moveTo(0);
+    updateDraggable();
+    start();
+  })();
+</script>
 
 {% schema %}
 {
@@ -567,6 +917,46 @@
       "id": "button_text",
       "label": "Button Text Color",
       "default": "#FFFFFF"
+    },
+    {
+      "type": "header",
+      "content": "Quick View Button Settings"
+    },
+    {
+      "type": "color",
+      "id": "quick_view_background",
+      "label": "Quick View Background",
+      "default": "#1F1F1F"
+    },
+    {
+      "type": "color",
+      "id": "quick_view_text_color",
+      "label": "Quick View Text Color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "quick_view_hover_background",
+      "label": "Quick View Hover Background",
+      "default": "#8B0000"
+    },
+    {
+      "type": "color",
+      "id": "quick_view_hover_icon_color",
+      "label": "Quick View Hover Icon Color",
+      "default": "#FFFFFF"
+    },
+    {
+      "type": "color",
+      "id": "product_title_hover_color",
+      "label": "Product Title Hover Color",
+      "default": "#8B0000"
+    },
+    {
+      "type": "checkbox",
+      "id": "desktop_eye_icon_always_show",
+      "label": "Always Show Eye Icon on Desktop",
+      "default": false
     },
     {
       "type": "header",

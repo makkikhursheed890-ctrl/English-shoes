@@ -207,7 +207,7 @@
     }
 
     #CR-{{ section.id }} .cr-card {
-      flex: 0 0 calc((100% - 12px) / 2);
+      flex: 0 0 100%;
     }
 
     #CR-{{ section.id }} .cr-track {
@@ -238,12 +238,7 @@
     }
 
     #CR-{{ section.id }} .cr-arrow {
-      width: 27px;
-    }
-
-    #CR-{{ section.id }} .cr-arrow svg {
-      width: 23px;
-      height: 23px;
+      display: none;
     }
   }
 {% endstyle %}
@@ -312,6 +307,16 @@
                     loading: 'lazy',
                     alt: block.settings.customer_name
                 }}
+
+              {% elsif block.settings.review_image_asset != blank %}
+
+                <img
+                  src="{{ block.settings.review_image_asset | asset_url }}"
+                  width="600"
+                  height="600"
+                  loading="lazy"
+                  alt="{{ block.settings.customer_name | escape }}"
+                >
 
               {% else %}
 
@@ -409,6 +414,44 @@
       });
     }
 
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isDesignMode = window.Shopify && window.Shopify.designMode;
+    let autoplayTimer = null;
+
+    function advanceSlider() {
+      const maxScroll = track.scrollWidth - track.clientWidth;
+
+      if (maxScroll <= 2) return;
+
+      if (track.scrollLeft >= maxScroll - 2) {
+        track.scrollTo({ left: 0, behavior: 'smooth' });
+        return;
+      }
+
+      moveSlider(1);
+    }
+
+    function stopAutoplay() {
+      if (autoplayTimer === null) return;
+
+      window.clearInterval(autoplayTimer);
+      autoplayTimer = null;
+    }
+
+    function startAutoplay() {
+      if (
+        autoplayTimer !== null ||
+        prefersReducedMotion ||
+        isDesignMode ||
+        document.hidden ||
+        section.contains(document.activeElement)
+      ) {
+        return;
+      }
+
+      autoplayTimer = window.setInterval(advanceSlider, 4000);
+    }
+
     if (prev) {
       prev.addEventListener('click', () => moveSlider(-1));
     }
@@ -418,10 +461,27 @@
     }
 
     track.addEventListener('scroll', updateArrows, { passive: true });
+    track.addEventListener('pointerdown', stopAutoplay);
+    track.addEventListener('pointerup', startAutoplay);
+    track.addEventListener('pointercancel', startAutoplay);
 
     window.addEventListener('resize', updateArrows);
+    section.addEventListener('mouseenter', stopAutoplay);
+    section.addEventListener('mouseleave', startAutoplay);
+    section.addEventListener('focusin', stopAutoplay);
+    section.addEventListener('focusout', (event) => {
+      if (!section.contains(event.relatedTarget)) startAutoplay();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        stopAutoplay();
+      } else {
+        startAutoplay();
+      }
+    });
 
     updateArrows();
+    startAutoplay();
 
     if (window.Shopify && Shopify.designMode) {
       document.addEventListener('shopify:section:load', updateArrows);
@@ -642,6 +702,11 @@
           "type": "image_picker",
           "id": "review_image",
           "label": "Customer Review Image"
+        },
+        {
+          "type": "text",
+          "id": "review_image_asset",
+          "label": "Theme Asset Image (Optional)"
         },
         {
           "type": "textarea",
