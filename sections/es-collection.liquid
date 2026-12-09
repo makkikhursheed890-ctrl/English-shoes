@@ -1,0 +1,978 @@
+{%- comment -%}
+  sections/collection-products.liquid
+  - "Add Collection" blocks se selected collections ke products
+  - Filter panel (Availability, Price slider, Size/Color/Brand/Type) products se auto-generate
+  - Design: Filter link | 2-6 column toggle | pill sort dropdown | Load More
+{%- endcomment -%}
+
+{%- assign src_count = section.blocks.size -%}
+{%- if src_count == 0 -%}{%- assign src_count = 1 -%}{%- endif -%}
+
+<div class="pg" id="pg-{{ section.id }}">
+
+  {%- if section.blocks.size > 1 -%}
+    <div class="pg-tabs">
+      <button type="button" class="pg-tab is-active" data-tab="all"><span class="pg-tab-img">All</span><span class="pg-tab-name">All</span></button>
+      {%- for block in section.blocks -%}
+        {%- assign c = block.settings.collection -%}
+        {%- if c != blank -%}
+          <button type="button" class="pg-tab" data-tab="{{ c.handle }}">
+            <span class="pg-tab-img">
+              {%- assign timg = c.image | default: c.featured_image | default: c.products.first.featured_image -%}
+              {%- if timg -%}<img src="{{ timg | image_url: width: 160 }}" alt="{{ c.title | escape }}" loading="lazy" width="80" height="80">{%- endif -%}
+            </span>
+            <span class="pg-tab-name">{{ c.title }}</span>
+          </button>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  {%- endif -%}
+
+  <div class="pg-bar">
+    <button type="button" class="pg-open" aria-expanded="false">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h14l-5.5 6.5V17l-3 2v-8.5z"/><path d="M15 14h6M15 18h6"/></svg>
+      <span>Filter</span>
+    </button>
+
+    <div class="pg-cols">
+      <button type="button" class="pg-col pg-col-1" data-cols="1" aria-label="1 column"><i></i></button>
+      <button type="button" class="pg-col" data-cols="2" aria-label="2 columns"><i></i><i></i></button>
+      <button type="button" class="pg-col" data-cols="3" aria-label="3 columns"><i></i><i></i><i></i></button>
+      <button type="button" class="pg-col" data-cols="4" aria-label="4 columns"><i></i><i></i><i></i><i></i></button>
+      <button type="button" class="pg-col" data-cols="5" aria-label="5 columns"><i></i><i></i><i></i><i></i><i></i></button>
+      <button type="button" class="pg-col" data-cols="6" aria-label="6 columns"><i></i><i></i><i></i><i></i><i></i><i></i></button>
+    </div>
+
+    <div class="pg-sortbox">
+      <button type="button" class="pg-sort-btn" aria-haspopup="listbox" aria-expanded="false">
+        <span class="pg-sort-label">Featured</span><span class="pg-sort-mob">Sort</span>
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4l4 4 4-4"/></svg>
+      </button>
+      <div class="pg-sort-ov"></div>
+      <ul class="pg-sort-list" role="listbox" hidden>
+        <li class="pg-sort-head">Sort by:</li>
+        <li data-v="manual" class="is-selected">Featured</li>
+        <li data-v="title">Alphabetically, A-Z</li>
+        <li data-v="title-desc">Alphabetically, Z-A</li>
+        <li data-v="price-asc">Price, low to high</li>
+        <li data-v="price-desc">Price, high to low</li>
+        <li data-v="date-desc">Date, new to old</li>
+        <li data-v="date-asc">Date, old to new</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="pg-panel" hidden></div>
+
+  <div class="pg-divider"></div>
+  <div class="pg-chips"></div>
+
+  <div class="pg-grid" style="--cols: {{ section.settings.default_columns }}">
+    {%- for i in (1..src_count) -%}
+      {%- if section.blocks.size > 0 -%}
+        {%- assign c = section.blocks[forloop.index0].settings.collection -%}
+      {%- else -%}
+        {%- assign c = collection -%}
+      {%- endif -%}
+      {%- if c != blank -%}
+        {%- for product in c.products limit: section.settings.limit -%}
+          {%- capture fj -%}
+            {"Availability":[{% if product.available %}"In Stock"{% else %}"Out Of Stock"{% endif %}]
+            {%- if product.vendor != blank -%},"Brand":[{{ product.vendor | json }}]{%- endif -%}
+            {%- if product.type != blank -%},"Type":[{{ product.type | json }}]{%- endif -%}
+            {%- for o in product.options_with_values -%}
+              {%- unless o.name == 'Title' -%},{{ o.name | json }}:{{ o.values | json }}{%- endunless -%}
+            {%- endfor -%}}
+          {%- endcapture -%}
+          <article class="pg-item"
+                   data-col="{{ c.handle }}"
+                   data-handle="{{ product.handle }}"
+                   data-title="{{ product.title | escape }}"
+                   data-price="{{ product.price | divided_by: 100.0 }}"
+                   data-date="{{ product.published_at | date: '%s' }}"
+                   data-filters="{{ fj | strip | escape }}">
+            <div class="pg-mwrap">
+            <a href="{{ product.url }}" class="pg-media">
+              {%- if product.featured_image -%}
+                <img src="{{ product.featured_image | image_url: width: 600 }}" alt="{{ product.featured_image.alt | default: product.title | escape }}" loading="lazy" width="600" height="{{ 600 | divided_by: product.featured_image.aspect_ratio | round }}">
+              {%- endif -%}
+              {%- if section.settings.hover_image and product.images.size > 1 -%}
+                <img class="pg-hover" src="{{ product.images[1] | image_url: width: 600 }}" alt="" loading="lazy" width="600" height="{{ 600 | divided_by: product.images[1].aspect_ratio | round }}">
+              {%- endif -%}
+              {%- if product.compare_at_price > product.price and product.available -%}
+                {%- assign pct = product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price | round -%}
+                <span class="pg-badge">-{{ pct }}%</span>
+              {%- elsif product.available == false -%}
+                <span class="pg-badge pg-badge-out">Sold out</span>
+              {%- endif -%}
+            </a>
+            <button type="button" class="pg-qv" aria-label="Quick view">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12S5.5 4.5 12 4.5 22.5 12 22.5 12 18.5 19.5 12 19.5 1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg><span class="pg-spin"></span>
+              </button>
+            </div>
+            <a href="{{ product.url }}" class="pg-title">{{ product.title }}</a>
+            <div class="pg-price">
+              {%- if product.compare_at_price > product.price -%}
+                <s>{{ product.compare_at_price | money }}</s>
+              {%- endif -%}
+              <span{% if product.compare_at_price > product.price %} class="pg-sale"{% endif %}>{{ product.price | money }}</span>
+            </div>
+          {%- assign color_pos = 0 -%}
+            {%- assign color_values = '' | split: ',' -%}
+            {%- for po in product.options_with_values -%}
+              {%- assign poname = po.name | downcase -%}
+              {%- if poname == 'color' or poname == 'colour' -%}
+                {%- assign color_pos = forloop.index -%}
+                {%- assign color_values = po.values -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {%- if color_pos > 0 -%}
+              {%- assign cidx = color_pos | minus: 1 -%}
+              <div class="pg-sws">
+                {%- for cv in color_values -%}
+                  {%- assign simg = nil -%}
+                  {%- for vv in product.variants -%}
+                    {%- if vv.options[cidx] == cv -%}
+                      {%- assign simg = vv.featured_image | default: product.featured_image -%}
+                      {%- break -%}
+                    {%- endif -%}
+                  {%- endfor -%}
+                  {%- assign simg = simg | default: product.featured_image -%}
+                  <button type="button" class="pg-sw{% if forloop.first %} is-active{% endif %}" data-name="{{ cv | escape }}" data-img="{{ simg | image_url: width: 600 }}" aria-label="{{ cv | escape }}">
+                    <img src="{{ simg | image_url: width: 60 }}" alt="" loading="lazy" width="30" height="30">
+                  </button>
+                {%- endfor -%}
+              </div>
+            {%- endif -%}
+          </article>
+        {%- endfor -%}
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+
+  <p class="pg-empty" hidden>Koi product nahi mila. Filters change karein.</p>
+
+  <div class="pg-more-wrap"><button type="button" class="pg-more" hidden>Load More</button></div>
+</div>
+
+<style>
+  #pg-{{ section.id }}{--pg-accent:{{ section.settings.accent_color }};padding:20px 16px;max-width:1500px;margin:0 auto;font-family:inherit}
+
+  /* category tabs */
+  #pg-{{ section.id }} .pg-tabs{display:flex;gap:18px;justify-content:center;overflow-x:auto;padding:6px 0 18px}
+  #pg-{{ section.id }} .pg-tab{background:none;border:0;cursor:pointer;text-align:center;font-size:12px;min-width:76px;font-family:inherit}
+  #pg-{{ section.id }} .pg-tab-img{display:flex;align-items:center;justify-content:center;width:72px;height:72px;margin:0 auto 6px;border-radius:50%;overflow:hidden;border:2px solid transparent;background:#f3f3f3;font-weight:600}
+  #pg-{{ section.id }} .pg-tab-img img{width:100%;height:100%;object-fit:cover}
+  #pg-{{ section.id }} .pg-tab.is-active .pg-tab-img{border-color:var(--pg-accent)}
+
+  /* toolbar */
+  #pg-{{ section.id }} .pg-bar{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0}
+  #pg-{{ section.id }} .pg-open{display:flex;align-items:center;gap:6px;background:none;border:0;padding:0;color:#777;font-size:15px;cursor:pointer;font-family:inherit}
+  #pg-{{ section.id }} .pg-open[aria-expanded="true"]{color:#111}
+  #pg-{{ section.id }} .pg-cols{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:10px}
+  #pg-{{ section.id }} .pg-col{display:flex;gap:2px;padding:2px;border:1px solid #888;background:#fff;cursor:pointer}
+  #pg-{{ section.id }} .pg-col i{display:block;width:7px;height:18px;background:#888}
+  #pg-{{ section.id }} .pg-col.is-active{border-color:#111}
+  #pg-{{ section.id }} .pg-col.is-active i{background:#222}
+
+  /* sort dropdown */
+  #pg-{{ section.id }} .pg-sortbox{position:relative}
+  #pg-{{ section.id }} .pg-sort-btn{display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:190px;padding:11px 16px;border:1px solid #ddd;border-radius:30px;background:#fff;color:#777;font-size:14px;cursor:pointer;font-family:inherit}
+  #pg-{{ section.id }} .pg-sortbox.is-open .pg-sort-btn svg{transform:rotate(180deg)}
+  #pg-{{ section.id }} .pg-sortbox.is-open::after{content:"";position:absolute;right:30px;top:calc(100% + 4px);width:10px;height:10px;background:#fff;transform:rotate(45deg);box-shadow:-2px -2px 4px rgba(0,0,0,.06);z-index:6}
+  #pg-{{ section.id }} .pg-sort-list{position:absolute;right:0;top:calc(100% + 9px);width:250px;max-height:280px;overflow-y:auto;margin:0;padding:6px 0;list-style:none;background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.18);z-index:5}
+  #pg-{{ section.id }} .pg-sort-list li{padding:10px 15px;font-size:14px;color:#777;cursor:pointer}
+  #pg-{{ section.id }} .pg-sort-list li:hover,#pg-{{ section.id }} .pg-sort-list li.is-selected{color:#111;background:#f7f7f7}
+
+  /* filter panel */
+  #pg-{{ section.id }} .pg-panel{display:flex;flex-wrap:wrap;gap:40px 70px;padding:28px 30px 30px;margin:6px 0 18px;border:1px solid #e3e3e3;border-radius:4px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+  #pg-{{ section.id }} .pg-panel[hidden]{display:none}
+  #pg-{{ section.id }} .pg-gh{display:inline-block;margin:0 0 18px;padding-bottom:5px;border-bottom:2px solid #111;font-size:17px;font-weight:500;color:#111}
+  #pg-{{ section.id }} .pg-g label{display:flex;align-items:center;gap:9px;padding:5px 0;font-size:15px;color:#111;cursor:pointer}
+  #pg-{{ section.id }} .pg-g input[type=checkbox]{appearance:none;-webkit-appearance:none;width:16px;height:16px;margin:0;border:1px solid #ccc;background:#fff;cursor:pointer;flex:none}
+  #pg-{{ section.id }} .pg-g input[type=checkbox]:checked{background:var(--pg-accent) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2'/></svg>") center/contain no-repeat;border-color:var(--pg-accent)}
+  #pg-{{ section.id }} .pg-g-price{min-width:260px}
+  #pg-{{ section.id }} .pg-range{position:relative;height:24px;width:260px;margin:4px 0 14px}
+  #pg-{{ section.id }} .pg-track,#pg-{{ section.id }} .pg-fill{position:absolute;top:50%;height:2px;margin-top:-1px;border-radius:2px}
+  #pg-{{ section.id }} .pg-track{left:0;right:0;background:#e2e2e2}
+  #pg-{{ section.id }} .pg-fill{background:var(--pg-accent)}
+  #pg-{{ section.id }} .pg-range input{position:absolute;left:0;top:0;width:100%;height:24px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+  #pg-{{ section.id }} .pg-range input::-webkit-slider-runnable-track{background:transparent;height:24px}
+  #pg-{{ section.id }} .pg-range input::-moz-range-track{background:transparent;height:24px}
+  #pg-{{ section.id }} .pg-range input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:3px;height:16px;margin-top:4px;border:0;border-radius:0;background:var(--pg-accent);cursor:pointer}
+  #pg-{{ section.id }} .pg-range input::-moz-range-thumb{pointer-events:auto;width:3px;height:16px;border:0;border-radius:0;background:var(--pg-accent);cursor:pointer}
+  #pg-{{ section.id }} .pg-price-label{margin:0 0 16px;font-size:15px;color:#666}
+  #pg-{{ section.id }} .pg-price-label b{color:#111;font-weight:600}
+  #pg-{{ section.id }} .pg-filter-btn{padding:13px 30px;border:2px solid #222;border-radius:30px;background:#fff;color:#111;font-size:12px;font-weight:600;letter-spacing:.5px;cursor:pointer;font-family:inherit}
+  #pg-{{ section.id }} .pg-filter-btn:hover{background:var(--pg-accent);border-color:var(--pg-accent);color:#fff}
+
+  #pg-{{ section.id }} .pg-divider{border-top:1px solid #ddd;margin-bottom:18px}
+  #pg-{{ section.id }} .pg-chips{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:10px}
+  #pg-{{ section.id }} .pg-chips:empty{display:none}
+  #pg-{{ section.id }} .pg-chip{padding:5px 12px;border:1px solid #ddd;border-radius:20px;font-size:13px;background:#fff;cursor:pointer;font-family:inherit}
+  #pg-{{ section.id }} .pg-chip.pg-clearall{border:0;text-decoration:underline;color:var(--pg-accent)}
+
+  /* grid + cards */
+  #pg-{{ section.id }} .pg-grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:{{ section.settings.gap }}px}
+  #pg-{{ section.id }} .pg-item[hidden]{display:none}
+  #pg-{{ section.id }} .pg-media{position:relative;display:block;overflow:hidden;background:#f6f6f6;width:100%;aspect-ratio:370/555;border-radius:6px}
+  #pg-{{ section.id }} .pg-mwrap{position:relative}
+  #pg-{{ section.id }} .pg-media img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s ease,opacity .3s}
+  #pg-{{ section.id }} .pg-mwrap:hover .pg-media img{transform:scale(1.1)}
+  #pg-{{ section.id }} .pg-hover{position:absolute;inset:0;opacity:0}
+  #pg-{{ section.id }} .pg-mwrap:hover .pg-hover{opacity:1}
+  #pg-{{ section.id }} .pg-badge{position:absolute;top:12px;right:12px;background:var(--pg-accent);color:#fff;font-size:15px;line-height:1;padding:6px 14px;z-index:2}
+  #pg-{{ section.id }} .pg-badge-out{background:#555}
+  #pg-{{ section.id }} .pg-title{display:block;margin-top:12px;font-size:14px;font-weight:500;text-transform:uppercase;text-align:center;color:inherit;text-decoration:none;transition:color .2s}
+  #pg-{{ section.id }} .pg-title:hover{color:{{ section.settings.title_hover_color }}}
+  #pg-{{ section.id }} .pg-price{text-align:center;font-size:14px;margin:4px 0 8px}
+  #pg-{{ section.id }} .pg-price s{color:#777;margin-right:6px}
+  #pg-{{ section.id }} .pg-sale{color:#e10000}
+  #pg-{{ section.id }} .pg-empty{text-align:center;padding:40px 0;color:#666}
+
+  /* quick view button */
+  #pg-{{ section.id }} .pg-qv{position:absolute;left:12px;bottom:12px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;color:#111;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2);opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s,background .2s,color .2s;z-index:3}
+  #pg-{{ section.id }} .pg-mwrap:hover .pg-qv{opacity:1;transform:none}
+  #pg-{{ section.id }} .pg-qv:hover{background:#111;color:#fff}
+  #pg-{{ section.id }} .pg-qv::after{content:"Quick view";position:absolute;left:0;bottom:calc(100% + 10px);background:#333;color:#fff;font-size:13px;padding:8px 12px;border-radius:3px;white-space:nowrap;opacity:0;visibility:hidden;transition:.2s;pointer-events:none}
+  #pg-{{ section.id }} .pg-qv::before{content:"";position:absolute;left:14px;bottom:calc(100% + 4px);border:6px solid transparent;border-top-color:#333;border-bottom:0;opacity:0;visibility:hidden;transition:.2s;pointer-events:none}
+  #pg-{{ section.id }} .pg-qv:hover::after,#pg-{{ section.id }} .pg-qv:hover::before{opacity:1;visibility:visible}
+  @media(hover:none){#pg-{{ section.id }} .pg-qv{opacity:1;transform:none}}
+
+  /* color swatches */
+  #pg-{{ section.id }} .pg-sws{display:flex;gap:8px;justify-content:center;margin:4px 0 10px}
+  #pg-{{ section.id }} .pg-sw{position:relative;width:22px;height:22px;padding:1px;border:1px solid #bbb;background:#fff;cursor:pointer}
+  #pg-{{ section.id }} .pg-sw.is-active{border-color:#111}
+  #pg-{{ section.id }} .pg-sw img{display:block;width:100%;height:100%;object-fit:cover}
+  #pg-{{ section.id }} .pg-sw::after{content:attr(data-name);position:absolute;bottom:calc(100% + 9px);left:50%;transform:translateX(-50%);background:#333;color:#fff;font-size:13px;padding:6px 10px;border-radius:3px;white-space:nowrap;opacity:0;visibility:hidden;pointer-events:none;transition:.2s;z-index:4}
+  #pg-{{ section.id }} .pg-sw::before{content:"";position:absolute;bottom:calc(100% + 3px);left:50%;transform:translateX(-50%);border:6px solid transparent;border-top-color:#333;border-bottom:0;opacity:0;visibility:hidden;pointer-events:none;transition:.2s;z-index:4}
+  #pg-{{ section.id }} .pg-sw:hover::after,#pg-{{ section.id }} .pg-sw:hover::before{opacity:1;visibility:visible}
+
+  /* quick view loading animation */
+  #pg-{{ section.id }} .pg-spin{position:absolute;width:20px;height:20px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;opacity:0;animation:pgspin .7s linear infinite}
+  #pg-{{ section.id }} .pg-qv svg{transition:opacity .15s}
+  #pg-{{ section.id }} .pg-qv.is-loading{opacity:1!important;transform:none!important}
+  #pg-{{ section.id }} .pg-qv.is-loading svg{opacity:0}
+  #pg-{{ section.id }} .pg-qv.is-loading .pg-spin{opacity:1}
+  #pg-{{ section.id }} .pg-qv.is-loading::after,#pg-{{ section.id }} .pg-qv.is-loading::before{display:none}
+  @keyframes pgspin{to{transform:rotate(360deg)}}
+
+  /* quick view modal */
+  #pg-{{ section.id }} .pg-modal{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+  #pg-{{ section.id }} .pg-modal.is-open{opacity:1;visibility:visible}
+  #pg-{{ section.id }} .pg-modal-bg{position:absolute;inset:0;background:rgba(0,0,0,.5)}
+  #pg-{{ section.id }} .pg-modal-box{position:relative;width:min(950px,100%);transform:translateY(24px) scale(.97);transition:transform .35s ease}
+  #pg-{{ section.id }} .pg-modal.is-open .pg-modal-box{transform:none}
+  #pg-{{ section.id }} .pg-modal-x{position:absolute;top:-10px;right:-10px;width:40px;height:40px;background:#111;color:#fff;border:0;font-size:28px;line-height:1;cursor:pointer;z-index:6;display:flex;align-items:center;justify-content:center}
+  #pg-{{ section.id }} .pg-modal-inner{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);height:min(690px,90vh);background:#fff;overflow:hidden}
+
+  #pg-{{ section.id }} .pg-q-slider{position:relative;overflow:hidden;background:#f3f3f3;height:100%}
+  #pg-{{ section.id }} .pg-q-track{display:flex;height:100%;transition:transform .45s ease}
+  #pg-{{ section.id }} .pg-q-slide{flex:0 0 100%;height:100%}
+  #pg-{{ section.id }} .pg-q-slide img{display:block;width:100%;height:100%;object-fit:cover}
+  #pg-{{ section.id }} .pg-q-badge{position:absolute;top:15px;left:15px;z-index:2;background:var(--pg-accent);color:#fff;font-size:14px;line-height:1;padding:6px 12px}
+  #pg-{{ section.id }} .pg-q-badge:empty{display:none}
+  #pg-{{ section.id }} .pg-q-arrow{position:absolute;top:50%;width:40px;height:40px;margin-top:-20px;border-radius:50%;border:1.5px solid #222;background:rgba(255,255,255,.4);color:#111;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:2;transition:background .2s,color .2s}
+  #pg-{{ section.id }} .pg-q-arrow:hover{background:#111;color:#fff}
+  #pg-{{ section.id }} .pg-q-prev{left:15px}
+  #pg-{{ section.id }} .pg-q-next{right:15px}
+  #pg-{{ section.id }} .pg-q-dots{position:absolute;left:0;right:0;bottom:14px;display:flex;gap:7px;justify-content:center;z-index:2}
+  #pg-{{ section.id }} .pg-q-dot{width:8px;height:8px;padding:0;border-radius:50%;border:0;background:rgba(255,255,255,.7);box-shadow:0 0 0 1px rgba(0,0,0,.25);cursor:pointer}
+  #pg-{{ section.id }} .pg-q-dot.is-on{background:#111}
+
+  #pg-{{ section.id }} .pg-q-right{padding:30px;overflow-y:auto;height:100%;box-sizing:border-box}
+  #pg-{{ section.id }} .pg-q-title{margin:0 0 6px;font-size:15px;font-weight:500;text-transform:uppercase}
+  #pg-{{ section.id }} .pg-q-price{font-size:24px;margin-bottom:16px}
+  #pg-{{ section.id }} .pg-q-price s{color:#222;font-size:22px;margin-right:12px}
+  #pg-{{ section.id }} .pg-q-price .pg-sale{color:#e10000}
+  #pg-{{ section.id }} .pg-q-ship{margin:0 0 20px;font-size:14px;color:#555}
+  #pg-{{ section.id }} .pg-q-ship a{color:inherit;text-decoration:underline}
+  #pg-{{ section.id }} .pg-q-desc{margin:0 0 22px;font-size:14px;line-height:1.7;color:#555}
+  #pg-{{ section.id }} .pg-q-optlabel{margin:0 0 12px;font-size:14px;font-weight:600;text-transform:uppercase}
+  #pg-{{ section.id }} .pg-q-vals{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
+  #pg-{{ section.id }} .pg-q-val{min-width:30px;height:30px;padding:0 8px;border-radius:30px;border:1px solid #ddd;background:#fff;color:#555;font-size:13px;cursor:pointer;box-sizing:border-box;transition:background .2s,color .2s}
+  #pg-{{ section.id }} .pg-q-val.is-sel{background:#333;border-color:#333;color:#fff}
+  #pg-{{ section.id }} .pg-q-val.is-off{opacity:.4}
+  #pg-{{ section.id }} .pg-q-val.is-color{width:30px;padding:0;border-radius:50%;background-size:cover;background-position:center}
+  #pg-{{ section.id }} .pg-q-val.is-color.is-sel{border-color:#fff;box-shadow:0 0 0 1.5px #222}
+  #pg-{{ section.id }} .pg-q-buy{display:flex;align-items:center;gap:6px;max-width:340px;margin-bottom:12px}
+  #pg-{{ section.id }} .pg-q-qty{display:flex;align-items:center;height:42px;border:1.5px solid #222;border-radius:30px;flex:none}
+  #pg-{{ section.id }} .pg-q-qty button{width:34px;height:100%;border:0;background:none;font-size:20px;cursor:pointer}
+  #pg-{{ section.id }} .pg-q-qty span{min-width:26px;text-align:center;font-size:14px}
+  #pg-{{ section.id }} .pg-q-add{position:relative;flex:1;height:42px;border:0;border-radius:30px;background:var(--pg-accent);color:#fff;font-size:14px;font-weight:700;text-transform:uppercase;cursor:pointer;transition:filter .2s}
+  #pg-{{ section.id }} .pg-q-add:hover{filter:brightness(.85)}
+  #pg-{{ section.id }} .pg-q-add:disabled{opacity:.5;cursor:not-allowed}
+  #pg-{{ section.id }} .pg-q-add.is-loading{color:transparent!important;pointer-events:none;animation:pgaddpulse .7s ease-in-out infinite}
+  #pg-{{ section.id }} .pg-q-add.is-loading:after{position:absolute;top:50%;left:50%;width:18px;height:18px;margin:-10px 0 0 -10px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;content:"";animation:pgspin .7s linear infinite}
+  @keyframes pgaddpulse{0%,100%{transform:translateY(0)}50%{filter:brightness(1.18);transform:translateY(-2px)}}
+  #pg-{{ section.id }} .pg-q-wish{width:40px;height:40px;flex:none;border-radius:50%;border:1.5px solid #222;background:#fff;color:#111;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  #pg-{{ section.id }} .pg-q-wish:hover{border-color:#1681d3;color:#1681d3}
+  #pg-{{ section.id }} .pg-q-wish.is-on,#pg-{{ section.id }} .pg-q-wish.is-on:hover{border-color:#e10000;color:#e10000}
+  #pg-{{ section.id }} .pg-q-wish.is-on svg{fill:currentColor}
+  #pg-{{ section.id }} .pg-q-now{display:block;width:100%;max-width:340px;height:44px;border:0;border-radius:30px;background:#111;color:#fff;font-size:14px;font-weight:700;text-transform:uppercase;cursor:pointer;margin-bottom:22px;transition:background .2s}
+  #pg-{{ section.id }} .pg-q-now:hover{background:var(--pg-accent)}
+  #pg-{{ section.id }} .pg-q-now:disabled{opacity:.5;cursor:not-allowed}
+  #pg-{{ section.id }} .pg-q-msg{margin:-4px 0 16px;font-size:14px}
+  #pg-{{ section.id }} .pg-q-msg:empty{display:none}
+  #pg-{{ section.id }} .pg-q-links{display:flex;gap:20px;margin-bottom:22px;font-size:14px;font-weight:600}
+  #pg-{{ section.id }} .pg-q-links a{color:inherit;text-decoration:none}
+  #pg-{{ section.id }} .pg-q-links a:hover{text-decoration:underline}
+  #pg-{{ section.id }} .pg-q-info{font-size:14px;line-height:2;color:#777}
+  #pg-{{ section.id }} .pg-q-info b{font-weight:400;color:#222}
+  #pg-{{ section.id }} .pg-q-more{display:inline-block;margin-top:12px;font-size:14px;color:inherit;text-decoration:underline}
+  @media(max-width:749px){
+    #pg-{{ section.id }} .pg-modal{padding:12px}
+    #pg-{{ section.id }} .pg-modal-inner{display:block;height:auto;max-height:90vh;overflow-y:auto}
+    #pg-{{ section.id }} .pg-q-slider{height:auto;aspect-ratio:2/3;max-height:60vh}
+    #pg-{{ section.id }} .pg-q-right{height:auto;overflow:visible;padding:20px}
+    #pg-{{ section.id }} .pg-modal-x{top:-8px;right:-4px}
+  }
+
+  /* mobile-only helpers (hidden on desktop) */
+  #pg-{{ section.id }} .pg-col-1,#pg-{{ section.id }} .pg-sort-mob,#pg-{{ section.id }} .pg-sort-ov,#pg-{{ section.id }} .pg-sort-list li.pg-sort-head{display:none}
+  #pg-{{ section.id }} .pg-col-1 i{width:18px}
+  @keyframes pgsheet{from{transform:translateY(100%)}to{transform:none}}
+
+  /* load more */
+  #pg-{{ section.id }} .pg-more-wrap{text-align:center;margin-top:28px}
+  #pg-{{ section.id }} .pg-more{min-width:190px;padding:15px 30px;border:2px solid var(--pg-accent);border-radius:30px;background:#fff;color:var(--pg-accent);font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+  #pg-{{ section.id }} .pg-more:hover{background:var(--pg-accent);color:#fff}
+  #pg-{{ section.id }} .pg-more[hidden]{display:none}
+
+  @media(max-width:749px){
+    #pg-{{ section.id }} .pg-col[data-cols="3"],#pg-{{ section.id }} .pg-col[data-cols="4"],#pg-{{ section.id }} .pg-col[data-cols="5"],#pg-{{ section.id }} .pg-col[data-cols="6"]{display:none}
+    #pg-{{ section.id }} .pg-col-1{display:flex}
+    #pg-{{ section.id }} .pg-cols{position:static;transform:none}
+    #pg-{{ section.id }} .pg-sort-btn{min-width:0;padding:0;border:0;border-radius:0;background:none;gap:6px;font-size:14px}
+    #pg-{{ section.id }} .pg-sort-label{display:none}
+    #pg-{{ section.id }} .pg-sort-mob{display:inline}
+    #pg-{{ section.id }} .pg-open{font-size:14px}
+    #pg-{{ section.id }} .pg-sortbox.is-open::after{display:none}
+    #pg-{{ section.id }} .pg-sortbox.is-open .pg-sort-ov{display:block;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000}
+    #pg-{{ section.id }} .pg-sort-list{position:fixed;left:0;right:0;top:auto;bottom:0;width:100%;max-height:62vh;padding:0 0 10px;box-shadow:none;z-index:1001}
+    #pg-{{ section.id }} .pg-sortbox.is-open .pg-sort-list{animation:pgsheet .3s ease}
+    #pg-{{ section.id }} .pg-sort-list li.pg-sort-head{display:block;position:sticky;top:0;background:#fff;padding:16px 14px;font-size:13px;font-weight:600;letter-spacing:.3px;text-transform:uppercase;color:#111;border-bottom:1px solid #e5e5e5;margin-bottom:6px;cursor:default}
+    #pg-{{ section.id }} .pg-sort-list li.pg-sort-head:hover{background:#fff}
+    #pg-{{ section.id }} .pg-sort-list li{padding:12px 14px}
+    #pg-{{ section.id }} .pg-sort-list li:hover{background:none}
+    #pg-{{ section.id }} .pg-panel{padding:20px;gap:28px}
+    #pg-{{ section.id }} .pg-range{width:100%}
+    #pg-{{ section.id }} .pg-g-price{min-width:0;width:100%}
+  }
+</style>
+
+<script>
+(function () {
+  var root = document.getElementById('pg-{{ section.id }}');
+  if (!root) return;
+  var grid = root.querySelector('.pg-grid');
+  var items = Array.prototype.slice.call(grid.querySelectorAll('.pg-item'));
+  var PER_PAGE = {{ section.settings.per_page | json }};
+  var FMT = {{ shop.money_format | json }};
+  var KEY = 'pg-cols';
+  var MQ = window.matchMedia('(max-width: 749px)');
+  var state = { tab: 'all', sel: {}, min: null, max: null, sort: 'manual', limit: PER_PAGE };
+  var panelApi = null;
+
+  function $(s) { return root.querySelector(s); }
+
+  /* ---- money format (Shopify format string se) ---- */
+  function num(n, dec, th, dp) {
+    var p = n.toFixed(dec).split('.');
+    p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, th);
+    return p[0] + (dec ? dp + p[1] : '');
+  }
+  function money(n) {
+    var m = FMT.match(new RegExp('\\{\\{\\s*(\\w+)\\s*\\}\\}'));
+    var t = m ? m[1] : 'amount', v;
+    if (t === 'amount_no_decimals') v = num(n, 0, ',', '.');
+    else if (t === 'amount_with_comma_separator') v = num(n, 2, '.', ',');
+    else if (t === 'amount_no_decimals_with_comma_separator') v = num(n, 0, '.', ',');
+    else if (t === 'amount_with_apostrophe_separator') v = num(n, 2, "'", '.');
+    else v = num(n, 2, ',', '.');
+    return FMT.replace(new RegExp('\\{\\{\\s*\\w+\\s*\\}\\}'), v);
+  }
+
+  items.forEach(function (el, i) {
+    var f = {};
+    try { f = JSON.parse(el.dataset.filters || '{}'); } catch (e) {}
+    el._d = { idx: i, price: parseFloat(el.dataset.price) || 0, title: el.dataset.title || '',
+              date: parseInt(el.dataset.date, 10) || 0, col: el.dataset.col, handle: el.dataset.handle, f: f };
+  });
+
+  function inTab(d) { return state.tab === 'all' || d.col === state.tab; }
+
+  function matches(d) {
+    if (!inTab(d)) return false;
+    if (state.min !== null && d.price < state.min) return false;
+    if (state.max !== null && d.price > state.max) return false;
+    for (var g in state.sel) {
+      var set = state.sel[g];
+      if (!set.size) continue;
+      var vals = d.f[g] || [];
+      if (!vals.some(function (v) { return set.has(v); })) return false;
+    }
+    return true;
+  }
+
+  /* ---- render products ---- */
+  function apply(keepLimit) {
+    if (!keepLimit) state.limit = PER_PAGE;
+    var seen = {}, shown = [];
+    items.forEach(function (el) {
+      var d = el._d, ok = matches(d);
+      if (ok && state.tab === 'all') { if (seen[d.handle]) ok = false; else seen[d.handle] = 1; }
+      el._ok = ok;
+      if (ok) shown.push(el);
+    });
+    shown.sort(function (a, b) {
+      var x = a._d, y = b._d;
+      switch (state.sort) {
+        case 'price-asc': return x.price - y.price;
+        case 'price-desc': return y.price - x.price;
+        case 'title': return x.title.localeCompare(y.title);
+        case 'title-desc': return y.title.localeCompare(x.title);
+        case 'date-desc': return y.date - x.date;
+        case 'date-asc': return x.date - y.date;
+        default: return x.idx - y.idx;
+      }
+    });
+    items.forEach(function (el) { el.hidden = true; });
+    shown.forEach(function (el, i) { grid.appendChild(el); el.hidden = i >= state.limit; });
+    $('.pg-empty').hidden = shown.length > 0;
+    $('.pg-more').hidden = shown.length <= state.limit;
+    renderChips();
+  }
+
+  $('.pg-more').addEventListener('click', function () { state.limit += PER_PAGE; apply(true); });
+
+  /* ---- chips ---- */
+  function renderChips() {
+    var box = $('.pg-chips'); box.innerHTML = '';
+    var any = false;
+    function chip(label, fn, cls) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'pg-chip ' + (cls || '');
+      b.textContent = label + (cls ? '' : ' \u00d7');
+      b.addEventListener('click', fn); box.appendChild(b); any = true;
+    }
+    Object.keys(state.sel).forEach(function (g) {
+      state.sel[g].forEach(function (v) {
+        chip(v, function () { state.sel[g].delete(v); syncPanel(); apply(); });
+      });
+    });
+    if (state.min !== null || state.max !== null) {
+      chip('Price: ' + money(state.min !== null ? state.min : 0) + ' - ' + (state.max !== null ? money(state.max) : 'Max'),
+        function () { state.min = state.max = null; syncPanel(); apply(); });
+    }
+    if (any) chip('Clear all', function () { state.sel = {}; state.min = state.max = null; syncPanel(); apply(); }, 'pg-clearall');
+  }
+
+  /* ---- filter panel ---- */
+  function el(tag, cls, txt) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt) e.textContent = txt;
+    return e;
+  }
+
+  function buildPanel() {
+    var panel = $('.pg-panel'); panel.innerHTML = '';
+    var groups = {}, prices = [];
+    items.forEach(function (it) {
+      var d = it._d; if (!inTab(d)) return;
+      prices.push(d.price);
+      Object.keys(d.f).forEach(function (g) {
+        groups[g] = groups[g] || {};
+        d.f[g].forEach(function (v) { groups[g][v] = (groups[g][v] || 0) + 1; });
+      });
+    });
+
+    function checkGroup(g) {
+      var vals = Object.keys(groups[g]);
+      if (g !== 'Availability' && vals.length < 2) return null;
+      if (g === 'Availability') vals.sort(function (a, b) { return a === 'In Stock' ? -1 : 1; });
+      else vals.sort();
+      var box = el('div', 'pg-g');
+      box.appendChild(el('div', 'pg-gh', g));
+      vals.forEach(function (v) {
+        var l = el('label');
+        var cb = document.createElement('input'); cb.type = 'checkbox'; cb.dataset.g = g; cb.value = v;
+        cb.addEventListener('change', function () {
+          state.sel[g] = state.sel[g] || new Set();
+          if (cb.checked) state.sel[g].add(v); else state.sel[g].delete(v);
+          apply();
+        });
+        l.appendChild(cb);
+        l.appendChild(el('span', '', v + '(' + groups[g][v] + ')'));
+        box.appendChild(l);
+      });
+      return box;
+    }
+
+    if (groups.Availability) { var a = checkGroup('Availability'); if (a) panel.appendChild(a); }
+
+    /* price slider */
+    panelApi = null;
+    if (prices.length) {
+      var priceMax = Math.max.apply(null, prices), rangeMax = Math.ceil(priceMax);
+      var pb = el('div', 'pg-g pg-g-price');
+      pb.appendChild(el('div', 'pg-gh', 'Price'));
+      var range = el('div', 'pg-range');
+      range.innerHTML = '<div class="pg-track"></div><div class="pg-fill"></div>' +
+        '<input type="range" class="pg-rmin" min="0" max="' + rangeMax + '" step="1" value="0">' +
+        '<input type="range" class="pg-rmax" min="0" max="' + rangeMax + '" step="1" value="' + rangeMax + '">';
+      pb.appendChild(range);
+      var label = el('p', 'pg-price-label');
+      pb.appendChild(label);
+      var btn = el('button', 'pg-filter-btn', 'FILTER'); btn.type = 'button';
+      pb.appendChild(btn);
+      panel.appendChild(pb);
+
+      var rMin = range.querySelector('.pg-rmin'), rMax = range.querySelector('.pg-rmax'), fill = range.querySelector('.pg-fill');
+      function paint() {
+        var lo = +rMin.value, hi = +rMax.value;
+        fill.style.left = (lo / rangeMax * 100) + '%';
+        fill.style.width = ((hi - lo) / rangeMax * 100) + '%';
+        rMin.style.zIndex = lo > rangeMax - 5 ? 3 : 1;
+        var hiShown = hi >= rangeMax ? priceMax : hi;
+        label.innerHTML = 'Price: <b>' + money(lo) + '</b> \u2014 <b>' + money(hiShown) + '</b>';
+      }
+      function commit() {
+        var lo = +rMin.value, hi = +rMax.value;
+        state.min = lo > 0 ? lo : null;
+        state.max = hi < rangeMax ? hi : null;
+        apply();
+      }
+      rMin.addEventListener('input', function () { if (+rMin.value > +rMax.value) rMin.value = rMax.value; paint(); });
+      rMax.addEventListener('input', function () { if (+rMax.value < +rMin.value) rMax.value = rMin.value; paint(); });
+      rMin.addEventListener('change', commit);
+      rMax.addEventListener('change', commit);
+      btn.addEventListener('click', function () { commit(); setPanel(false); });
+      panelApi = {
+        sync: function () {
+          rMin.value = state.min === null ? 0 : state.min;
+          rMax.value = state.max === null ? rangeMax : state.max;
+          paint();
+        }
+      };
+      paint();
+    }
+
+    Object.keys(groups).forEach(function (g) {
+      if (g === 'Availability') return;
+      var b = checkGroup(g); if (b) panel.appendChild(b);
+    });
+    syncPanel();
+  }
+
+  function syncPanel() {
+    root.querySelectorAll('.pg-panel input[type=checkbox]').forEach(function (cb) {
+      cb.checked = !!(state.sel[cb.dataset.g] && state.sel[cb.dataset.g].has(cb.value));
+    });
+    if (panelApi) panelApi.sync();
+  }
+
+  function setPanel(open) {
+    $('.pg-panel').hidden = !open;
+    $('.pg-open').setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  $('.pg-open').addEventListener('click', function () {
+    setPanel($('.pg-panel').hidden);
+  });
+
+  /* ---- tabs ---- */
+  root.querySelectorAll('.pg-tab').forEach(function (t) {
+    t.addEventListener('click', function () {
+      root.querySelectorAll('.pg-tab').forEach(function (x) { x.classList.toggle('is-active', x === t); });
+      state.tab = t.dataset.tab; state.sel = {}; state.min = state.max = null;
+      buildPanel(); apply();
+    });
+  });
+
+  /* ---- sort dropdown ---- */
+  var sortBox = $('.pg-sortbox'), sortBtn = $('.pg-sort-btn'), sortList = $('.pg-sort-list');
+  function toggleSort(open) {
+    sortList.hidden = !open;
+    sortBox.classList.toggle('is-open', open);
+    sortBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (MQ.matches) document.body.style.overflow = open ? 'hidden' : '';
+  }
+  sortBtn.addEventListener('click', function (e) { e.stopPropagation(); toggleSort(sortList.hidden); });
+  $('.pg-sort-ov').addEventListener('click', function () { toggleSort(false); });
+  sortList.querySelectorAll('li[data-v]').forEach(function (li) {
+    li.addEventListener('click', function () {
+      sortList.querySelectorAll('li[data-v]').forEach(function (x) { x.classList.toggle('is-selected', x === li); });
+      $('.pg-sort-label').textContent = li.textContent;
+      state.sort = li.dataset.v;
+      toggleSort(false); apply();
+    });
+  });
+  document.addEventListener('click', function (e) { if (!sortBox.contains(e.target)) toggleSort(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') toggleSort(false); });
+
+  /* ---- columns ---- */
+  function setCols(n) {
+    grid.style.setProperty('--cols', n);
+    root.querySelectorAll('.pg-col').forEach(function (b) { b.classList.toggle('is-active', b.dataset.cols === String(n)); });
+  }
+  function colKey() { return MQ.matches ? KEY + '-m' : KEY; }
+  function initCols() {
+    var saved = null; try { saved = localStorage.getItem(colKey()); } catch (e) {}
+    setCols(saved || (MQ.matches ? '2' : {{ section.settings.default_columns | json }}));
+  }
+  initCols();
+  if (MQ.addEventListener) MQ.addEventListener('change', initCols);
+  root.querySelectorAll('.pg-col').forEach(function (b) {
+    b.addEventListener('click', function () { setCols(b.dataset.cols); try { localStorage.setItem(colKey(), b.dataset.cols); } catch (e) {} });
+  });
+
+  /* ---- Swatches: color click par card image change ---- */
+  root.querySelectorAll('.pg-sw').forEach(function (sw) {
+    sw.addEventListener('click', function () {
+      var card = sw.closest('.pg-item');
+      var im = card.querySelector('.pg-media img:not(.pg-hover)');
+      if (im && sw.dataset.img) { im.src = sw.dataset.img; im.removeAttribute('srcset'); }
+      sw.parentNode.querySelectorAll('.pg-sw').forEach(function (x) { x.classList.toggle('is-active', x === sw); });
+    });
+  });
+
+  /* ---- Quick view ---- */
+  var ROOT_URL = (window.Shopify && Shopify.routes && Shopify.routes.root) || '/';
+  var SIZE_URL = {{ section.settings.size_guide_url | json }};
+  var ASK_URL = {{ section.settings.contact_url | json }};
+  var WISH = 'es_wishlist';
+  var currentStep = null;
+
+  var modal = el('div', 'pg-modal');
+  modal.innerHTML = '<div class="pg-modal-bg"></div><div class="pg-modal-box" role="dialog" aria-modal="true"><button type="button" class="pg-modal-x" aria-label="Close">&times;</button><div class="pg-modal-inner"></div></div>';
+  root.appendChild(modal);
+  var mInner = modal.querySelector('.pg-modal-inner');
+
+  function closeModal() {
+    modal.classList.remove('is-open');
+    document.body.style.overflow = '';
+    currentStep = null;
+  }
+  modal.querySelector('.pg-modal-bg').addEventListener('click', closeModal);
+  modal.querySelector('.pg-modal-x').addEventListener('click', closeModal);
+  document.addEventListener('keydown', function (e) {
+    if (!modal.classList.contains('is-open')) return;
+    if (e.key === 'Escape') closeModal();
+    else if (e.key === 'ArrowLeft' && currentStep) currentStep(-1);
+    else if (e.key === 'ArrowRight' && currentStep) currentStep(1);
+  });
+
+  function imgUrl(u, w) {
+    if (!u) return '';
+    if (u.indexOf('//') === 0) u = 'https:' + u;
+    return u + (u.indexOf('?') > -1 ? '&' : '?') + 'width=' + w;
+  }
+  function baseUrl(u) { return String(u || '').split('?')[0].replace(/^https?:/, ''); }
+  function textOf(html) {
+    var doc = new DOMParser().parseFromString(html || '', 'text/html');
+    return (doc.body.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+  function wishGet() {
+    try {
+      var stored = JSON.parse(localStorage.getItem(WISH) || '[]');
+      if (!Array.isArray(stored)) return [];
+      return stored.map(function (item) { return typeof item === 'string' ? item : (item && item.handle); }).filter(Boolean);
+    } catch (e) { return []; }
+  }
+  function wishSet(a) {
+    try { localStorage.setItem(WISH, JSON.stringify(a)); }
+    catch (e) { return false; }
+    document.dispatchEvent(new CustomEvent('es-wishlist:change', { detail: { handles: a } }));
+    return true;
+  }
+
+  function renderQuick(p, href) {
+    mInner.innerHTML = '';
+    var imgs = (p.images && p.images.length) ? p.images : (p.featured_image ? [p.featured_image] : []);
+    var n = imgs.length, idx = 0;
+
+    /* ---- slider ---- */
+    var left = el('div', 'pg-q-slider');
+    var track = el('div', 'pg-q-track');
+    imgs.forEach(function (u, k) {
+      var sl = el('div', 'pg-q-slide'), im = document.createElement('img');
+      im.src = imgUrl(u, 900); im.alt = p.title;
+      if (k > 0) im.loading = 'lazy';
+      sl.appendChild(im); track.appendChild(sl);
+    });
+    left.appendChild(track);
+    var badge = el('span', 'pg-q-badge'); left.appendChild(badge);
+    var dots = [];
+    function go(i) {
+      if (!n) return;
+      idx = (i + n) % n;
+      track.style.transform = 'translateX(-' + (idx * 100) + '%)';
+      dots.forEach(function (d, k) { d.classList.toggle('is-on', k === idx); });
+    }
+    if (n > 1) {
+      var prev = el('button', 'pg-q-arrow pg-q-prev'); prev.type = 'button'; prev.setAttribute('aria-label', 'Previous image');
+      prev.innerHTML = '<svg width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7.5 1L1.5 7l6 6"/></svg>';
+      var next = el('button', 'pg-q-arrow pg-q-next'); next.type = 'button'; next.setAttribute('aria-label', 'Next image');
+      next.innerHTML = '<svg width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1.5 1l6 6-6 6"/></svg>';
+      prev.addEventListener('click', function () { go(idx - 1); });
+      next.addEventListener('click', function () { go(idx + 1); });
+      left.appendChild(prev); left.appendChild(next);
+      var dw = el('div', 'pg-q-dots');
+      imgs.forEach(function (u, k) {
+        var d = el('button', 'pg-q-dot'); d.type = 'button'; d.setAttribute('aria-label', 'Image ' + (k + 1));
+        d.addEventListener('click', function () { go(k); });
+        dw.appendChild(d); dots.push(d);
+      });
+      left.appendChild(dw);
+      var tx = null;
+      left.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+      left.addEventListener('touchend', function (e) {
+        if (tx === null) return;
+        var dx = e.changedTouches[0].clientX - tx; tx = null;
+        if (Math.abs(dx) > 40) go(idx + (dx < 0 ? 1 : -1));
+      });
+    }
+    currentStep = function (d) { go(idx + d); };
+    go(0);
+
+    /* ---- details ---- */
+    var right = el('div', 'pg-q-right');
+    right.appendChild(el('h3', 'pg-q-title', p.title));
+    var priceBox = el('div', 'pg-q-price'); right.appendChild(priceBox);
+
+    var ship = el('p', 'pg-q-ship');
+    var sa = el('a', '', 'Shipping'); sa.href = ROOT_URL + 'policies/shipping-policy';
+    ship.appendChild(sa); ship.appendChild(document.createTextNode(' calculated at checkout.'));
+    right.appendChild(ship);
+
+    var d = textOf(p.description);
+    if (d) right.appendChild(el('p', 'pg-q-desc', d.length > 190 ? d.slice(0, 190).replace(/\s+\S*$/, '') + '...' : d));
+
+    var first = p.variants.filter(function (v) { return v.available; })[0] || p.variants[0];
+    var sel = [first.option1, first.option2, first.option3];
+    var cur = first, qty = 1, lastImg = null;
+
+    function sameOpts(v, skip) {
+      return [v.option1, v.option2, v.option3].every(function (o, i) { return i === skip || sel[i] == null || o === sel[i]; });
+    }
+
+    var optBlocks = [], realOpts = [];
+    (p.options || []).forEach(function (o, idx2) {
+      var name = typeof o === 'string' ? o : o.name;
+      if (name === 'Title') return;
+      realOpts.push({ idx: idx2, name: name });
+      var vals = [];
+      p.variants.forEach(function (v) { var x = v['option' + (idx2 + 1)]; if (vals.indexOf(x) < 0) vals.push(x); });
+      var lab = el('p', 'pg-q-optlabel'); lab.appendChild(document.createTextNode(name + ': '));
+      var valSpan = el('span', '', sel[idx2]); lab.appendChild(valSpan);
+      var row = el('div', 'pg-q-vals');
+      var isColor = /colou?r/i.test(name), btns = [];
+      vals.forEach(function (v) {
+        var b = el('button', 'pg-q-val'); b.type = 'button'; b.title = v; b.setAttribute('aria-label', v);
+        if (isColor) {
+          b.className += ' is-color';
+          var css = v.toLowerCase().replace(/\s+/g, '');
+          if (window.CSS && CSS.supports && CSS.supports('color', css)) { b.style.backgroundColor = css; }
+          else {
+            var vv = p.variants.filter(function (x) { return x['option' + (idx2 + 1)] === v && x.featured_image; })[0];
+            if (vv) b.style.backgroundImage = 'url("' + imgUrl(vv.featured_image.src, 60) + '")';
+            else b.textContent = v.charAt(0);
+          }
+        } else { b.textContent = v; }
+        b.addEventListener('click', function () { sel[idx2] = v; update(); });
+        row.appendChild(b); btns.push({ b: b, v: v });
+      });
+      right.appendChild(lab); right.appendChild(row);
+      optBlocks.push({ idx: idx2, val: valSpan, btns: btns });
+    });
+
+    /* qty + add to cart + wishlist */
+    var buy = el('div', 'pg-q-buy');
+    var qbox = el('div', 'pg-q-qty');
+    var minus = el('button', '', '\u2212'); minus.type = 'button'; minus.setAttribute('aria-label', 'Decrease');
+    var qnum = el('span', '', '1');
+    var plus = el('button', '', '+'); plus.type = 'button'; plus.setAttribute('aria-label', 'Increase');
+    minus.addEventListener('click', function () { if (qty > 1) { qty--; qnum.textContent = qty; } });
+    plus.addEventListener('click', function () { qty++; qnum.textContent = qty; });
+    qbox.appendChild(minus); qbox.appendChild(qnum); qbox.appendChild(plus);
+    var add = el('button', 'pg-q-add', 'Add to cart'); add.type = 'button';
+    var wish = el('button', 'pg-q-wish'); wish.type = 'button'; wish.setAttribute('aria-label', 'Wishlist');
+    wish.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>';
+    wish.classList.toggle('is-on', wishGet().indexOf(p.handle) > -1);
+    wish.addEventListener('click', function () {
+      var w = wishGet(), i = w.indexOf(p.handle);
+      if (i > -1) w.splice(i, 1); else w.push(p.handle);
+      if (wishSet(w)) {
+        wish.classList.toggle('is-on', i === -1);
+        wish.setAttribute('aria-label', i === -1 ? 'Remove from wishlist' : 'Add to wishlist');
+      } else {
+        msg.textContent = 'Wishlist save nahi ho saki. Browser storage check karein.';
+      }
+    });
+    buy.appendChild(qbox); buy.appendChild(add); buy.appendChild(wish);
+    right.appendChild(buy);
+
+    var now = el('button', 'pg-q-now', 'Buy it now'); now.type = 'button';
+    right.appendChild(now);
+    var msg = el('p', 'pg-q-msg'); right.appendChild(msg);
+
+    if (SIZE_URL || ASK_URL) {
+      var links = el('div', 'pg-q-links');
+      if (SIZE_URL) { var l1 = el('a', '', 'Size Guide'); l1.href = SIZE_URL; links.appendChild(l1); }
+      if (ASK_URL) { var l2 = el('a', '', 'Ask a Question'); l2.href = ASK_URL; links.appendChild(l2); }
+      right.appendChild(links);
+    }
+
+    var info = el('div', 'pg-q-info'); right.appendChild(info);
+    var more = el('a', 'pg-q-more', 'View full details'); more.href = href; right.appendChild(more);
+
+    function infoRow(label, value) {
+      var r = el('div'); r.appendChild(document.createTextNode(label + ': '));
+      r.appendChild(el('b', '', value)); info.appendChild(r);
+    }
+
+    function update() {
+      cur = p.variants.filter(function (v) { return sameOpts(v, -1); })[0] || null;
+      optBlocks.forEach(function (bl) {
+        bl.val.textContent = sel[bl.idx];
+        bl.btns.forEach(function (x) {
+          x.b.classList.toggle('is-sel', x.v === sel[bl.idx]);
+          x.b.classList.toggle('is-off', !p.variants.some(function (v) {
+            return v['option' + (bl.idx + 1)] === x.v && v.available && sameOpts(v, bl.idx);
+          }));
+        });
+      });
+
+      priceBox.innerHTML = ''; badge.textContent = '';
+      if (!cur) {
+        priceBox.textContent = 'Unavailable';
+        add.disabled = now.disabled = true; add.textContent = 'Unavailable';
+      } else {
+        if (cur.compare_at_price && cur.compare_at_price > cur.price) {
+          priceBox.appendChild(el('s', '', money(cur.compare_at_price / 100)));
+          priceBox.appendChild(el('span', 'pg-sale', money(cur.price / 100)));
+          badge.textContent = '-' + Math.round((cur.compare_at_price - cur.price) * 100 / cur.compare_at_price) + '%';
+        } else { priceBox.appendChild(el('span', '', money(cur.price / 100))); }
+        add.disabled = now.disabled = !cur.available;
+        add.textContent = cur.available ? 'Add to cart' : 'Sold out';
+
+        var fi = cur.featured_image && cur.featured_image.src ? baseUrl(cur.featured_image.src) : null;
+        if (fi && fi !== lastImg) {
+          lastImg = fi;
+          for (var k = 0; k < imgs.length; k++) { if (baseUrl(imgs[k]) === fi) { go(k); break; } }
+        }
+      }
+
+      info.innerHTML = '';
+      realOpts.forEach(function (o) {
+        var vals = [];
+        p.variants.forEach(function (v) { var x = v['option' + (o.idx + 1)]; if (vals.indexOf(x) < 0) vals.push(x); });
+        infoRow(o.name, vals.join(', '));
+      });
+      if (cur && cur.sku) infoRow('SKU', cur.sku);
+      if (cur) infoRow('Availability', cur.available ? 'In Stock' : 'Out Of Stock');
+    }
+
+    add.addEventListener('click', function () {
+      if (!cur || !cur.available || add.disabled) return;
+      add.disabled = true; add.classList.add('is-loading'); msg.textContent = '';
+      fetch(ROOT_URL + 'cart/add.js', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: cur.id, quantity: qty })
+      }).then(function (r) {
+        return r.json().then(function (j) {
+          if (!r.ok) throw new Error(j.description || j.message || 'Add nahi ho saka.');
+          return j;
+        });
+      }).then(function () {
+        document.dispatchEvent(new CustomEvent('cart:refresh'));
+        closeModal();
+        if (window.PGCartDrawer && typeof window.PGCartDrawer.open === 'function') {
+          return window.PGCartDrawer.open().catch(function () { window.location.href = ROOT_URL + 'cart'; });
+        }
+        window.location.href = ROOT_URL + 'cart';
+      }).catch(function (error) {
+        add.classList.remove('is-loading');
+        add.disabled = false;
+        msg.textContent = error.message || 'Kuch masla aa gaya, dobara try karein.';
+      });
+    });
+    now.addEventListener('click', function () {
+      if (!cur) return;
+      window.location.href = ROOT_URL + 'cart/' + cur.id + ':' + qty;
+    });
+
+    mInner.appendChild(left); mInner.appendChild(right);
+    update();
+  }
+
+  function openQuick(btn) {
+    if (btn.classList.contains('is-loading')) return;
+    var it = btn.closest('.pg-item');
+    var handle = it.dataset.handle, href = it.querySelector('.pg-title').href;
+    btn.classList.add('is-loading');
+    var wait = new Promise(function (r) { setTimeout(r, 700); });
+    var load = fetch(ROOT_URL + 'products/' + handle + '.js').then(function (r) {
+      if (!r.ok) throw new Error('fetch');
+      return r.json();
+    });
+    Promise.all([load, wait]).then(function (res) {
+      renderQuick(res[0], href);
+      btn.classList.remove('is-loading');
+      modal.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+    }).catch(function () {
+      btn.classList.remove('is-loading');
+      window.location.href = href;
+    });
+  }
+
+  grid.addEventListener('click', function (e) {
+    var b = e.target.closest('.pg-qv'); if (!b) return;
+    e.preventDefault();
+    openQuick(b);
+  });
+
+  buildPanel();
+  apply();
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Collection products",
+  "settings": [
+    { "type": "range", "id": "limit", "label": "Products to load per collection", "min": 8, "max": 50, "step": 2, "default": 48 },
+    { "type": "range", "id": "per_page", "label": "Products shown per page (Load More)", "min": 6, "max": 48, "step": 6, "default": 24 },
+    { "type": "select", "id": "default_columns", "label": "Default columns",
+      "options": [
+        { "value": "2", "label": "2" }, { "value": "3", "label": "3" }, { "value": "4", "label": "4" },
+        { "value": "5", "label": "5" }, { "value": "6", "label": "6" }
+      ],
+      "default": "3" },
+    { "type": "range", "id": "gap", "label": "Grid gap (px)", "min": 4, "max": 40, "step": 2, "default": 12 },
+    { "type": "color", "id": "accent_color", "label": "Accent color", "default": "#9b2c2c" },
+    { "type": "color", "id": "title_hover_color", "label": "Product title hover color", "default": "#1e5bd8" },
+    { "type": "url", "id": "size_guide_url", "label": "Quick view: Size Guide link" },
+    { "type": "url", "id": "contact_url", "label": "Quick view: Ask a Question link" },
+    { "type": "checkbox", "id": "hover_image", "label": "Show second image on hover", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "collection",
+      "name": "Collection",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" }
+      ]
+    }
+  ],
+  "max_blocks": 12,
+  "presets": [
+    {
+      "name": "Collection products",
+      "blocks": [ { "type": "collection" } ]
+    }
+  ]
+}
+{% endschema %}

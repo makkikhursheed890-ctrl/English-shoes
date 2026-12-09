@@ -1,0 +1,520 @@
+{%- comment -%}
+  sections/cart-drawer.liquid
+
+  SETUP:
+  1) Is file ko sections/cart-drawer.liquid naam se save karein
+  2) layout/theme.liquid me </body> se pehle ye line add karein:
+       {% section 'cart-drawer' %}
+  3) Add to cart (quick view, product page form, ya cart icon) par ye drawer khulta hai
+
+  Cart ke andar ka content (items, price, compare price, subtotal) Liquid se render hota hai
+  aur har change ke baad Section Rendering API se dobara load hota hai.
+  "You may also like" Shopify Product Recommendations se aata hai.
+{%- endcomment -%}
+
+{%- if recommendations.performed -%}
+
+  {%- comment -%} Sirf recommendation slides (JS inhe fetch karke drawer me lagata hai) {%- endcomment -%}
+  <div class="pgc-recs-src">
+    {%- if recommendations.products.size > 0 -%}
+      {%- for product in recommendations.products limit: 5 -%}
+        <div class="pgc-rec-slide">
+          <a class="pgc-rec-img" href="{{ product.url }}">
+            {%- if product.featured_image -%}
+              <img src="{{ product.featured_image | image_url: width: 200 }}" alt="{{ product.title | escape }}" loading="lazy" width="74" height="110">
+            {%- endif -%}
+          </a>
+          <div class="pgc-rec-info">
+            <a class="pgc-rec-title" href="{{ product.url }}">{{ product.title }}</a>
+            <div class="pgc-rec-price">
+              {%- if product.compare_at_price > product.price -%}<s>{{ product.compare_at_price | money }}</s>{%- endif -%}
+              <span class="{% if product.compare_at_price > product.price %}pgc-sale{% endif %}">{{ product.price | money }}</span>
+            </div>
+          </div>
+          <a class="pgc-rec-eye" href="{{ product.url }}" aria-label="View {{ product.title | escape }}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 12S5.5 4.5 12 4.5 22.5 12 22.5 12 18.5 19.5 12 19.5 1.5 12 1.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg>
+          </a>
+        </div>
+      {%- endfor -%}
+    {%- endif -%}
+  </div>
+
+{%- else -%}
+
+<div class="pgc" id="pgc" aria-hidden="true" style="--pgc-accent: {{ section.settings.accent_color }}">
+  <div class="pgc-ov"></div>
+
+  <aside class="pgc-box" role="dialog" aria-modal="true" aria-label="Shopping cart">
+    <header class="pgc-head">
+      <span>Shopping Cart</span>
+      <button type="button" class="pgc-x" aria-label="Close cart">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg>
+      </button>
+    </header>
+
+    <div class="pgc-inner{% if cart.item_count == 0 %} is-empty{% endif %}" data-count="{{ cart.item_count }}">
+      <div class="pgc-scroll">
+        <p class="pgc-msg" role="alert"></p>
+
+        {%- if cart.item_count == 0 -%}
+
+          <div class="pgc-empty">
+            <svg width="56" height="52" viewBox="0 0 56 52" fill="none" stroke="#777" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 3h8l4 28h30l6-20H12"/><circle cx="20" cy="43" r="3.5"/><circle cx="40" cy="43" r="3.5"/><path d="M26 14l10 10M36 14L26 24"/>
+            </svg>
+            <p>Your cart is empty.</p>
+            <a class="pgc-return" href="{{ section.settings.return_url | default: routes.all_products_collection_url }}">Return to shop</a>
+          </div>
+
+        {%- else -%}
+
+          <div class="pgc-items">
+            {%- for item in cart.items -%}
+              {%- assign cmp = item.variant.compare_at_price -%}
+              <div
+                class="pgc-item"
+                data-key="{{ item.key | escape }}"
+                data-qty="{{ item.quantity }}"
+                data-handle="{{ item.product.handle | escape }}"
+                data-variant-id="{{ item.variant_id }}"
+                data-properties="{{ item.properties | json | escape }}"
+                data-selling-plan-id="{{ item.selling_plan_allocation.selling_plan.id }}"
+              >
+                <a class="pgc-img" href="{{ item.url }}">
+                  {%- if item.image -%}
+                    <img src="{{ item.image | image_url: width: 240 }}" alt="{{ item.product.title | escape }}" loading="lazy" width="100" height="150">
+                  {%- endif -%}
+                </a>
+
+                <div class="pgc-info">
+                  <a class="pgc-title" href="{{ item.url }}">{{ item.product.title }}</a>
+                  {%- unless item.product.has_only_default_variant -%}
+                    <p class="pgc-var">{{ item.variant.title }}</p>
+                  {%- endunless -%}
+
+                  <div class="pgc-price">
+                    {%- if item.original_price > item.final_price -%}
+                      <s>{{ item.original_price | money }}</s>
+                      <span class="pgc-sale">{{ item.final_price | money }}</span>
+                    {%- elsif cmp > item.final_price -%}
+                      <s>{{ cmp | money }}</s>
+                      <span class="pgc-sale">{{ item.final_price | money }}</span>
+                    {%- else -%}
+                      <span>{{ item.final_price | money }}</span>
+                    {%- endif -%}
+                  </div>
+
+                  {%- for d in item.line_level_discount_allocations -%}
+                    <p class="pgc-disc">{{ d.discount_application.title }} (-{{ d.amount | money }})</p>
+                  {%- endfor -%}
+
+                  <div class="pgc-qty">
+                    <button type="button" data-act="minus" aria-label="{% if item.quantity == 1 %}Remove{% else %}Decrease quantity{% endif %}">
+                      {%- if item.quantity == 1 -%}
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+                      {%- else -%}
+                        <span aria-hidden="true">&minus;</span>
+                      {%- endif -%}
+                    </button>
+                    <span class="pgc-q">{{ item.quantity }}</span>
+                    <button type="button" data-act="plus" aria-label="Increase quantity">+</button>
+                  </div>
+
+                  <div class="pgc-acts">
+                    <button
+                      type="button"
+                      class="pgc-edit"
+                      data-cart-edit
+                      aria-label="Edit {{ item.product.title | escape }}"
+                    >
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-6"/><path d="M18.5 3.5a2.1 2.1 0 0 1 3 3L12 16l-4 1 1-4z"/></svg>
+                    </button>
+                    <button type="button" class="pgc-rm" data-act="remove" aria-label="Remove {{ item.product.title | escape }}">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            {%- endfor -%}
+          </div>
+
+          {%- if section.settings.order_note -%}
+            <div class="pgc-notebar">
+              <button type="button" class="pgc-note-btn" aria-label="Order note" aria-expanded="false">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="1.5"/><path d="M9 4V2.5h6V4M9 2.5h6"/></svg>
+              </button>
+            </div>
+            <div class="pgc-note" hidden>
+              <label for="pgc-note-text">Order note</label>
+              <textarea id="pgc-note-text" rows="3" placeholder="Koi khaas hidayat likhein...">{{ cart.note }}</textarea>
+              <button type="button" class="pgc-note-save">Save note</button>
+            </div>
+          {%- endif -%}
+
+          {%- if section.settings.recommendations -%}
+            <div class="pgc-rec" data-pid="{{ cart.items.first.product_id }}" hidden>
+              <div class="pgc-rec-head">You may also like</div>
+              <div class="pgc-rec-view"><div class="pgc-rec-track"></div></div>
+              <div class="pgc-rec-nav">
+                <button type="button" class="pgc-rec-prev" aria-label="Previous">
+                  <svg width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7.5 1L1.5 7l6 6"/></svg>
+                </button>
+                <div class="pgc-rec-dots"></div>
+                <button type="button" class="pgc-rec-next" aria-label="Next">
+                  <svg width="9" height="14" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1.5 1l6 6-6 6"/></svg>
+                </button>
+              </div>
+            </div>
+          {%- endif -%}
+
+        {%- endif -%}
+      </div>
+
+      {%- if cart.item_count > 0 -%}
+        <div class="pgc-foot">
+          <div class="pgc-sub">
+            <span>Subtotal:</span>
+            <span>{{ cart.total_price | money }} {{ cart.currency.iso_code }}</span>
+          </div>
+          <a class="pgc-view" href="{{ routes.cart_url }}">View cart</a>
+          <form action="{{ routes.cart_url }}" method="post">
+            <button type="submit" name="checkout" class="pgc-checkout">Check out</button>
+          </form>
+        </div>
+      {%- endif -%}
+    </div>
+  </aside>
+</div>
+
+{%- render 'product-quick-view' -%}
+
+<style>
+  .pgc{position:fixed;inset:0;z-index:100000;visibility:hidden;pointer-events:none;font-family:inherit;color:#111}
+  .pgc.is-open{visibility:visible;pointer-events:auto}
+  .pgc-ov{position:absolute;inset:0;background:rgba(0,0,0,.6);opacity:0;transition:opacity .3s}
+  .pgc.is-open .pgc-ov{opacity:1}
+  .pgc-box{position:absolute;top:0;right:0;height:100%;width:min(340px,100vw);background:#fff;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .35s ease}
+  .pgc.is-open .pgc-box{transform:none}
+
+  .pgc-head{display:flex;align-items:center;justify-content:space-between;flex:none;height:58px;padding:0 20px;border-bottom:1px solid #e8e8e8;font-size:15px;font-weight:500;text-transform:uppercase}
+  .pgc-x{background:none;border:0;padding:6px;cursor:pointer;color:#111;display:flex}
+  .pgc-x svg{transition:transform .3s ease}
+  .pgc-x:hover svg{transform:rotate(90deg)}
+
+  .pgc-inner{display:flex;flex-direction:column;flex:1;min-height:0;transition:opacity .2s}
+  .pgc-inner.is-busy{opacity:.55;pointer-events:none}
+  .pgc-scroll{flex:1;overflow-y:auto}
+  .pgc-msg{margin:0;padding:10px 20px;font-size:13px;color:#b00020;background:#fdecee}
+  .pgc-msg:empty{display:none}
+
+  /* empty */
+  .pgc-empty{text-align:center;padding:36px 20px}
+  .pgc-empty p{margin:14px 0 22px;font-size:15px;color:#777}
+  .pgc-return{display:inline-block;padding:0 31px;line-height:40px;border-radius:30px;background:var(--pgc-accent);color:#fff;font-size:13px;font-weight:700;text-transform:uppercase;text-decoration:none;transition:filter .2s}
+  .pgc-return:hover{filter:brightness(.85)}
+
+  /* items */
+  .pgc-item{display:flex;gap:30px;padding:36px 30px 24px 30px}
+  .pgc-img{flex:none;width:100px}
+  .pgc-img img{display:block;width:100px;height:150px;object-fit:cover}
+  .pgc-info{min-width:0;flex:1}
+  .pgc-title{display:block;margin-top:-2px;font-size:13px;font-weight:500;text-transform:uppercase;color:#111;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pgc-title:hover{color:var(--pgc-accent)}
+  .pgc-var{margin:6px 0 0;font-size:12px;color:#777}
+  .pgc-price{margin-top:8px;font-size:14px;line-height:1.6}
+  .pgc-price s{display:block;font-size:13px;color:#777}
+  .pgc-sale{color:#e10000}
+  .pgc-disc{margin:2px 0 0;font-size:12px;color:#777}
+  .pgc-qty{display:flex;align-items:center;justify-content:space-between;width:120px;height:40px;margin-top:14px;border:1px solid #222;border-radius:30px;overflow:hidden}
+  .pgc-qty button{width:40px;height:100%;border:0;background:none;font-size:20px;font-weight:600;color:#111;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .pgc-qty .pgc-q{font-size:14px}
+  .pgc-acts{display:flex;gap:14px;margin-top:14px}
+  .pgc-acts a,.pgc-acts button{background:none;border:0;padding:0;color:#111;cursor:pointer;display:flex}
+  .pgc-acts a:hover,.pgc-acts button:hover{color:var(--pgc-accent)}
+  .pgc-edit.is-loading{opacity:.55;pointer-events:none}
+  .pgc-edit.is-loading svg{animation:pgc-edit-spin .7s linear infinite}
+  @keyframes pgc-edit-spin{to{transform:rotate(360deg)}}
+
+  /* order note */
+  .pgc-notebar{display:flex;justify-content:center;padding:20px 0;background:#f5f5f5;border-top:1px solid #e8e8e8}
+  .pgc-note-btn{width:46px;height:46px;border-radius:50%;border:0;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12);cursor:pointer;display:flex;align-items:center;justify-content:center;color:#222}
+  .pgc-note{padding:14px 20px;background:#f5f5f5}
+  .pgc-note[hidden]{display:none}
+  .pgc-note label{display:block;margin-bottom:6px;font-size:13px;font-weight:600}
+  .pgc-note textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid #ccc;font:inherit;font-size:14px;resize:vertical}
+  .pgc-note-save{margin-top:8px;padding:0 20px;line-height:36px;border:0;border-radius:30px;background:#111;color:#fff;font-size:12px;font-weight:700;text-transform:uppercase;cursor:pointer}
+
+  /* recommendations */
+  .pgc-rec{margin:18px 18px 24px;border:1px solid #e6e6e6}
+  .pgc-rec[hidden]{display:none}
+  .pgc-rec-head{padding:14px;text-align:center;font-size:15px;background:#f5f5f5}
+  .pgc-rec-view{overflow:hidden}
+  .pgc-rec-track{display:flex;transition:transform .4s ease}
+  .pgc-rec-slide{flex:0 0 100%;box-sizing:border-box;display:flex;align-items:center;gap:14px;padding:10px 12px;position:relative}
+  .pgc-rec-img{flex:none;width:74px}
+  .pgc-rec-img img{display:block;width:74px;height:110px;object-fit:cover}
+  .pgc-rec-info{min-width:0;flex:1}
+  .pgc-rec-title{display:block;font-size:13px;text-transform:uppercase;color:#111;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
+  .pgc-rec-price{margin-top:4px;font-size:13px}
+  .pgc-rec-price s{color:#777;margin-right:6px}
+  .pgc-rec-eye{flex:none;width:34px;height:34px;background:var(--pgc-accent);color:#fff;display:flex;align-items:center;justify-content:center;border-radius:3px;margin-right:-4px}
+  .pgc-rec-nav{display:flex;align-items:stretch;border-top:1px solid #e6e6e6}
+  .pgc-rec-nav button{flex:none;width:44px;height:44px;border:0;background:#fff;cursor:pointer;color:#111;display:flex;align-items:center;justify-content:center}
+  .pgc-rec-prev{border-right:1px solid #e6e6e6!important}
+  .pgc-rec-next{border-left:1px solid #e6e6e6!important}
+  .pgc-rec-dots{flex:1;display:flex;align-items:center;justify-content:center;gap:9px}
+  .pgc-rec-dots .pgc-dot{width:9px;height:9px;padding:0;border-radius:50%;border:1px solid #888;background:#fff;cursor:pointer}
+  .pgc-rec-dots .pgc-dot.is-on{background:#111;border-color:#111}
+
+  /* footer */
+  .pgc-foot{flex:none;padding:22px 20px 24px;border-top:1px solid #eee;background:#fff}
+  .pgc-sub{display:flex;justify-content:space-between;margin-bottom:20px;font-size:18px;font-weight:700}
+  .pgc-view,.pgc-checkout{display:block;width:100%;box-sizing:border-box;height:42px;line-height:42px;padding:0;border:0;border-radius:30px;text-align:center;font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;text-decoration:none;cursor:pointer;font-family:inherit}
+  .pgc-view{background:#f3f4f5;color:#111;transition:background .2s}
+  .pgc-view:hover{background:#e6e7e8}
+  .pgc-checkout{margin-top:12px;background:var(--pgc-accent);color:#fff;transition:filter .2s}
+  .pgc-checkout:hover{filter:brightness(.85)}
+  .pgc form{margin:0}
+</style>
+
+<script>
+(function () {
+  var root = document.getElementById('pgc');
+  if (!root || root._pgc) return;
+  root._pgc = true;
+
+  var ROOT = {{ routes.root_url | json }};
+  var SID = {{ section.id | json }};
+  var CART_ICON = {{ section.settings.open_on_cart_icon | json }};
+  var AJAX_FORMS = {{ section.settings.ajax_forms | json }};
+  var lastMsg = '';
+
+  function $(s) { return root.querySelector(s); }
+
+  /* ---- open / close ---- */
+  function openDrawer() {
+    root.classList.add('is-open'); root.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeDrawer() {
+    root.classList.remove('is-open'); root.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+  $('.pgc-ov').addEventListener('click', closeDrawer);
+  $('.pgc-x').addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root.classList.contains('is-open')) closeDrawer(); });
+
+  /* ---- render (Section Rendering API) ---- */
+  function afterRender() {
+    var inner = $('.pgc-inner');
+    var count = inner ? inner.dataset.count : null;
+    if (count !== null) {
+      document.querySelectorAll('[data-cart-count],.cart-count-bubble span,.cart-count,#CartCount,.header__cart-count').forEach(function (el) {
+        if (!root.contains(el)) el.textContent = count;
+      });
+      document.dispatchEvent(new CustomEvent('cart:updated', { detail: { count: +count } }));
+    }
+    if (lastMsg) { var m = $('.pgc-msg'); if (m) m.textContent = lastMsg; lastMsg = ''; }
+    loadRecs();
+  }
+
+  function refresh() {
+    return fetch(ROOT + '?section_id=' + SID + '&t=' + Date.now())
+      .then(function (r) { return r.text(); })
+      .then(function (html) {
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        var fresh = doc.querySelector('.pgc-inner'), cur = $('.pgc-inner');
+        if (fresh && cur) cur.replaceWith(fresh);
+        afterRender();
+      });
+  }
+
+  /* ---- cart actions ---- */
+  function change(key, qty) {
+    var inner = $('.pgc-inner'); inner.classList.add('is-busy');
+    fetch(ROOT + 'cart/change.js', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({ id: key, quantity: qty })
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok) lastMsg = res.j.description || res.j.message || 'Quantity update nahi ho saki.';
+        return refresh();
+      })
+      .catch(function () { var i = $('.pgc-inner'); if (i) i.classList.remove('is-busy'); });
+  }
+
+  root.addEventListener('click', function (e) {
+    var t = e.target;
+    var editButton = t.closest('[data-cart-edit]');
+    if (editButton) {
+      e.preventDefault();
+      var editItem = editButton.closest('.pgc-item');
+      var properties;
+      try {
+        properties = JSON.parse(editItem.dataset.properties || '{}');
+      } catch (error) {
+        lastMsg = 'Cart item ki details load nahi ho sakin.';
+        var editMessage = $('.pgc-msg');
+        if (editMessage) editMessage.textContent = lastMsg;
+        return;
+      }
+      if (window.ESQuickView && typeof window.ESQuickView.openForCartItem === 'function') {
+        editButton.classList.add('is-loading');
+        window.ESQuickView.openForCartItem({
+          key: editItem.dataset.key,
+          handle: editItem.dataset.handle,
+          url: editItem.querySelector('.pgc-title').href,
+          trigger: editButton,
+          variantId: editItem.dataset.variantId,
+          quantity: editItem.dataset.qty,
+          properties: properties,
+          sellingPlanId: editItem.dataset.sellingPlanId
+        }).then(function (opened) {
+          editButton.classList.remove('is-loading');
+          if (!opened) {
+            lastMsg = 'Product edit popup load nahi ho saka.';
+            var message = $('.pgc-msg');
+            if (message) message.textContent = lastMsg;
+          }
+        }).catch(function (error) {
+          editButton.classList.remove('is-loading');
+          lastMsg = error.message || 'Product edit popup load nahi ho saka.';
+          var message = $('.pgc-msg');
+          if (message) message.textContent = lastMsg;
+        });
+      } else {
+        lastMsg = 'Product edit popup load nahi ho saka.';
+        var unavailableMessage = $('.pgc-msg');
+        if (unavailableMessage) unavailableMessage.textContent = lastMsg;
+      }
+      return;
+    }
+
+    var act = t.closest('[data-act]');
+    if (act) {
+      var item = act.closest('.pgc-item'), key = item.dataset.key, q = +item.dataset.qty;
+      var a = act.dataset.act;
+      if (a === 'plus') change(key, q + 1);
+      else if (a === 'minus') change(key, q - 1);
+      else if (a === 'remove') change(key, 0);
+      return;
+    }
+    if (t.closest('.pgc-return')) { closeDrawer(); return; }
+    var nb = t.closest('.pgc-note-btn');
+    if (nb) {
+      var note = $('.pgc-note'); note.hidden = !note.hidden;
+      nb.setAttribute('aria-expanded', note.hidden ? 'false' : 'true');
+      return;
+    }
+    if (t.closest('.pgc-note-save')) {
+      var btn = t.closest('.pgc-note-save');
+      btn.disabled = true;
+      fetch(ROOT + 'cart/update.js', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify({ note: $('#pgc-note-text').value })
+      }).then(function () { btn.disabled = false; btn.textContent = 'Saved'; setTimeout(function () { btn.textContent = 'Save note'; }, 1500); })
+        .catch(function () { btn.disabled = false; });
+    }
+  });
+
+  /* ---- "You may also like" slider ---- */
+  function initSlider(rec) {
+    var track = rec.querySelector('.pgc-rec-track'), n = track.children.length;
+    var dotsEl = rec.querySelector('.pgc-rec-dots'), dots = [], i = 0;
+    dotsEl.innerHTML = '';
+    for (var k = 0; k < n; k++) {
+      (function (k) {
+        var d = document.createElement('button');
+        d.type = 'button'; d.className = 'pgc-dot'; d.setAttribute('aria-label', 'Slide ' + (k + 1));
+        d.addEventListener('click', function () { go(k); });
+        dotsEl.appendChild(d); dots.push(d);
+      })(k);
+    }
+    function go(x) {
+      i = (x + n) % n;
+      track.style.transform = 'translateX(-' + (i * 100) + '%)';
+      dots.forEach(function (d, k) { d.classList.toggle('is-on', k === i); });
+    }
+    rec.querySelector('.pgc-rec-prev').onclick = function () { go(i - 1); };
+    rec.querySelector('.pgc-rec-next').onclick = function () { go(i + 1); };
+    go(0);
+  }
+
+  function loadRecs() {
+    var rec = $('.pgc-rec');
+    if (!rec || !rec.dataset.pid) return;
+    fetch(ROOT + 'recommendations/products?section_id=' + SID + '&product_id=' + rec.dataset.pid + '&limit=5&intent=related')
+      .then(function (r) { return r.text(); })
+      .then(function (html) {
+        var doc = new DOMParser().parseFromString(html, 'text/html');
+        var src = doc.querySelector('.pgc-recs-src');
+        if (!src || !src.children.length) return;
+        rec.querySelector('.pgc-rec-track').innerHTML = src.innerHTML;
+        rec.hidden = false;
+        initSlider(rec);
+      }).catch(function () {});
+  }
+
+  /* ---- public API ---- */
+  window.PGCartDrawer = {
+    open: function () { return refresh().then(openDrawer); },
+    close: closeDrawer,
+    refresh: refresh
+  };
+  document.addEventListener('pg:cart-open', function () { window.PGCartDrawer.open(); });
+
+  /* ---- header cart icon / [data-cart-trigger] ---- */
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('a[href],[data-cart-trigger]');
+    if (!a || root.contains(a)) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    var isTrigger = a.hasAttribute('data-cart-trigger');
+    var isCartLink = CART_ICON && a.pathname && a.pathname.replace(/\/$/, '') === (ROOT.replace(/\/$/, '') + '/cart');
+    if (!isTrigger && !isCartLink) return;
+    if (location.pathname.replace(/\/$/, '') === (ROOT.replace(/\/$/, '') + '/cart')) return;
+    e.preventDefault();
+    window.PGCartDrawer.open();
+  });
+
+  /* ---- product form add to cart (ajax) ---- */
+  if (AJAX_FORMS) {
+    document.addEventListener('submit', function (e) {
+      var f = e.target;
+      if (!f || !f.action || f.action.indexOf('/cart/add') < 0 || root.contains(f)) return;
+      if (e.submitter && e.submitter.name === 'checkout') return;
+      e.preventDefault();
+      var btn = e.submitter; if (btn) btn.disabled = true;
+      fetch(ROOT + 'cart/add.js', {
+        method: 'POST', body: new FormData(f),
+        headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+      }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (res) {
+          if (btn) btn.disabled = false;
+          if (!res.ok) lastMsg = res.j.description || res.j.message || 'Add nahi ho saka.';
+          return window.PGCartDrawer.open();
+        })
+        .catch(function () { if (btn) btn.disabled = false; f.submit(); });
+    });
+  }
+
+  afterRender();
+})();
+</script>
+
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Cart drawer",
+  "settings": [
+    { "type": "color", "id": "accent_color", "label": "Button color", "default": "#a8322d" },
+    { "type": "url", "id": "return_url", "label": "Return to shop link", "info": "Khaali rakhein to All products ka page khulega" },
+    { "type": "checkbox", "id": "order_note", "label": "Order note icon dikhayein", "default": true },
+    { "type": "checkbox", "id": "recommendations", "label": "\"You may also like\" slider dikhayein", "default": true },
+    { "type": "checkbox", "id": "open_on_cart_icon", "label": "Cart icon (/cart link) par drawer kholein", "default": true },
+    { "type": "checkbox", "id": "ajax_forms", "label": "Product page ke Add to cart se drawer kholein", "default": true }
+  ]
+}
+{% endschema %}

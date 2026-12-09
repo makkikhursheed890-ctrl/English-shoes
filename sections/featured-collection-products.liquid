@@ -1,6 +1,9 @@
 
 {% liquid
   assign selected_collection = section.settings.collection
+  if selected_collection == blank and collection != blank
+    assign selected_collection = collection
+  endif
 %}
 
 {% style %}
@@ -486,6 +489,8 @@
                 type="button"
                 class="fc-quick"
                 data-product-url="{{ product.url }}"
+                data-product-handle="{{ product.handle }}"
+                data-es-quick-view
                 aria-label="Quick view {{ product.title | escape }}"
               >
                 <span class="fc-quick-text">Quick View</span>
@@ -493,6 +498,7 @@
                   <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
                   <circle cx="12" cy="12" r="3"/>
                 </svg>
+                <span class="es-qv-spinner" aria-hidden="true"></span>
               </button>
             </div>
 
@@ -719,17 +725,10 @@
     });
 
     root.addEventListener('click', (event) => {
-      if (suppressClick) {
-        event.preventDefault();
-        event.stopPropagation();
-        suppressClick = false;
-        return;
-      }
-
-      const button = event.target.closest('.fc-quick');
-      if (!button) return;
+      if (!suppressClick) return;
       event.preventDefault();
-      window.location.href = button.dataset.productUrl;
+      event.stopPropagation();
+      suppressClick = false;
     });
 
     moveTo(0);
@@ -737,6 +736,8 @@
     start();
   })();
 </script>
+
+{% render 'product-quick-view' %}
 
 {% schema %}
 {
