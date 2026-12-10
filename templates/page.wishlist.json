@@ -11,8 +11,27 @@
   "sections": {
     "main": {
       "type": "es-wishlist",
-      "settings": {}
+      "settings": {
+        "title": "Wishlist",
+        "subtitle": "View your wishlist products",
+        "overlay_opacity": 40,
+        "banner_bg": "#757575",
+        "banner_text": "#ffffff",
+        "banner_height": 150,
+        "empty_heading": "Wishlist is empty.",
+        "empty_text": "<p>You don't have any products in the wishlist yet.<br/>You will find a lot of interesting products on our \"Shop\" page.</p>",
+        "button_label": "",
+        "button_url": "",
+        "storage_key": "es_wishlist",
+        "columns_desktop": 4,
+        "columns_mobile": "2",
+        "accent_color": "#c8102e",
+        "hide_widgets": true,
+        "extra_selectors": ""
+      }
     }
   },
-  "order": ["main"]
+  "order": [
+    "main"
+  ]
 }

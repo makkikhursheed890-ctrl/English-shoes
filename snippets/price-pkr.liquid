@@ -1,0 +1,4 @@
+{%- comment -%} Usage: {% render 'price-pkr', price: variant.price %} (price in USD cents). The rate comes from Theme settings > Currency display. {%- endcomment -%}
+{%- assign usd_to_pkr = settings.usd_to_pkr | default: 280 -%}
+{%- assign amount = price | default: product.price -%}
+<span class="price-pkr">{{ amount | times: usd_to_pkr | money_without_currency | remove: '.00' | prepend: 'Rs. ' }}</span>

@@ -1,0 +1,754 @@
+
+{% liquid
+  assign announcement_blocks = section.blocks
+%}
+
+<div
+  id="announcement-slider-{{ section.id }}"
+  class="announcement-slider"
+  data-announcement-slider
+  data-section-id="{{ section.id }}"
+>
+  <div class="announcement-slider__viewport">
+    <div class="announcement-slider__track">
+
+      {% for copy in (1..2) %}
+        <div
+          class="announcement-slider__group"
+          {% if copy == 2 %}aria-hidden="true"{% endif %}
+        >
+          {% for block in announcement_blocks %}
+            <div
+              class="announcement-slider__item"
+              {% if copy == 1 %}{{ block.shopify_attributes }}{% endif %}
+            >
+              {% if block.settings.link != blank and copy == 1 %}
+                <a href="{{ block.settings.link }}" class="announcement-slider__content">
+              {% else %}
+                <div class="announcement-slider__content">
+              {% endif %}
+
+                {% if block.settings.icon == 'tag' %}
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20.59 13.41 11 3.83A2.8 2.8 0 0 0 9 3H4a1 1 0 0 0-1 1v5a2.8 2.8 0 0 0 .83 2l9.58 9.58a2.2 2.2 0 0 0 3.12 0l4.06-4.06a2.2 2.2 0 0 0 0-3.11ZM7.5 8A1.5 1.5 0 1 1 7.5 5a1.5 1.5 0 0 1 0 3Z"/>
+                  </svg>
+
+                {% elsif block.settings.icon == 'truck' %}
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M3 5h11a1 1 0 0 1 1 1v2h3.2a2 2 0 0 1 1.6.8l2 2.7a2 2 0 0 1 .4 1.2V17a1 1 0 0 1-1 1h-1.1a3 3 0 0 1-5.8 0H9.8a3 3 0 0 1-5.8 0H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm12 5v5h1.2a3 3 0 0 1 5.6 0h.4v-2.3L19.8 10H15ZM7 19a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm10 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z"/>
+                  </svg>
+
+                {% elsif block.settings.icon == 'gift' %}
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 7h-2.2A3 3 0 0 0 13 3.2L12 4.3l-1-1.1A3 3 0 0 0 6.2 7H4a2 2 0 0 0-2 2v2h9v-2h2v2h9V9a2 2 0 0 0-2-2ZM7 5a1 1 0 0 1 1.7-.7L10.4 7H9a2 2 0 0 1-2-2Zm9 2h-2l1.7-2.7A1 1 0 1 1 16 7ZM3 13v7a2 2 0 0 0 2 2h6v-9H3Zm10 0v9h6a2 2 0 0 0 2-2v-7h-8Z"/>
+                  </svg>
+                {% endif %}
+
+                <span>{{ block.settings.text }}</span>
+
+              {% if block.settings.link != blank and copy == 1 %}
+                </a>
+              {% else %}
+                </div>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% endfor %}
+
+    </div>
+  </div>
+
+  <!-- CLOSE BUTTON -->
+  <button
+    type="button"
+    class="announcement-slider__close"
+    aria-label="Close announcement bar"
+    data-announcement-close
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        d="M18 6 6 18M6 6l12 12"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+      />
+    </svg>
+  </button>
+
+</div>
+
+
+<style>
+
+/* =========================================
+   MAIN SECTION
+========================================= */
+
+#announcement-slider-{{ section.id }} {
+
+  --announcement-bg: {{ section.settings.background }};
+  --announcement-text: {{ section.settings.text_color }};
+  --announcement-icon: {{ section.settings.icon_color }};
+  --announcement-dot: {{ section.settings.dot_color }};
+
+  width: 100%;
+  height: {{ section.settings.bar_height }}px;
+
+  background: var(--announcement-bg);
+  color: var(--announcement-text);
+
+  position: relative;
+  z-index: 20;
+
+  overflow: hidden;
+
+  display: flex;
+  align-items: center;
+
+}
+
+#announcement-slider-{{ section.id }} * {
+  box-sizing: border-box;
+}
+
+
+/* =========================================
+   VIEWPORT
+========================================= */
+
+#announcement-slider-{{ section.id }} .announcement-slider__viewport {
+
+  width: 100%;
+  height: 100%;
+
+  overflow: hidden;
+
+  display: flex;
+  align-items: center;
+
+  padding-right: 45px;
+
+}
+
+
+/* =========================================
+   SLIDER TRACK
+========================================= */
+
+#announcement-slider-{{ section.id }} .announcement-slider__track {
+
+  display: flex;
+  align-items: center;
+
+  width: max-content;
+  height: 100%;
+
+  flex-shrink: 0;
+
+  animation:
+    announcement-marquee-{{ section.id }}
+    {{ section.settings.speed }}s linear infinite;
+
+}
+
+
+/* =========================================
+   SLIDER GROUP
+========================================= */
+
+#announcement-slider-{{ section.id }} .announcement-slider__group {
+
+  display: flex;
+  align-items: center;
+
+  width: max-content;
+  height: 100%;
+
+  flex-shrink: 0;
+
+}
+
+
+/* =========================================
+   EACH ANNOUNCEMENT
+========================================= */
+
+#announcement-slider-{{ section.id }} .announcement-slider__item {
+
+  display: flex;
+  align-items: center;
+
+  height: 100%;
+
+  padding: 0 {{ section.settings.item_spacing }}px;
+
+  position: relative;
+
+  white-space: nowrap;
+
+}
+
+
+/* DOT SEPARATOR */
+
+#announcement-slider-{{ section.id }} .announcement-slider__item::after {
+
+  content: "";
+
+  position: absolute;
+
+  right: 0;
+  top: 50%;
+
+  width: 6px;
+  height: 6px;
+
+  border-radius: 50%;
+
+  background: var(--announcement-dot);
+
+  transform: translate(50%, -50%);
+
+}
+
+
+/* =========================================
+   TEXT AND ICON
+========================================= */
+
+#announcement-slider-{{ section.id }} .announcement-slider__content {
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 12px;
+
+  color: var(--announcement-text);
+
+  text-decoration: none;
+
+  font-size: {{ section.settings.font_size }}px;
+  font-weight: 600;
+
+  line-height: 1.3;
+
+}
+
+#announcement-slider-{{ section.id }} .announcement-slider__content svg {
+
+  display: block;
+
+  width: 19px;
+  height: 19px;
+
+  min-width: 19px;
+
+  fill: var(--announcement-icon);
+  color: var(--announcement-icon);
+
+}
+
+
+/* =========================================
+   AUTO ANIMATION
+========================================= */
+
+@keyframes announcement-marquee-{{ section.id }} {
+
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+
+}
+
+
+/* =========================================
+   CLOSE BUTTON
+========================================= */
+
+#announcement-slider-{{ section.id }} .announcement-slider__close {
+
+  position: absolute;
+
+  top: 50%;
+  right: 12px;
+
+  transform: translateY(-50%);
+
+  width: 26px;
+  height: 26px;
+
+  border: 0;
+  border-radius: 50%;
+
+  background: {{ section.settings.close_bg }};
+  color: {{ section.settings.close_color }};
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 6px;
+
+  cursor: pointer;
+
+  z-index: 5;
+
+  /* NO ROTATION ON HOVER */
+
+  transition: background-color .25s ease;
+
+}
+
+#announcement-slider-{{ section.id }} .announcement-slider__close svg {
+
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+}
+
+
+/* CLOSE BUTTON HOVER */
+
+#announcement-slider-{{ section.id }} .announcement-slider__close:hover {
+
+  background: {{ section.settings.close_hover_bg }};
+
+  transform: translateY(-50%);
+
+}
+
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 767px) {
+
+  #announcement-slider-{{ section.id }} {
+
+    height: {{ section.settings.mobile_height }}px;
+
+  }
+
+  #announcement-slider-{{ section.id }} .announcement-slider__viewport {
+
+    padding-right: 40px;
+
+  }
+
+  #announcement-slider-{{ section.id }} .announcement-slider__item {
+
+    padding-left: 22px;
+    padding-right: 22px;
+
+  }
+
+  #announcement-slider-{{ section.id }} .announcement-slider__content {
+
+    font-size: {{ section.settings.mobile_font_size }}px;
+
+    gap: 8px;
+
+  }
+
+  #announcement-slider-{{ section.id }} .announcement-slider__content svg {
+
+    width: 16px;
+    height: 16px;
+    min-width: 16px;
+
+  }
+
+  #announcement-slider-{{ section.id }} .announcement-slider__close {
+
+    right: 8px;
+
+    width: 24px;
+    height: 24px;
+
+  }
+
+}
+
+
+/* =========================================
+   ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  #announcement-slider-{{ section.id }} .announcement-slider__track {
+
+    animation-duration: 60s;
+
+  }
+
+}
+
+</style>
+
+
+<script>
+
+(function () {
+
+  var root = document.getElementById(
+    'announcement-slider-{{ section.id }}'
+  );
+
+  if (!root) return;
+
+  var track = root.querySelector(
+    '.announcement-slider__track'
+  );
+
+  var closeButton = root.querySelector(
+    '[data-announcement-close]'
+  );
+
+  var announcementContents = root.querySelectorAll(
+    '.announcement-slider__content'
+  );
+
+
+  /* =========================================
+     PAGE-WISE STORAGE KEY
+  ========================================= */
+
+  var storageKey =
+    'announcement-slider-hidden:' + window.location.pathname;
+
+
+  /* =========================================
+     HIDE ANNOUNCEMENT
+  ========================================= */
+
+  function hideAnnouncement() {
+
+    root.style.display = 'none';
+
+    try {
+
+      localStorage.setItem(storageKey, 'true');
+
+    } catch (error) {
+
+      console.warn('Announcement storage unavailable.');
+
+    }
+
+  }
+
+
+  /* =========================================
+     CHECK PAGE HIDE STATUS
+  ========================================= */
+
+  try {
+
+    if (localStorage.getItem(storageKey) === 'true') {
+
+      root.style.display = 'none';
+
+    }
+
+  } catch (error) {
+
+    console.warn('Announcement storage unavailable.');
+
+  }
+
+
+  /* =========================================
+     PAUSE ONLY WHEN TEXT IS HOVERED
+  ========================================= */
+
+  announcementContents.forEach(function (content) {
+
+    content.addEventListener('mouseenter', function () {
+
+      track.style.animationPlayState = 'paused';
+
+    });
+
+    content.addEventListener('mouseleave', function () {
+
+      track.style.animationPlayState = 'running';
+
+    });
+
+  });
+
+
+  /* =========================================
+     CLOSE BUTTON CLICK
+  ========================================= */
+
+  if (closeButton) {
+
+    closeButton.addEventListener('click', function () {
+
+      hideAnnouncement();
+
+    });
+
+  }
+
+})();
+
+</script>
+
+
+{% schema %}
+
+{
+  "name": "Announcement Slider",
+
+  "settings": [
+
+    {
+      "type": "header",
+      "content": "Slider Settings"
+    },
+
+    {
+      "type": "range",
+      "id": "speed",
+      "label": "Slider speed",
+      "min": 10,
+      "max": 60,
+      "step": 1,
+      "unit": "s",
+      "default": 28
+    },
+
+    {
+      "type": "range",
+      "id": "item_spacing",
+      "label": "Message spacing",
+      "min": 10,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "default": 45
+    },
+
+    {
+      "type": "header",
+      "content": "Desktop Settings"
+    },
+
+    {
+      "type": "range",
+      "id": "bar_height",
+      "label": "Desktop height",
+      "min": 35,
+      "max": 80,
+      "step": 1,
+      "unit": "px",
+      "default": 49
+    },
+
+    {
+      "type": "range",
+      "id": "font_size",
+      "label": "Desktop font size",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+
+    {
+      "type": "header",
+      "content": "Mobile Settings"
+    },
+
+    {
+      "type": "range",
+      "id": "mobile_height",
+      "label": "Mobile height",
+      "min": 35,
+      "max": 80,
+      "step": 1,
+      "unit": "px",
+      "default": 45
+    },
+
+    {
+      "type": "range",
+      "id": "mobile_font_size",
+      "label": "Mobile font size",
+      "min": 9,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+
+    {
+      "type": "color",
+      "id": "background",
+      "label": "Background",
+      "default": "#990000"
+    },
+
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#ffffff"
+    },
+
+    {
+      "type": "color",
+      "id": "icon_color",
+      "label": "Icon color",
+      "default": "#ffffff"
+    },
+
+    {
+      "type": "color",
+      "id": "dot_color",
+      "label": "Separator dot color",
+      "default": "#cc7777"
+    },
+
+    {
+      "type": "color",
+      "id": "close_bg",
+      "label": "Close button background",
+      "default": "#800000"
+    },
+
+    {
+      "type": "color",
+      "id": "close_color",
+      "label": "Close icon color",
+      "default": "#ffffff"
+    },
+
+    {
+      "type": "color",
+      "id": "close_hover_bg",
+      "label": "Close hover background",
+      "default": "#660000"
+    }
+
+  ],
+
+  "blocks": [
+
+    {
+      "type": "announcement",
+      "name": "Announcement",
+
+      "settings": [
+
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+
+          "options": [
+
+            {
+              "value": "tag",
+              "label": "Sale Tag"
+            },
+
+            {
+              "value": "truck",
+              "label": "Shipping Truck"
+            },
+
+            {
+              "value": "gift",
+              "label": "Gift"
+            },
+
+            {
+              "value": "none",
+              "label": "No Icon"
+            }
+
+          ],
+
+          "default": "tag"
+        },
+
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Announcement text",
+          "default": "Welcome to our store"
+        },
+
+        {
+          "type": "url",
+          "id": "link",
+          "label": "Optional link"
+        }
+
+      ]
+
+    }
+
+  ],
+
+  "presets": [
+
+    {
+      "name": "Announcement Slider",
+
+      "blocks": [
+
+        {
+          "type": "announcement",
+          "settings": {
+            "icon": "tag",
+            "text": "12.12 MEGA SALE: Final Sale of the Year is LIVE! Enjoy FLAT 50% & FLAT 25% OFF"
+          }
+        },
+
+        {
+          "type": "announcement",
+          "settings": {
+            "icon": "truck",
+            "text": "Free Shipping on All Prepaid Orders"
+          }
+        },
+
+        {
+          "type": "announcement",
+          "settings": {
+            "icon": "gift",
+            "text": "15-Days Easy Size Exchange & Return Policy"
+          }
+        }
+
+      ]
+
+    }
+
+  ]
+
+}
+
+{% endschema %}

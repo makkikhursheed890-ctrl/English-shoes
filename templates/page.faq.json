@@ -16,7 +16,7 @@
           "type": "faq",
           "settings": {
             "question": "How can i place order",
-            "answer": "<p>You can place an order on our website (or) you can call us on&nbsp;<a href=\"tel:061-6511850\">061-6511850</a>&nbsp;/<a href=\"tel:03006346442\">03006346442</a>&nbsp;to place an order over the phone.</p><p>Our working hours are as below:</p><p><strong>Customer Support</strong></p><p>Monday-Friday 9 AM to 6 PM</p><p><strong>Sales</strong><br>Monday-Sunday 9 AM to 11 PM</p>"
+            "answer": "<p>You can place an order on our website (or) you can call us on&nbsp;<a href=\"tel:061-6511850\">061-6511850</a>&nbsp;/<a href=\"tel:03006346442\">03006346442</a>&nbsp;to place an order over the phone.</p><p>Our working hours are as below:</p><p><strong>Customer Support</strong></p><p>Monday-Friday 9 AM to 6 PM</p><p><strong>Sales</strong><br/>Monday-Sunday 9 AM to 11 PM</p>"
           }
         },
         "faq_delivery_time": {
@@ -155,9 +155,9 @@
         "heading": "",
         "first_open": true,
         "single_open": true,
-        "max_width": 1140,
-        "pad_top": 68,
-        "pad_bottom": 78,
+        "max_width": 1180,
+        "pad_top": 0,
+        "pad_bottom": 0,
         "q_bg": "#f5f5f7",
         "q_color": "#111111",
         "a_color": "#777777",

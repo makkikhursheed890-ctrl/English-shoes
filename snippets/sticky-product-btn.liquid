@@ -1,0 +1,195 @@
+{%- comment -%}
+  Sticky add-to-cart bar (fixed to bottom of product page).
+  Save as: snippets/sticky-add-to-cart.liquid
+  Use in: sections/main-product.liquid (or templates/product.liquid), near the end:
+      {% render 'sticky-add-to-cart', product: product %}
+  The bar appears once the main "Add to cart" button scrolls out of view.
+{%- endcomment -%}
+
+{%- assign current_variant = product.selected_or_first_available_variant -%}
+
+<div class="sticky-atc" id="StickyATC" aria-hidden="true">
+  {%- form 'product', product, class: 'sticky-atc__form', id: 'StickyATCForm' -%}
+    <div class="sticky-atc__inner">
+
+      <div class="sticky-atc__product">
+        {%- if product.featured_image -%}
+          <img class="sticky-atc__img"
+               src="{{ product.featured_image | image_url: width: 120 }}"
+               alt="{{ product.featured_image.alt | escape }}"
+               width="60" height="60" loading="lazy">
+        {%- endif -%}
+        <div class="sticky-atc__info">
+          <span class="sticky-atc__title">{{ product.title }}</span>
+          <span class="sticky-atc__price" id="StickyATCPrice">
+            {%- if current_variant.compare_at_price > current_variant.price -%}
+              <s>{{ current_variant.compare_at_price | money }}</s>
+              <span class="sticky-atc__sale">{{ current_variant.price | money }}</span>
+            {%- else -%}
+              {{ current_variant.price | money }}
+            {%- endif -%}
+          </span>
+        </div>
+      </div>
+
+      {%- if product.has_only_default_variant == false -%}
+        <select class="sticky-atc__select" name="id" id="StickyATCVariant" aria-label="Choose variant">
+          {%- for variant in product.variants -%}
+            <option value="{{ variant.id }}"
+                    data-price="{{ variant.price | money }}"
+                    data-compare="{% if variant.compare_at_price > variant.price %}{{ variant.compare_at_price | money }}{% endif %}"
+                    {% if variant == current_variant %}selected{% endif %}
+                    {% unless variant.available %}disabled{% endunless %}>
+              {{ variant.title }}{% unless variant.available %} - Sold out{% endunless %}
+            </option>
+          {%- endfor -%}
+        </select>
+      {%- else -%}
+        <input type="hidden" name="id" value="{{ current_variant.id }}">
+      {%- endif -%}
+
+      <div class="sticky-atc__qty">
+        <button type="button" class="sticky-atc__qty-btn" data-qty="-1" aria-label="Decrease quantity">&minus;</button>
+        <input type="number" name="quantity" value="1" min="1" id="StickyATCQty" aria-label="Quantity">
+        <button type="button" class="sticky-atc__qty-btn" data-qty="1" aria-label="Increase quantity">+</button>
+      </div>
+
+      <button type="submit" class="sticky-atc__btn" id="StickyATCBtn"
+              {% unless current_variant.available %}disabled{% endunless %}>
+        {%- if current_variant.available -%}Add to cart{%- else -%}Sold out{%- endif -%}
+      </button>
+
+    </div>
+  {%- endform -%}
+</div>
+
+<style>
+  .sticky-atc {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 900;
+    background: #fff;
+    box-shadow: 0 -2px 12px rgba(0, 0, 0, .12);
+    transform: translateY(110%);
+    transition: transform .3s ease;
+  }
+  .sticky-atc.is-visible { transform: translateY(0); }
+
+  .sticky-atc__inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+  }
+
+  .sticky-atc__product { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .sticky-atc__img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; flex: none; }
+  .sticky-atc__info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .sticky-atc__title { font-size: 14px; font-weight: 500; color: #222; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 300px; }
+  .sticky-atc__price { font-size: 14px; color: #222; }
+  .sticky-atc__price s { color: #777; margin-right: 6px; }
+  .sticky-atc__sale { color: #e0221b; }
+
+  .sticky-atc__select {
+    height: 40px; min-width: 190px;
+    padding: 0 36px 0 18px;
+    border: 1px solid #ddd; border-radius: 999px;
+    background: #fff; font-size: 14px; color: #222;
+    appearance: none; -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23333' stroke-width='1.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 16px center;
+  }
+
+  .sticky-atc__qty {
+    display: flex; align-items: center;
+    height: 40px; border: 1px solid #ddd; border-radius: 999px; padding: 0 6px;
+  }
+  .sticky-atc__qty-btn { width: 32px; height: 32px; border: 0; background: none; font-size: 20px; cursor: pointer; color: #222; }
+  .sticky-atc__qty input {
+    width: 40px; border: 0; text-align: center; font-size: 14px; background: none;
+    -moz-appearance: textfield; appearance: textfield;
+  }
+  .sticky-atc__qty input::-webkit-outer-spin-button,
+  .sticky-atc__qty input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+
+  .sticky-atc__btn {
+    height: 40px; padding: 0 32px;
+    border: 0; border-radius: 999px;
+    background: #9b2f2f; color: #fff;
+    font-size: 14px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase;
+    cursor: pointer; transition: background .2s;
+  }
+  .sticky-atc__btn:hover { background: #7f2424; }
+  .sticky-atc__btn:disabled { background: #bbb; cursor: not-allowed; }
+  .sticky-atc__btn:focus-visible,
+  .sticky-atc__select:focus-visible,
+  .sticky-atc__qty-btn:focus-visible { outline: 2px solid #222; outline-offset: 2px; }
+
+  .sticky-atc { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+  /* Tablet */
+  @media (max-width: 989px) {
+    .sticky-atc__info { display: none; }
+    .sticky-atc__inner { gap: 14px; }
+    .sticky-atc__select { min-width: 150px; }
+  }
+
+  /* Tablet / mobile */
+  @media (max-width: 749px) {
+    .sticky-atc__inner { flex-wrap: wrap; gap: 8px; padding: 8px 12px; justify-content: space-between; }
+    .sticky-atc__product { display: none; }
+    .sticky-atc__select { flex: 1 1 100%; min-width: 0; }
+    .sticky-atc__qty { flex: none; }
+    .sticky-atc__btn { flex: 1; padding: 0 16px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) { .sticky-atc { transition: none; } }
+</style>
+
+<script>
+  (function () {
+    var bar = document.getElementById('StickyATC');
+    if (!bar) return;
+
+    var select = document.getElementById('StickyATCVariant');
+    var priceEl = document.getElementById('StickyATCPrice');
+    var qty = document.getElementById('StickyATCQty');
+
+    /* Show the bar once the theme's main add-to-cart button is out of view */
+    var mainForm = document.querySelector('form[action*="/cart/add"]:not(#StickyATCForm)');
+    var trigger = mainForm && (mainForm.querySelector('[type="submit"]') || mainForm);
+    function show(v) {
+      bar.classList.toggle('is-visible', v);
+      bar.setAttribute('aria-hidden', v ? 'false' : 'true');
+    }
+    if (trigger && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        var e = entries[0];
+        show(!e.isIntersecting && e.boundingClientRect.top < 0);
+      }).observe(trigger);
+    } else {
+      window.addEventListener('scroll', function () { show(window.scrollY > 600); }, { passive: true });
+    }
+
+    /* Quantity +/- */
+    bar.querySelectorAll('.sticky-atc__qty-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var n = parseInt(qty.value, 10) || 1;
+        qty.value = Math.max(1, n + parseInt(btn.dataset.qty, 10));
+      });
+    });
+
+    /* Update price when the variant changes */
+    if (select) {
+      select.addEventListener('change', function () {
+        var o = select.options[select.selectedIndex];
+        priceEl.innerHTML = o.dataset.compare
+          ? '<s>' + o.dataset.compare + '</s><span class="sticky-atc__sale">' + o.dataset.price + '</span>'
+          : o.dataset.price;
+      });
+    }
+  })();
+</script>

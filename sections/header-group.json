@@ -29,13 +29,81 @@
         "bg_color": "#ffffff",
         "text_color": "#111111",
         "accent_color": "#c8102e",
-        "border_color": "#FFF9F9",
+        "border_color": "#fff9f9",
         "badge_color": "#000000",
         "badge_text_color": "#ffffff"
+      }
+    },
+    "announcement_slider": {
+      "type": "announcement-slider",
+      "blocks": {
+        "announcement_imUEN8": {
+          "type": "announcement",
+          "settings": {
+            "icon": "tag",
+            "text": "12.12 MEGA SALE: Final Sale of the Year is LIVE! Enjoy FLAT 50% & FLAT 25% OFF",
+            "link": ""
+          }
+        },
+        "announcement_HWLe8h": {
+          "type": "announcement",
+          "settings": {
+            "icon": "tag",
+            "text": "Welcome to our store",
+            "link": ""
+          }
+        },
+        "announcement_e8KDrp": {
+          "type": "announcement",
+          "settings": {
+            "icon": "tag",
+            "text": "Welcome to our store",
+            "link": ""
+          }
+        },
+        "announcement_qKdQLz": {
+          "type": "announcement",
+          "settings": {
+            "icon": "gift",
+            "text": "15-Days Easy Size Exchange & Return Policy",
+            "link": ""
+          }
+        },
+        "announcement_w7nMit": {
+          "type": "announcement",
+          "settings": {
+            "icon": "truck",
+            "text": "Free Shipping on All Prepaid Orders",
+            "link": ""
+          }
+        }
+      },
+      "block_order": [
+        "announcement_imUEN8",
+        "announcement_HWLe8h",
+        "announcement_e8KDrp",
+        "announcement_qKdQLz",
+        "announcement_w7nMit"
+      ],
+      "settings": {
+        "speed": 28,
+        "item_spacing": 45,
+        "bar_height": 49,
+        "font_size": 14,
+        "mobile_height": 45,
+        "mobile_font_size": 12,
+        "background": "#990000",
+        "text_color": "#ffffff",
+        "icon_color": "#ffffff",
+        "dot_color": "#cc7777",
+        "close_bg": "#800000",
+        "close_color": "#ffffff",
+        "close_hover_bg": "#660000"
       }
     }
   },
   "order": [
-    "header"
+    "header",
+    "announcement_slider"
   ]
 }

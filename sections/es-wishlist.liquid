@@ -1,11 +1,23 @@
 {%- comment -%}
   ============================================================
-  English Shoes Wishlist Page  —  sections/es-wishlist.liquid
-  ------------------------------------------------------------
-  - Grey title banner ("Wishlist / View your wishlist products")
-  - Empty state (heart icon, heading, text, button)
-  - Product grid when items exist (read from localStorage)
-  - Hides floating WhatsApp icon + "Reviews" tab on THIS page only
+  English Shoes Wishlist — sections/es-wishlist.liquid
+  ============================================================
+  - Custom wishlist banner
+  - Empty-state SVG
+  - Grid view switcher toolbar (desktop 1–6, mobile 1–3)
+  - Remembers visitor's chosen view (localStorage)
+  - List view (1 column):
+      · card border + hover shadow
+      · quick view: on hover black bg, text hides, eye icon centered
+      · delete hover: right 25% dark bar with "Remove Wishlist"
+  - Grid views (2+ columns):
+      · no card border, no shadow
+      · quick view centered on image, same hover as list view
+  - Title hover: blue in grid view, accent in list view
+  - Quick View product modal
+  - Sale percentage badge
+  - LocalStorage wishlist
+  - Hide WhatsApp and Reviews widgets
   ============================================================
 {%- endcomment -%}
 
@@ -18,7 +30,7 @@
 {%- if section.settings.hide_widgets -%}
   {%- style -%}
     .jdgm-revs-tab-btn,
-    [class*="jdgm-revs-tab"],
+    [class*='jdgm-revs-tab'],
     .jdgm-all-reviews-tab,
     #wa-widget-send-button,
     .wa__btn_popup,
@@ -31,337 +43,2270 @@
     #whatsapp-widget,
     #whatsapp-button,
     .floating-whatsapp,
-    .eapps-whatsapp-chat { display: none !important; }
+    .eapps-whatsapp-chat {
+      display: none !important;
+    }
   {%- endstyle -%}
+
   {%- if section.settings.extra_selectors != blank -%}
     {%- style -%}
-      {{ section.settings.extra_selectors | strip_html }} { display: none !important; }
+      {{ section.settings.extra_selectors | strip_html }} {
+        display: none !important;
+      }
     {%- endstyle -%}
   {%- endif -%}
 {%- endif -%}
 
 <noscript>
-  <style>.eswl[data-state="loading"] .eswl__empty { display: block !important; }</style>
+  <style>
+    .eswl[data-state='loading'] .eswl__empty {
+      display: block !important;
+    }
+  </style>
 </noscript>
 
 <div
-  class="eswl"
+  class="eswl{% if section.settings.columns_desktop == 1 %} eswl--list{% endif %}{% if section.settings.columns_mobile == '1' %} eswl--list-m{% endif %}"
   data-es-wishlist
   data-state="loading"
   data-key="{{ key | escape }}"
   data-money="{{ shop.money_format | escape }}"
   data-currency="{{ cart.currency.iso_code }}"
   data-hide-widgets="{{ section.settings.hide_widgets }}"
+  data-cols-d="{{ section.settings.columns_desktop }}"
+  data-cols-m="{{ section.settings.columns_mobile }}"
   style="
     --eswl-banner-bg: {{ section.settings.banner_bg }};
     --eswl-banner-text: {{ section.settings.banner_text }};
-    --eswl-banner-h: {{ section.settings.banner_height }}px;
     --eswl-accent: {{ section.settings.accent_color }};
     --eswl-cols: {{ section.settings.columns_desktop }};
     --eswl-cols-m: {{ section.settings.columns_mobile }};
   "
 >
-  {%- comment -%} Banner {%- endcomment -%}
+
+  <!-- ================= BANNER ================= -->
+
   <div class="eswl__banner">
+
     {%- if banner_img != blank -%}
-      {{ banner_img | image_url: width: 2000 | image_tag: class: 'eswl__banner-img', alt: '', loading: 'eager', widths: '800, 1200, 1600, 2000', sizes: '100vw' }}
-      <span class="eswl__banner-overlay" style="opacity: {{ section.settings.overlay_opacity | divided_by: 100.0 }};"></span>
+      {{
+        banner_img
+        | image_url: width: 2000
+        | image_tag:
+          class: 'eswl__banner-img',
+          alt: '',
+          loading: 'eager',
+          widths: '800, 1200, 1600, 2000',
+          sizes: '100vw'
+      }}
+
+      <span
+        class="eswl__banner-overlay"
+        style="opacity: {{ section.settings.overlay_opacity | divided_by: 100.0 }};"
+      ></span>
     {%- endif -%}
+
     <div class="eswl__banner-inner">
-      <h1 class="eswl__title">{{ section.settings.title }}</h1>
+
+      <h1 class="eswl__title">
+        {{ section.settings.title }}
+      </h1>
+
       {%- if section.settings.subtitle != blank -%}
-        <p class="eswl__subtitle">{{ section.settings.subtitle }}</p>
+        <p class="eswl__subtitle">
+          {{ section.settings.subtitle }}
+        </p>
       {%- endif -%}
+
     </div>
+
   </div>
+
+  <!-- ================= WISHLIST BODY ================= -->
 
   <div class="eswl__body">
-    {%- comment -%} Product grid (filled by JS) {%- endcomment -%}
+
+    <!-- PRODUCT LIST -->
+
     <div class="eswl__list" data-es-wl-list>
+
+      {%- if section.settings.show_toolbar -%}
+        <div class="eswl__toolbar">
+          <div class="eswl__views" data-es-wl-views></div>
+        </div>
+      {%- endif -%}
+
       <ul class="eswl__grid" data-es-wl-grid></ul>
-      <div class="eswl__actions">
-        <button type="button" class="eswl__link-btn" data-es-wl-clear>Clear wishlist</button>
-      </div>
+
     </div>
 
-    {%- comment -%} Empty state {%- endcomment -%}
+    <!-- EMPTY STATE -->
+
     <div class="eswl__empty" data-es-wl-empty>
-      <svg class="eswl__empty-icon" viewBox="0 0 160 130" fill="none" aria-hidden="true">
-        <path d="M60 114 22 70C8 52 12 28 30 18c14-8 30-4 40 8 4 5 8 7 10 7s6-2 10-7c9-11 24-15 37-8 8 5 13 12 13 22" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="116" cy="88" r="33" fill="#fff" stroke="currentColor" stroke-width="5"/>
-        <path d="m104 76 24 24M128 76l-24 24" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+
+      <svg
+        class="eswl__empty-icon"
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 576 512"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M298.7 97.64L257 143.7L213.5 97.91C173.6 57.42 110 52.6 70.71 86.82L70.53 86.97C21.8 128.7 19.4 203.3 62.71 248.2L62.73 248.2L256.4 447.9C256.5 447.9 256.6 447.8 256.7 447.7L269.1 434.8C273.4 445.3 278.7 455.3 284.9 464.6L279.4 470.3C266.4 483.2 245.5 483.2 233.5 470.3L39.71 270.5C-16.22 212.5-13.23 116.6 49.7 62.68C102.8 16.41 184.1 24.47 234.3 73.46C235 74.19 235.7 74.92 236.5 75.67L256.4 96.64L275.4 75.67C276.3 74.76 277.2 73.87 278.1 72.99C328.3 24.42 408.3 16.56 463.2 62.68C506.1 100.1 520.7 157.6 507 208.7C497.4 204.2 487.3 200.5 476.8 197.8C486.3 158.8 474.8 115.3 442.4 87C400.9 52.33 338.2 57.7 298.7 97.64V97.64zM454.6 368L491.3 404.7C497.6 410.9 497.6 421.1 491.3 427.3C485.1 433.6 474.9 433.6 468.7 427.3L432 390.6L395.3 427.3C389.1 433.6 378.9 433.6 372.7 427.3C366.4 421.1 366.4 410.9 372.7 404.7L409.4 368L372.7 331.3C366.4 325.1 366.4 314.9 372.7 308.7C378.9 302.4 389.1 302.4 395.3 308.7L432 345.4L468.7 308.7C474.9 302.4 484.9 302.4 491.3 308.7C497.6 314.9 497.6 325.1 491.3 331.3L454.6 368zM576 368C576 447.5 511.5 512 432 512C352.5 512 288 447.5 288 368C288 288.5 352.5 224 432 224C511.5 224 576 288.5 576 368zM432 256C370.1 256 320 306.1 320 368C320 429.9 370.1 480 432 480C493.9 480 544 429.9 544 368C544 306.1 493.9 256 432 256z"></path>
       </svg>
-      <h2 class="eswl__empty-title">{{ section.settings.empty_heading }}</h2>
-      <div class="eswl__empty-text">{{ section.settings.empty_text }}</div>
+
+      <h2 class="eswl__empty-title">
+        {{ section.settings.empty_heading }}
+      </h2>
+
+      <div class="eswl__empty-text">
+        {{ section.settings.empty_text }}
+      </div>
+
       {%- if section.settings.button_label != blank -%}
-        <a class="eswl__btn" href="{{ shop_url }}">{{ section.settings.button_label }}</a>
+        <a class="eswl__btn" href="{{ shop_url }}">
+          {{ section.settings.button_label }}
+        </a>
       {%- endif -%}
+
     </div>
+
   </div>
+
+  <!-- QUICK VIEW MODAL -->
+
+  <div class="eswl__modal" data-es-wl-modal aria-hidden="true">
+
+    <div class="eswl__modal-overlay" data-es-wl-close></div>
+
+    <div
+      class="eswl__modal-box"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Quick view"
+    >
+
+      <button
+        type="button"
+        class="eswl__modal-close"
+        data-es-wl-close
+        aria-label="Close quick view"
+      >
+        &times;
+      </button>
+
+      <div class="eswl__modal-content" data-es-wl-modal-content></div>
+
+    </div>
+
+  </div>
+
 </div>
 
+
 {% stylesheet %}
-  .eswl { font-family: inherit; color: #1a1a1a; }
-  .eswl [hidden] { display: none !important; }
 
-  /* ---------- Banner ---------- */
+/* =========================================
+   MAIN
+========================================= */
+
+.eswl {
+  font-family: inherit;
+  color: #1a1a1a;
+}
+
+.eswl [hidden] {
+  display: none !important;
+}
+
+.eswl button {
+  font-family: inherit;
+}
+
+
+/* =========================================
+   BANNER
+========================================= */
+
+.eswl__banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 50px 0;
+  margin-bottom: 50px;
+  background: var(--eswl-banner-bg);
+  color: var(--eswl-banner-text);
+  overflow: hidden;
+}
+
+.eswl__banner-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.eswl__banner-overlay {
+  position: absolute;
+  inset: 0;
+  background: #000;
+}
+
+.eswl__banner-inner {
+  position: relative;
+  z-index: 1;
+}
+
+.eswl__title {
+  margin: 0 0 10px;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 20px;
+  letter-spacing: normal;
+  color: inherit;
+}
+
+.eswl__subtitle {
+  margin: 0 0 5px;
+  font-size: 14px;
+  line-height: 14px;
+  color: inherit;
+}
+
+
+/* =========================================
+   BODY
+========================================= */
+
+.eswl__body {
+  max-width: 1170px;
+  margin: 0 auto;
+  padding: 0;
+}
+
+.eswl[data-state='loading'] .eswl__list,
+.eswl[data-state='loading'] .eswl__empty,
+.eswl[data-state='empty'] .eswl__list,
+.eswl[data-state='list'] .eswl__empty {
+  display: none;
+}
+
+.eswl[data-state='loading'] .eswl__body {
+  min-height: 360px;
+}
+
+
+/* =========================================
+   VIEW TOOLBAR
+========================================= */
+
+.eswl__toolbar {
+  display: flex;
+  justify-content: center;
+  margin: 0 0 30px;
+}
+
+.eswl__views {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.eswl__view-btn {
+  width: 34px;
+  height: 26px;
+  padding: 0;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid #bbb;
+  background: #fff;
+  color: #888;
+
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.eswl__view-btn svg {
+  width: 18px;
+  height: 12px;
+  display: block;
+}
+
+.eswl__view-btn:hover {
+  border-color: #111;
+  color: #111;
+}
+
+.eswl__view-btn.is-active {
+  
+  color: #111;
+  
+}
+
+.eswl__view-btn:focus-visible {
+  outline: 2px solid var(--eswl-accent);
+  outline-offset: 2px;
+}
+
+/* Mobile shows only 1, 2 and 3 column options */
+@media (max-width: 600px) {
+  .eswl__view-btn--desk {
+    display: none;
+  }
+}
+
+
+/* =========================================
+   EMPTY STATE
+========================================= */
+
+.eswl__empty {
+  text-align: center;
+  padding: 200px 0;
+}
+
+.eswl__empty-icon {
+  width: 150px;
+  height: 150px;
+  color: #e2e2e2;
+  margin: 0 auto 25px;
+  display: block;
+}
+
+.eswl__empty-title {
+  margin: 0 0 22px;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 40px;
+  color: #1a1a1a;
+}
+
+.eswl__empty-text {
+  max-width: 520px;
+  margin: 0 auto 32px;
+  font-size: 14px;
+  line-height: 24px;
+  color: #777;
+}
+
+.eswl__empty-text p {
+  margin: 0;
+}
+
+.eswl__btn {
+  display: inline-block;
+  padding: 14px 34px;
+  background: #111;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+  border: 1px solid #111;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.eswl__btn:hover {
+  background: #fff;
+  color: #111;
+}
+
+
+/* =========================================
+   PRODUCT GRID
+========================================= */
+
+.eswl__list {
+  padding: 0 0 70px;
+}
+
+.eswl__grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--eswl-cols, 4), minmax(0, 1fr));
+  gap: 24px 20px;
+}
+
+
+/* =========================================
+   PRODUCT CARD (grid views: no border, no shadow)
+========================================= */
+
+.eswl__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: #fff;
+  transition: box-shadow 0.3s ease;
+}
+
+.eswl__card:hover {
+  box-shadow: none;
+}
+
+.eswl__mediawrap {
+  position: relative;
+}
+
+.eswl__media {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  height: auto;
+  background: #f4f4f4;
+  overflow: hidden;
+  border-radius: 5px;
+}
+
+.eswl__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.4s ease;
+}
+
+.eswl__card:hover .eswl__media img {
+  transform: scale(1.04);
+}
+
+
+/* =========================================
+   REMOVE WISHLIST BUTTON (grid views)
+========================================= */
+
+.eswl__remove {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 3;
+
+  width: 34px;
+  height: 34px;
+  padding: 0 9px;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+
+  border: 0;
+  border-radius: 22px;
+
+  background: #fff;
+  color: #333;
+
+  cursor: pointer;
+  overflow: hidden;
+  white-space: nowrap;
+
+  transition:
+    width 0.3s ease,
+    background 0.3s ease,
+    color 0.3s ease;
+}
+
+.eswl__remove svg {
+  width: 16px;
+  height: 16px;
+  min-width: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.eswl__remove-text {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.eswl__remove:hover,
+.eswl__remove:focus-visible {
+  width: 130px;
+  background: #111;
+  color: #fff;
+}
+
+.eswl__remove:hover .eswl__remove-text,
+.eswl__remove:focus-visible .eswl__remove-text {
+  opacity: 1;
+}
+
+/* List-view bar that appears opposite the delete button (hidden by default) */
+.eswl__remove-bar {
+  display: none;
+}
+
+
+/* =========================================
+   SALE BADGE
+========================================= */
+
+.eswl__badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+
+  padding: 4px 9px;
+
+  background: var(--eswl-accent);
+  color: #fff;
+
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+
+/* =========================================
+   PRODUCT INFORMATION
+========================================= */
+
+.eswl__info {
+  min-width: 0;
+  padding: 12px 2px 0;
+}
+
+.eswl__name {
+  display: block;
+  margin-bottom: 5px;
+
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 500;
+
+  color: #1a1a1a;
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+/* Grid views: title turns blue on hover */
+.eswl__name:hover {
+  color: #1e6fd9;
+}
+
+.eswl__price {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--eswl-accent);
+}
+
+.eswl__price s {
+  color: #888;
+  font-weight: 400;
+}
+
+.eswl__description {
+  margin-top: 5px;
+
+  font-size: 14px;
+  line-height: 24px;
+  color: #888;
+
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+
+  overflow: hidden;
+}
+
+
+/* =========================================
+   QUICK VIEW BUTTON
+   Grid views: centered on the image, shown on card hover.
+   Hover: black bg, text hides, eye icon centered.
+========================================= */
+
+.eswl__quick-wrap {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 70%;
+  z-index: 2;
+
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.3s ease, visibility 0.3s ease;
+}
+
+.eswl__card:hover .eswl__quick-wrap,
+.eswl__card:focus-within .eswl__quick-wrap {
+  visibility: visible;
+  opacity: 1;
+}
+
+.eswl__quick {
+  width: 100%;
+  min-height: 40px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 8px 12px;
+
+  border: 1px solid #56cfe1;
+  border-radius: 30px;
+
+  background: #fff;
+  color: #56cfe1;
+
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1;
+
+  cursor: pointer;
+  overflow: hidden;
+
+  transition:
+    background 0.35s ease,
+    color 0.35s ease,
+    border-color 0.35s ease;
+}
+
+.eswl__quick-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 0;
+  margin-right: 0;
+  overflow: hidden;
+
+  opacity: 0;
+  transform: scale(0.4) rotate(-25deg);
+
+  transition:
+    width 0.35s ease,
+    margin-right 0.35s ease,
+    opacity 0.3s ease,
+    transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.eswl__quick-icon svg {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.eswl__quick-label {
+  display: inline-block;
+  max-width: 160px;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 1;
+
+  transition:
+    max-width 0.35s ease,
+    opacity 0.25s ease;
+}
+
+.eswl__quick:hover,
+.eswl__quick:focus-visible {
+  background: #111;
+  color: #fff;
+  border-color: #111;
+}
+
+.eswl__quick:hover .eswl__quick-icon,
+.eswl__quick:focus-visible .eswl__quick-icon {
+  width: 18px;
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+.eswl__quick:hover .eswl__quick-label,
+.eswl__quick:focus-visible .eswl__quick-label {
+  max-width: 0;
+  opacity: 0;
+}
+
+/* Touch devices: no hover, so the button stays visible */
+@media (hover: none) {
+  .eswl__quick-wrap {
+    visibility: visible;
+    opacity: 1;
+  }
+}
+
+
+/* =========================================
+   QUICK VIEW MODAL
+========================================= */
+
+.eswl__modal {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+
+  display: none;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+}
+
+.eswl__modal.is-open {
+  display: flex;
+}
+
+.eswl__modal-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+}
+
+.eswl__modal-box {
+  position: relative;
+  z-index: 2;
+
+  width: 100%;
+  max-width: 850px;
+  max-height: 90vh;
+
+  overflow-y: auto;
+
+  background: #fff;
+  padding: 30px;
+}
+
+.eswl__modal-close {
+  position: absolute;
+  top: 10px;
+  right: 15px;
+
+  width: 35px;
+  height: 35px;
+
+  border: 0;
+  background: transparent;
+  color: #111;
+
+  font-size: 30px;
+  line-height: 1;
+
+  cursor: pointer;
+  z-index: 5;
+}
+
+.eswl__modal-product {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+  align-items: center;
+}
+
+.eswl__modal-image {
+  width: 100%;
+  display: block;
+}
+
+.eswl__modal-image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 480px;
+  object-fit: contain;
+}
+
+.eswl__modal-info {
+  padding-right: 15px;
+}
+
+.eswl__modal-title {
+  margin: 0 0 12px;
+  font-size: 22px;
+  line-height: 1.4;
+  color: #111;
+}
+
+.eswl__modal-price {
+  margin-bottom: 15px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--eswl-accent);
+}
+
+.eswl__modal-price s {
+  margin-right: 8px;
+  color: #888;
+  font-weight: 400;
+}
+
+.eswl__modal-description {
+  margin-bottom: 20px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: #777;
+}
+
+.eswl__modal-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 13px 25px;
+
+  background: #111;
+  color: #fff;
+
+  font-size: 13px;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+
+  border: 1px solid #111;
+  transition: 0.3s ease;
+}
+
+.eswl__modal-link:hover {
+  background: #fff;
+  color: #111;
+}
+
+
+/* =========================================
+   FOCUS
+========================================= */
+
+.eswl :focus-visible {
+  outline: 2px solid var(--eswl-accent);
+  outline-offset: 3px;
+}
+
+
+/* =========================================
+   LIST VIEW — DESKTOP (1 column)
+   Card with border + hover shadow, laid out as a row.
+   Quick view on the right: hover shows eye icon only.
+   Delete hover: dark bar on the right 25%.
+========================================= */
+
+@media (min-width: 601px) {
+
+  .eswl--list .eswl__grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .eswl--list .eswl__card {
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr) 180px;
+    align-items: center;
+    gap: 28px;
+    padding: 20px;
+    border: 1px solid #dedede;
+  }
+
+
+  /* Flatten the image wrapper so its children sit in the row */
+  .eswl--list .eswl__mediawrap {
+    display: contents;
+  }
+
+  .eswl--list .eswl__media {
+    grid-column: 1;
+    grid-row: 1;
+    width: 180px;
+    height: 230px;
+    aspect-ratio: auto;
+  }
+
+  .eswl--list .eswl__info {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 0;
+  }
+
+  .eswl--list .eswl__quick-wrap {
+    position: static;
+    grid-column: 3;
+    grid-row: 1;
+    transform: none;
+    top: auto;
+    left: auto;
+    bottom: auto;
+    width: 100%;
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .eswl--list .eswl__quick {
+    min-height: 42px;
+    padding: 10px 18px;
+    font-size: 14px;
+  }
+
+  .eswl--list .eswl__remove {
+    top: 32px;
+    left: 32px;
+  }
+
+  .eswl--list .eswl__remove:hover,
+  .eswl--list .eswl__remove:focus-visible {
+    width: 34px;
+  }
+
+  .eswl--list .eswl__remove-text {
+    display: none;
+  }
+
+  .eswl--list .eswl__badge {
+    top: 18px;
+    right: 23px;
+  }
+
+  .eswl--list .eswl__name:hover {
+    color: #56cfe1;
+  }
+
+  /* Delete hover: dark bar on the right 25% of the card */
+  .eswl--list .eswl__remove-bar {
+    display: flex;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 25%;
+    z-index: 4;
+
+    align-items: center;
+    justify-content: center;
+
+    background: #111;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+  }
+
+  .eswl--list .eswl__card:has(.eswl__remove:hover) .eswl__remove-bar,
+  .eswl--list .eswl__card:has(.eswl__remove:focus-visible) .eswl__remove-bar {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  /* Quick view in list view: hover = black, icon centered, no text */
+  .eswl--list .eswl__quick:hover .eswl__quick-icon,
+  .eswl--list .eswl__quick:focus-visible .eswl__quick-icon {
+    width: 18px;
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+
+  .eswl--list .eswl__quick:hover .eswl__quick-label,
+  .eswl--list .eswl__quick:focus-visible .eswl__quick-label {
+    max-width: 0;
+    opacity: 0;
+  }
+
+}
+
+
+/* =========================================
+   TABLET (601px to 989px)
+========================================= */
+
+@media (min-width: 601px) and (max-width: 989px) {
+
+  .eswl__body {
+    padding: 0 14px;
+  }
+
+  .eswl--list .eswl__card {
+    grid-template-columns: 130px minmax(0, 1fr) 140px;
+    gap: 16px;
+    padding: 14px;
+  }
+
+  .eswl--list .eswl__media {
+    width: 130px;
+    height: 165px;
+  }
+
+  .eswl--list .eswl__remove {
+    top: 26px;
+    left: 26px;
+  }
+
+  .eswl--list .eswl__badge {
+    top: 26px;
+    right: 26px;
+  }
+
+  .eswl__description {
+    font-size: 13px;
+    line-height: 21px;
+  }
+
+  .eswl__empty-icon {
+    width: 120px;
+    height: 120px;
+  }
+
+}
+
+
+/* =========================================
+   MOBILE (1, 2 or 3 columns)
+========================================= */
+
+@media (max-width: 600px) {
+
   .eswl__banner {
-    position: relative; display: flex; align-items: center; justify-content: center; text-align: center;
-    min-height: var(--eswl-banner-h); padding: 24px 20px; background: var(--eswl-banner-bg); color: var(--eswl-banner-text); overflow: hidden;
+    padding: 35px 0;
+    margin-bottom: 30px;
   }
-  .eswl__banner-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .eswl__banner-overlay { position: absolute; inset: 0; background: #000; }
-  .eswl__banner-inner { position: relative; z-index: 1; }
-  .eswl__title { margin: 0; font-size: 20px; font-weight: 500; line-height: 1.3; letter-spacing: .01em; color: inherit; }
-  .eswl__subtitle { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: inherit; }
 
-  /* ---------- Body / states ---------- */
-  .eswl__body { max-width: 1400px; margin: 0 auto; padding: 0 24px; }
-  .eswl[data-state="loading"] .eswl__list,
-  .eswl[data-state="loading"] .eswl__empty,
-  .eswl[data-state="empty"] .eswl__list,
-  .eswl[data-state="list"] .eswl__empty { display: none; }
-  .eswl[data-state="loading"] .eswl__body { min-height: 360px; }
-
-  /* ---------- Empty state ---------- */
-  .eswl__empty { text-align: center; padding: clamp(60px, 10vw, 130px) 0 clamp(70px, 10vw, 140px); }
-  .eswl__empty-icon { width: 150px; height: auto; color: #e2e2e2; margin: 0 auto 36px; display: block; }
-  .eswl__empty-title { margin: 0 0 18px; font-size: clamp(24px, 3vw, 32px); font-weight: 600; line-height: 1.2; color: #1a1a1a; }
-  .eswl__empty-text { max-width: 520px; margin: 0 auto 30px; font-size: 14px; line-height: 1.8; color: #777; }
-  .eswl__empty-text p { margin: 0; }
-  .eswl__btn {
-    display: inline-block; padding: 14px 34px; background: #111; color: #fff; font-size: 13px; font-weight: 600;
-    letter-spacing: .08em; text-transform: uppercase; text-decoration: none; border: 1px solid #111;
-    transition: background .2s ease, color .2s ease;
+  .eswl__body {
+    padding: 0 10px;
   }
-  .eswl__btn:hover { background: #fff; color: #111; }
 
-  /* ---------- Product grid ---------- */
-  .eswl__list { padding: 40px 0 70px; }
-  .eswl__grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 28px 20px; grid-template-columns: repeat(var(--eswl-cols), minmax(0, 1fr)); }
-  .eswl__card { position: relative; }
-  .eswl__media { position: relative; display: block; aspect-ratio: 4 / 5; background: #f4f4f4; overflow: hidden; }
-  .eswl__media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s ease; }
-  .eswl__card:hover .eswl__media img { transform: scale(1.04); }
+  .eswl__list {
+    padding: 0 0 45px;
+  }
+
+  .eswl__grid {
+    grid-template-columns: repeat(var(--eswl-cols-m, 2), minmax(0, 1fr));
+    gap: 14px 10px;
+  }
+
+  .eswl__card {
+    padding: 0;
+  }
+
+  .eswl__media {
+    border-radius: 4px;
+  }
+
+  .eswl__info {
+    padding: 8px 2px 0;
+  }
+
+  .eswl__name {
+    font-size: 12px;
+    line-height: 1.35;
+    margin-bottom: 3px;
+  }
+
+  .eswl__price {
+    font-size: 12px;
+    gap: 4px;
+  }
+
+  .eswl__description {
+    font-size: 11px;
+    line-height: 17px;
+    margin-top: 4px;
+    -webkit-line-clamp: 2;
+  }
+
+  .eswl__badge {
+    top: 6px;
+    right: 6px;
+    padding: 3px 5px;
+    font-size: 10px;
+  }
+
   .eswl__remove {
-    position: absolute; top: 10px; right: 10px; z-index: 2; width: 34px; height: 34px; border-radius: 50%;
-    background: #fff; color: #111; border: 0; cursor: pointer; display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, .15); transition: background .2s ease, color .2s ease;
+    top: 6px;
+    left: 6px;
+    width: 27px;
+    height: 27px;
+    padding: 0 6px;
   }
-  .eswl__remove:hover { background: var(--eswl-accent); color: #fff; }
-  .eswl__remove svg { width: 14px; height: 14px; }
-  .eswl__badge { position: absolute; top: 10px; left: 10px; z-index: 1; padding: 3px 8px; background: var(--eswl-accent); color: #fff; font-size: 12px; font-weight: 600; }
-  .eswl__info { padding-top: 14px; text-align: center; }
-  .eswl__name { display: block; font-size: 14px; line-height: 1.4; color: #1a1a1a; text-decoration: none; }
-  .eswl__name:hover { color: var(--eswl-accent); }
-  .eswl__price { margin-top: 6px; font-size: 14px; font-weight: 600; color: var(--eswl-accent); }
-  .eswl__price s { margin-right: 6px; font-weight: 400; color: #999; }
-  .eswl__actions { text-align: center; margin-top: 36px; }
-  .eswl__link-btn { background: none; border: 0; padding: 0; font: inherit; font-size: 13px; color: #777; text-decoration: underline; cursor: pointer; }
-  .eswl__link-btn:hover { color: var(--eswl-accent); }
-  .eswl :focus-visible { outline: 2px solid var(--eswl-accent); outline-offset: 2px; }
 
-  @media (max-width: 989px) {
-    .eswl__body { padding: 0 14px; }
-    .eswl__grid { grid-template-columns: repeat(var(--eswl-cols-m), minmax(0, 1fr)); gap: 22px 12px; }
-    .eswl__empty-icon { width: 120px; }
+  .eswl__remove svg {
+    width: 14px;
+    height: 14px;
+    min-width: 14px;
   }
+
+  .eswl__remove-text {
+    font-size: 10px;
+  }
+
+  .eswl__quick-wrap {
+    width: 72%;
+  }
+
+  .eswl__quick {
+    min-height: 32px;
+    padding: 6px 6px;
+    font-size: 11px;
+  }
+
+  .eswl__quick-icon svg {
+    width: 14px;
+    height: 14px;
+    min-width: 14px;
+  }
+
+  .eswl__quick:hover .eswl__quick-icon,
+  .eswl__quick:focus-visible .eswl__quick-icon {
+    width: 14px;
+  }
+
+  /* Mobile 1-column list */
+  .eswl--list-m .eswl__grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .eswl--list-m .eswl__card {
+    display: grid;
+    grid-template-columns: 90px minmax(0, 1fr);
+    gap: 10px;
+    padding: 10px;
+    border: 1px solid #dedede;
+    align-items: start;
+  }
+
+  .eswl--list-m .eswl__card:hover {
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+  }
+
+  .eswl--list-m .eswl__mediawrap {
+    display: contents;
+  }
+
+  .eswl--list-m .eswl__media {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    width: 90px;
+    height: 115px;
+    aspect-ratio: auto;
+  }
+
+  .eswl--list-m .eswl__info {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 2px 0 0;
+  }
+
+  .eswl--list-m .eswl__quick-wrap {
+    position: static;
+    grid-column: 2;
+    grid-row: 2;
+    transform: none;
+    top: auto;
+    left: auto;
+    bottom: auto;
+    width: auto;
+    justify-self: start;
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .eswl--list-m .eswl__quick {
+    width: auto;
+    min-width: 110px;
+    min-height: 34px;
+    padding: 7px 15px;
+    font-size: 11px;
+  }
+
+  .eswl--list-m .eswl__remove {
+    top: 16px;
+    left: 16px;
+  }
+
+  .eswl--list-m .eswl__badge {
+    top: 16px;
+    right: 16px;
+  }
+
+  .eswl--list-m .eswl__name:hover {
+    color: var(--eswl-accent);
+  }
+
+  .eswl--list-m .eswl__quick:hover .eswl__quick-icon,
+  .eswl--list-m .eswl__quick:focus-visible .eswl__quick-icon {
+    width: 14px;
+    margin-right: 5px;
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+
+  .eswl--list-m .eswl__quick:hover .eswl__quick-label,
+  .eswl--list-m .eswl__quick:focus-visible .eswl__quick-label {
+    max-width: 0;
+    opacity: 0;
+  }
+
+  .eswl__empty {
+    padding: 140px 0;
+  }
+
+  .eswl__empty-icon {
+    width: 100px;
+    height: 100px;
+  }
+
+  .eswl__empty-title {
+    font-size: 23px;
+    line-height: 30px;
+  }
+
+  .eswl__empty-text {
+    font-size: 13px;
+    padding: 0 10px;
+  }
+
+  .eswl__modal {
+    padding: 12px;
+  }
+
+  .eswl__modal-box {
+    padding: 35px 18px 20px;
+  }
+
+  .eswl__modal-product {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .eswl__modal-image img {
+    max-height: 260px;
+  }
+
+  .eswl__modal-info {
+    padding: 0;
+  }
+
+  .eswl__modal-title {
+    font-size: 18px;
+  }
+
+}
+
+
+/* =========================================
+   SMALL MOBILE
+========================================= */
+
+@media (max-width: 360px) {
+
+  .eswl__grid {
+    gap: 10px 8px;
+  }
+
+  .eswl__quick {
+    font-size: 10px;
+    padding: 5px 4px;
+  }
+
+}
+
 {% endstylesheet %}
 
+
 {% javascript %}
-  (function () {
-    /* ---------- Hide floating WhatsApp / Reviews widgets (this page only) ---------- */
-    var WIDGET_SELECTOR = [
-      '[class*="whatsapp" i]', '[id*="whatsapp" i]', '[class*="wa-widget" i]', '[class*="wa__" i]',
-      'a[href*="wa.me"]', 'a[href*="api.whatsapp.com"]', 'a[href*="web.whatsapp.com"]',
-      '[class*="jdgm-revs-tab" i]', '[class*="jdgm-all-reviews" i]', '[class*="reviews-tab" i]'
-    ].join(',');
 
-    function sweepWidgets() {
-      document.querySelectorAll(WIDGET_SELECTOR).forEach(function (node) {
-        for (var n = node; n && n !== document.body; n = n.parentElement) {
-          if (n.classList && (n.classList.contains('shopify-section') || n.querySelector('.shopify-section'))) return;
-          if (window.getComputedStyle(n).position === 'fixed') {
-            if (!n.closest('.shopify-section')) n.style.setProperty('display', 'none', 'important');
-            return;
+(function () {
+
+  /* =====================================
+     WIDGETS
+  ===================================== */
+
+  var WIDGET_SELECTOR = [
+    '[class*="whatsapp" i]',
+    '[id*="whatsapp" i]',
+    '[class*="wa-widget" i]',
+    '[class*="wa__" i]',
+    'a[href*="wa.me"]',
+    'a[href*="api.whatsapp.com"]',
+    'a[href*="web.whatsapp.com"]',
+    '[class*="jdgm-revs-tab" i]',
+    '[class*="jdgm-all-reviews" i]',
+    '[class*="reviews-tab" i]'
+  ].join(',');
+
+  function sweepWidgets() {
+
+    document.querySelectorAll(WIDGET_SELECTOR).forEach(function (node) {
+
+      for (var n = node; n && n !== document.body; n = n.parentElement) {
+
+        if (
+          n.classList &&
+          (
+            n.classList.contains('shopify-section') ||
+            n.querySelector('.shopify-section')
+          )
+        ) {
+          return;
+        }
+
+        if (window.getComputedStyle(n).position === 'fixed') {
+
+          if (!n.closest('.shopify-section')) {
+            n.style.setProperty('display', 'none', 'important');
           }
+
+          return;
         }
-      });
+
+      }
+
+    });
+
+  }
+
+  function watchWidgets() {
+
+    var timer;
+
+    function run() {
+      clearTimeout(timer);
+      timer = setTimeout(sweepWidgets, 150);
     }
 
-    function watchWidgets() {
-      var timer;
-      var run = function () { clearTimeout(timer); timer = setTimeout(sweepWidgets, 150); };
+    sweepWidgets();
+
+    var observer = new MutationObserver(run);
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true
+    });
+
+    setTimeout(function () {
+      observer.disconnect();
       sweepWidgets();
-      var observer = new MutationObserver(run);
-      observer.observe(document.body, { childList: true, subtree: true });
-      setTimeout(function () { observer.disconnect(); sweepWidgets(); }, 15000); /* apps load late; stop after 15s */
+    }, 15000);
+
+  }
+
+
+  /* =====================================
+     HELPERS
+  ===================================== */
+
+  function el(tag, cls, text) {
+
+    var node = document.createElement(tag);
+
+    if (cls) node.className = cls;
+
+    if (text != null) node.textContent = text;
+
+    return node;
+
+  }
+
+  function cleanDescription(html) {
+
+    var temp = document.createElement('div');
+
+    temp.innerHTML = html || '';
+
+    return temp.textContent || temp.innerText || '';
+
+  }
+
+  /* Column icon: n = 1 draws stacked rows (list view), otherwise n vertical bars */
+  function viewIcon(n) {
+
+    var NS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(NS, 'svg');
+
+    svg.setAttribute('viewBox', '0 0 20 12');
+    svg.setAttribute('aria-hidden', 'true');
+
+    var rects = [];
+
+    if (n === 1) {
+
+      rects.push([0, 0, 20, 5], [0, 7, 20, 5]);
+
+    } else {
+
+      var gap = 1.5;
+      var w = (20 - gap * (n - 1)) / n;
+
+      for (var i = 0; i < n; i++) {
+        rects.push([i * (w + gap), 0, w, 12]);
+      }
+
     }
 
-    /* ---------- Wishlist ---------- */
-    function el(tag, cls, text) {
-      var n = document.createElement(tag);
-      if (cls) n.className = cls;
-      if (text != null) n.textContent = text;
-      return n;
+    rects.forEach(function (r) {
+
+      var rc = document.createElementNS(NS, 'rect');
+
+      rc.setAttribute('x', r[0]);
+      rc.setAttribute('y', r[1]);
+      rc.setAttribute('width', r[2]);
+      rc.setAttribute('height', r[3]);
+      rc.setAttribute('fill', 'currentColor');
+
+      svg.appendChild(rc);
+
+    });
+
+    return svg;
+
+  }
+
+
+  /* =====================================
+     WISHLIST INITIALIZATION
+  ===================================== */
+
+  function init(root) {
+
+    if (root.dataset.esReady) return;
+
+    root.dataset.esReady = '1';
+
+    var key = root.dataset.key;
+    var moneyFormat = root.dataset.money;
+    var currency = root.dataset.currency;
+
+    var grid = root.querySelector('[data-es-wl-grid]');
+    var viewsWrap = root.querySelector('[data-es-wl-views]');
+
+    var modal = root.querySelector('[data-es-wl-modal]');
+    var modalContent = root.querySelector('[data-es-wl-modal-content]');
+
+    var rootUrl =
+      (window.Shopify && Shopify.routes && Shopify.routes.root) || '/';
+
+    if (root.dataset.hideWidgets === 'true') {
+      watchWidgets();
     }
 
-    function init(root) {
-      if (root.dataset.esReady) return;
-      root.dataset.esReady = '1';
 
-      var key = root.dataset.key;
-      var moneyFormat = root.dataset.money;
-      var currency = root.dataset.currency;
-      var grid = root.querySelector('[data-es-wl-grid]');
-      var clearBtn = root.querySelector('[data-es-wl-clear]');
-      var rootUrl = (window.Shopify && Shopify.routes && Shopify.routes.root) || '/';
+    /* =====================================
+       VIEW SWITCHER
+    ===================================== */
 
-      if (root.dataset.hideWidgets === 'true') watchWidgets();
+    var mq = window.matchMedia('(max-width: 600px)');
+    var DESK_KEY = key + '_view_desktop';
+    var MOB_KEY = key + '_view_mobile';
 
-      function read() {
-        try {
-          var raw = localStorage.getItem(key);
-          if (!raw) return [];
-          var data = JSON.parse(raw);
-          if (!Array.isArray(data)) return [];
-          return data.map(function (x) { return typeof x === 'string' ? x : (x && x.handle); }).filter(Boolean);
-        } catch (e) { return []; }
-      }
-      function write(list) {
-        try { localStorage.setItem(key, JSON.stringify(list)); } catch (e) {}
-        document.dispatchEvent(new CustomEvent('es-wishlist:change', { detail: { handles: list } }));
-      }
-      function money(cents) {
-        if (window.Shopify && typeof Shopify.formatMoney === 'function' && moneyFormat) return Shopify.formatMoney(cents, moneyFormat);
-        try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: currency || 'PKR', maximumFractionDigits: 0 }).format(cents / 100); }
-        catch (e) { return (cents / 100).toFixed(0); }
-      }
-      function imgUrl(src, w) { return src ? src + (src.indexOf('?') > -1 ? '&' : '?') + 'width=' + w : ''; }
+    function readView(storageKey, max, fallback) {
 
-      function card(p) {
-        var li = el('li', 'eswl__card');
-        var url = rootUrl + 'products/' + p.handle;
+      try {
 
-        var media = el('a', 'eswl__media');
-        media.href = url;
-        media.setAttribute('aria-label', p.title);
-        if (p.featured_image) {
-          var img = document.createElement('img');
-          img.src = imgUrl(p.featured_image, 600);
-          img.alt = p.title;
-          img.loading = 'lazy';
-          media.appendChild(img);
-        }
-        if (p.compare_at_price && p.compare_at_price > p.price) {
-          media.appendChild(el('span', 'eswl__badge', '-' + Math.round((1 - p.price / p.compare_at_price) * 100) + '%'));
-        }
+        var v = parseInt(localStorage.getItem(storageKey), 10);
 
-        var rm = el('button', 'eswl__remove');
-        rm.type = 'button';
-        rm.setAttribute('aria-label', 'Remove ' + p.title + ' from wishlist');
-        rm.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>';
-        rm.addEventListener('click', function () {
-          write(read().filter(function (h) { return h !== p.handle; }));
-          li.remove();
-          if (!grid.children.length) root.dataset.state = 'empty';
-        });
+        if (v >= 1 && v <= max) return v;
 
-        var info = el('div', 'eswl__info');
-        var name = el('a', 'eswl__name', p.title);
-        name.href = url;
-        var price = el('div', 'eswl__price');
-        if (p.compare_at_price && p.compare_at_price > p.price) price.appendChild(el('s', null, money(p.compare_at_price)));
-        price.appendChild(document.createTextNode(money(p.price)));
-        info.appendChild(name);
-        info.appendChild(price);
+      } catch (e) {}
 
-        li.appendChild(media);
-        li.appendChild(rm);
-        li.appendChild(info);
-        return li;
-      }
+      return fallback;
 
-      var handles = read();
-      if (!handles.length) { root.dataset.state = 'empty'; }
-      else {
-        Promise.all(handles.map(function (h) {
-          return fetch(rootUrl + 'products/' + encodeURIComponent(h) + '.js', { headers: { Accept: 'application/json' } })
-            .then(function (r) { return r.ok ? r.json() : null; })
-            .catch(function () { return null; });
-        })).then(function (products) {
-          var valid = products.filter(Boolean);
-          if (valid.length !== handles.length) write(valid.map(function (p) { return p.handle; })); /* drop deleted products */
-          if (!valid.length) { root.dataset.state = 'empty'; return; }
-          valid.forEach(function (p) { grid.appendChild(card(p)); });
-          root.dataset.state = 'list';
-        });
-      }
+    }
 
-      if (clearBtn) clearBtn.addEventListener('click', function () {
-        write([]);
-        grid.innerHTML = '';
-        root.dataset.state = 'empty';
+    function saveView(storageKey, value) {
+
+      try {
+        localStorage.setItem(storageKey, String(value));
+      } catch (e) {}
+
+    }
+
+    var desktopCols = readView(
+      DESK_KEY, 6, parseInt(root.dataset.colsD, 10) || 4
+    );
+
+    var mobileCols = readView(
+      MOB_KEY, 3, parseInt(root.dataset.colsM, 10) || 2
+    );
+
+    var viewButtons = [];
+
+    function applyView() {
+
+      var isMobile = mq.matches;
+      var current = isMobile ? mobileCols : desktopCols;
+
+      root.style.setProperty('--eswl-cols', desktopCols);
+      root.style.setProperty('--eswl-cols-m', mobileCols);
+
+      root.classList.toggle('eswl--list', desktopCols === 1);
+      root.classList.toggle('eswl--list-m', mobileCols === 1);
+
+      viewButtons.forEach(function (btn) {
+
+        var n = parseInt(btn.dataset.cols, 10);
+
+        btn.classList.toggle('is-active', n === current);
+        btn.setAttribute('aria-pressed', n === current ? 'true' : 'false');
+
       });
+
     }
 
-    function boot() { document.querySelectorAll('[data-es-wishlist]').forEach(init); }
-    boot();
-    document.addEventListener('shopify:section:load', boot);
-  })();
+    if (viewsWrap) {
+
+      for (var n = 1; n <= 6; n++) {
+
+        (function (cols) {
+
+          var btn = el('button', 'eswl__view-btn');
+
+          btn.type = 'button';
+          btn.dataset.cols = cols;
+          btn.setAttribute(
+            'aria-label',
+            cols === 1 ? 'List view' : cols + ' columns'
+          );
+
+          if (cols > 3) btn.classList.add('eswl__view-btn--desk');
+
+          btn.appendChild(viewIcon(cols));
+
+          btn.addEventListener('click', function () {
+
+            if (mq.matches) {
+
+              if (cols > 3) return;
+
+              mobileCols = cols;
+              saveView(MOB_KEY, cols);
+
+            } else {
+
+              desktopCols = cols;
+              saveView(DESK_KEY, cols);
+
+            }
+
+            applyView();
+
+          });
+
+          viewsWrap.appendChild(btn);
+          viewButtons.push(btn);
+
+        })(n);
+
+      }
+
+      if (mq.addEventListener) {
+        mq.addEventListener('change', applyView);
+      } else if (mq.addListener) {
+        mq.addListener(applyView);
+      }
+
+      applyView();
+
+    }
+
+
+    /* =====================================
+       READ WISHLIST
+    ===================================== */
+
+    function read() {
+
+      try {
+
+        var raw = localStorage.getItem(key);
+
+        if (!raw) return [];
+
+        var data = JSON.parse(raw);
+
+        if (!Array.isArray(data)) return [];
+
+        return data
+          .map(function (item) {
+            return typeof item === 'string'
+              ? item
+              : item && item.handle;
+          })
+          .filter(Boolean);
+
+      } catch (e) {
+
+        return [];
+
+      }
+
+    }
+
+
+    /* =====================================
+       SAVE WISHLIST
+    ===================================== */
+
+    function write(list) {
+
+      try {
+
+        localStorage.setItem(key, JSON.stringify(list));
+
+      } catch (e) {}
+
+      document.dispatchEvent(
+        new CustomEvent('es-wishlist:change', {
+          detail: { handles: list }
+        })
+      );
+
+    }
+
+
+    /* =====================================
+       MONEY FORMAT
+    ===================================== */
+
+    function money(cents) {
+
+      if (
+        window.Shopify &&
+        typeof Shopify.formatMoney === 'function' &&
+        moneyFormat
+      ) {
+
+        return Shopify.formatMoney(cents, moneyFormat);
+
+      }
+
+      try {
+
+        return new Intl.NumberFormat(undefined, {
+          style: 'currency',
+          currency: currency || 'PKR',
+          maximumFractionDigits: 0
+        }).format(cents / 100);
+
+      } catch (e) {
+
+        return (cents / 100).toFixed(0);
+
+      }
+
+    }
+
+
+    /* =====================================
+       IMAGE URL
+    ===================================== */
+
+    function imgUrl(src, width) {
+
+      if (!src) return '';
+
+      return src +
+        (src.indexOf('?') > -1 ? '&' : '?') +
+        'width=' + width;
+
+    }
+
+
+    /* =====================================
+       QUICK VIEW MODAL
+    ===================================== */
+
+    function openQuickView(product) {
+
+      if (!modal || !modalContent) return;
+
+      modalContent.innerHTML = '';
+
+      var productBox = el('div', 'eswl__modal-product');
+
+      var imageBox = el('div', 'eswl__modal-image');
+
+      if (product.featured_image) {
+
+        var image = document.createElement('img');
+
+        image.src = imgUrl(product.featured_image, 900);
+        image.alt = product.title;
+        image.loading = 'eager';
+
+        imageBox.appendChild(image);
+
+      }
+
+      var info = el('div', 'eswl__modal-info');
+
+      var title = el('h2', 'eswl__modal-title', product.title);
+
+      var price = el('div', 'eswl__modal-price');
+
+      if (
+        product.compare_at_price &&
+        product.compare_at_price > product.price
+      ) {
+
+        price.appendChild(
+          el('s', null, money(product.compare_at_price))
+        );
+
+      }
+
+      price.appendChild(
+        document.createTextNode(money(product.price))
+      );
+
+      var description = el(
+        'div',
+        'eswl__modal-description',
+        cleanDescription(product.description)
+      );
+
+      var link = el('a', 'eswl__modal-link', 'View Product');
+
+      link.href = rootUrl + 'products/' + product.handle;
+
+      info.appendChild(title);
+      info.appendChild(price);
+      info.appendChild(description);
+      info.appendChild(link);
+
+      productBox.appendChild(imageBox);
+      productBox.appendChild(info);
+
+      modalContent.appendChild(productBox);
+
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+
+      document.body.style.overflow = 'hidden';
+
+    }
+
+    function closeQuickView() {
+
+      if (!modal) return;
+
+      modal.classList.remove('is-open');
+
+      modal.setAttribute('aria-hidden', 'true');
+
+      document.body.style.overflow = '';
+
+    }
+
+    if (modal) {
+
+      modal.querySelectorAll('[data-es-wl-close]').forEach(function (btn) {
+
+        btn.addEventListener('click', closeQuickView);
+
+      });
+
+    }
+
+    document.addEventListener('keydown', function (event) {
+
+      if (
+        event.key === 'Escape' &&
+        modal &&
+        modal.classList.contains('is-open')
+      ) {
+
+        closeQuickView();
+
+      }
+
+    });
+
+
+    /* =====================================
+       PRODUCT CARD
+       Structure:
+       li
+        ├─ .eswl__mediawrap
+        │    ├─ a.eswl__media (image + badge)
+        │    ├─ button.eswl__remove
+        │    └─ .eswl__quick-wrap (quick view)
+        ├─ span.eswl__remove-bar (list view only)
+        └─ .eswl__info (title, price, description)
+    ===================================== */
+
+    function card(product) {
+
+      var li = el('li', 'eswl__card');
+
+      var url = rootUrl + 'products/' + product.handle;
+
+      var wrap = el('div', 'eswl__mediawrap');
+
+
+      /* PRODUCT IMAGE */
+
+      var media = el('a', 'eswl__media');
+
+      media.href = url;
+
+      media.setAttribute('aria-label', product.title);
+
+      if (product.featured_image) {
+
+        var img = document.createElement('img');
+
+        img.src = imgUrl(product.featured_image, 600);
+        img.alt = product.title;
+        img.loading = 'lazy';
+
+        media.appendChild(img);
+
+      }
+
+
+      /* SALE BADGE */
+
+      if (
+        product.compare_at_price &&
+        product.compare_at_price > product.price
+      ) {
+
+        var discount = Math.round(
+          (1 - product.price / product.compare_at_price) * 100
+        );
+
+        media.appendChild(
+          el('span', 'eswl__badge', '-' + discount + '%')
+        );
+
+      }
+
+      wrap.appendChild(media);
+
+
+      /* REMOVE BUTTON */
+
+      var remove = el('button', 'eswl__remove');
+
+      remove.type = 'button';
+
+      remove.setAttribute(
+        'aria-label',
+        'Remove ' + product.title + ' from wishlist'
+      );
+
+      remove.innerHTML =
+        '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+          '<path d="M4 7h16M10 11v6M14 11v6M5 7l1 14h12l1-14M9 7V4h6v3"/>' +
+        '</svg>' +
+        '<span class="eswl__remove-text">Remove Wishlist</span>';
+
+      remove.addEventListener('click', function () {
+
+        var updated = read().filter(function (handle) {
+          return handle !== product.handle;
+        });
+
+        write(updated);
+
+        li.remove();
+
+        if (!grid.children.length) {
+          root.dataset.state = 'empty';
+        }
+
+      });
+
+      wrap.appendChild(remove);
+
+
+      /* QUICK VIEW BUTTON */
+
+      var quickWrap = el('div', 'eswl__quick-wrap');
+
+      var quickBtn = el('button', 'eswl__quick');
+
+      quickBtn.type = 'button';
+
+      quickBtn.setAttribute('aria-label', 'Quick view ' + product.title);
+
+      quickBtn.innerHTML =
+        '<span class="eswl__quick-icon" aria-hidden="true">' +
+          '<svg viewBox="0 0 24 24">' +
+            '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>' +
+            '<circle cx="12" cy="12" r="3"/>' +
+          '</svg>' +
+        '</span>' +
+        '<span class="eswl__quick-label">Quick view</span>';
+
+      quickBtn.addEventListener('click', function () {
+
+        openQuickView(product);
+
+      });
+
+      quickWrap.appendChild(quickBtn);
+      wrap.appendChild(quickWrap);
+
+      li.appendChild(wrap);
+
+
+      /* LIST VIEW DELETE BAR (shown on delete hover, list view only) */
+
+      var bar = el('span', 'eswl__remove-bar', 'Remove Wishlist');
+
+      bar.setAttribute('aria-hidden', 'true');
+
+      li.appendChild(bar);
+
+
+      /* PRODUCT INFORMATION */
+
+      var info = el('div', 'eswl__info');
+
+      var name = el('a', 'eswl__name', product.title);
+
+      name.href = url;
+
+      var price = el('div', 'eswl__price');
+
+      if (
+        product.compare_at_price &&
+        product.compare_at_price > product.price
+      ) {
+
+        price.appendChild(
+          el('s', null, money(product.compare_at_price))
+        );
+
+      }
+
+      price.appendChild(
+        document.createTextNode(money(product.price))
+      );
+
+      var description = el(
+        'div',
+        'eswl__description',
+        cleanDescription(product.description)
+      );
+
+      info.appendChild(name);
+      info.appendChild(price);
+      info.appendChild(description);
+
+      li.appendChild(info);
+
+      return li;
+
+    }
+
+
+    /* =====================================
+       LOAD WISHLIST PRODUCTS
+    ===================================== */
+
+    var handles = read();
+
+    if (!handles.length) {
+
+      root.dataset.state = 'empty';
+
+    } else {
+
+      Promise.all(
+
+        handles.map(function (handle) {
+
+          return fetch(
+            rootUrl + 'products/' + encodeURIComponent(handle) + '.js',
+            {
+              headers: {
+                Accept: 'application/json'
+              }
+            }
+          )
+          .then(function (response) {
+
+            return response.ok
+              ? response.json()
+              : null;
+
+          })
+          .catch(function () {
+
+            return null;
+
+          });
+
+        })
+
+      ).then(function (products) {
+
+        var valid = products.filter(Boolean);
+
+        if (valid.length !== handles.length) {
+
+          write(
+            valid.map(function (product) {
+              return product.handle;
+            })
+          );
+
+        }
+
+        if (!valid.length) {
+
+          root.dataset.state = 'empty';
+
+          return;
+
+        }
+
+        valid.forEach(function (product) {
+
+          grid.appendChild(card(product));
+
+        });
+
+        root.dataset.state = 'list';
+
+      });
+
+    }
+
+  }
+
+
+  /* =====================================
+     BOOT
+  ===================================== */
+
+  function boot() {
+
+    document.querySelectorAll('[data-es-wishlist]').forEach(init);
+
+  }
+
+  boot();
+
+  document.addEventListener('shopify:section:load', boot);
+
+})();
+
 {% endjavascript %}
 
+
 {% schema %}
+
 {
   "name": "English Shoes Wishlist",
   "class": "es-wishlist-section",
-  "settings": [
-    { "type": "header", "content": "Banner" },
-    { "type": "text", "id": "title", "label": "Title", "default": "Wishlist" },
-    { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "View your wishlist products" },
-    { "type": "image_picker", "id": "banner_image", "label": "Banner image (optional)" },
-    { "type": "range", "id": "overlay_opacity", "label": "Image overlay", "min": 0, "max": 80, "step": 5, "unit": "%", "default": 40 },
-    { "type": "color", "id": "banner_bg", "label": "Banner background", "default": "#757575" },
-    { "type": "color", "id": "banner_text", "label": "Banner text", "default": "#ffffff" },
-    { "type": "range", "id": "banner_height", "label": "Banner height", "min": 100, "max": 320, "step": 10, "unit": "px", "default": 150 },
 
-    { "type": "header", "content": "Empty state" },
-    { "type": "text", "id": "empty_heading", "label": "Heading", "default": "Wishlist is empty." },
+  "settings": [
+
+    {
+      "type": "header",
+      "content": "Banner"
+    },
+
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Wishlist"
+    },
+
+    {
+      "type": "text",
+      "id": "subtitle",
+      "label": "Subtitle",
+      "default": "View your wishlist products"
+    },
+
+    {
+      "type": "image_picker",
+      "id": "banner_image",
+      "label": "Banner image (optional)"
+    },
+
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Image overlay",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "%",
+      "default": 40
+    },
+
+    {
+      "type": "color",
+      "id": "banner_bg",
+      "label": "Banner background",
+      "default": "#757575"
+    },
+
+    {
+      "type": "color",
+      "id": "banner_text",
+      "label": "Banner text",
+      "default": "#ffffff"
+    },
+
+    {
+      "type": "range",
+      "id": "banner_height",
+      "label": "Banner height",
+      "min": 100,
+      "max": 320,
+      "step": 10,
+      "unit": "px",
+      "default": 150
+    },
+
+    {
+      "type": "header",
+      "content": "Empty state"
+    },
+
+    {
+      "type": "text",
+      "id": "empty_heading",
+      "label": "Heading",
+      "default": "Wishlist is empty."
+    },
+
     {
       "type": "richtext",
       "id": "empty_text",
       "label": "Text",
       "default": "<p>You don't have any products in the wishlist yet.<br>You will find a lot of interesting products on our \"Shop\" page.</p>"
     },
-    { "type": "text", "id": "button_label", "label": "Button label", "default": "Return to shop" },
-    { "type": "url", "id": "button_url", "label": "Button link", "info": "Leave empty to use the all-products page." },
 
-    { "type": "header", "content": "Products" },
-    { "type": "text", "id": "storage_key", "label": "Wishlist storage key", "default": "es_wishlist", "info": "The browser localStorage key holding a list of product handles. Change it to match your wishlist button/app." },
-    { "type": "range", "id": "columns_desktop", "label": "Columns (desktop)", "min": 2, "max": 5, "step": 1, "default": 4 },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Return to shop"
+    },
+
+    {
+      "type": "url",
+      "id": "button_url",
+      "label": "Button link",
+      "info": "Leave empty to use the all-products page."
+    },
+
+    {
+      "type": "header",
+      "content": "Products"
+    },
+
+    {
+      "type": "text",
+      "id": "storage_key",
+      "label": "Wishlist storage key",
+      "default": "es_wishlist",
+      "info": "Must match the storage key used by your wishlist buttons."
+    },
+
+    {
+      "type": "checkbox",
+      "id": "show_toolbar",
+      "label": "Show grid view buttons",
+      "default": true
+    },
+
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Default columns (desktop)",
+      "info": "1 = list view, 2 to 6 = grid view",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 4
+    },
+
     {
       "type": "select",
       "id": "columns_mobile",
-      "label": "Columns (mobile)",
+      "label": "Default columns (mobile)",
+      "info": "1 = list view, 2 or 3 = grid view",
       "options": [
-        { "value": "1", "label": "1" },
-        { "value": "2", "label": "2" }
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        },
+        {
+          "value": "3",
+          "label": "3"
+        }
       ],
       "default": "2"
     },
-    { "type": "color", "id": "accent_color", "label": "Accent color", "default": "#c8102e" },
 
-    { "type": "header", "content": "Floating widgets" },
-    { "type": "checkbox", "id": "hide_widgets", "label": "Hide WhatsApp icon & Reviews tab on this page", "default": true },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent color",
+      "default": "#c8102e"
+    },
+
+    {
+      "type": "header",
+      "content": "Floating widgets"
+    },
+
+    {
+      "type": "checkbox",
+      "id": "hide_widgets",
+      "label": "Hide WhatsApp icon & Reviews tab on this page",
+      "default": true
+    },
+
     {
       "type": "textarea",
       "id": "extra_selectors",
       "label": "Extra CSS selectors to hide (optional)",
-      "info": "Comma separated, e.g. #my-chat-button, .some-widget. Use this if a widget is still visible."
+      "info": "Comma separated, e.g. #my-chat-button, .some-widget."
     }
+
   ],
+
   "presets": [
-    { "name": "English Shoes Wishlist" }
+    {
+      "name": "English Shoes Wishlist"
+    }
   ]
+
 }
+
 {% endschema %}

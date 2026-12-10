@@ -1,0 +1,154 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "sections": {
+    "main": {
+      "type": "product",
+      "settings": {
+        "show_breadcrumb": true,
+        "sale_end": "2026-12-31",
+        "sale_text": "Saal ki sab se bari sale! Flat 25% OFF — Abhi order karein.",
+        "low_stock": 5,
+        "show_dynamic_checkout": true,
+        "size_guide": "",
+        "returns": "",
+        "ask_question_url": "",
+        "show_rating": true,
+        "rating_value": "4.7",
+        "review_text": "3 reviews",
+        "review_link": "",
+        "sold_text": "12 sold in last 7 hours",
+        "show_short_description": true,
+        "read_more_label": "Read more",
+        "info": "<p><strong>Free shipping on all prepaid orders</strong></p><p>Delivery in 4-5 business days</p>",
+        "guarantee": "<p>15-day easy size exchange and returns</p>",
+        "show_store_card": true,
+        "store_heading": "Visit Us In Store",
+        "store_text": "Visit any of our physical outlets.",
+        "store_button_label": "View Our Outlets",
+        "store_button_url": "",
+        "show_benefits": true,
+        "favorite_text": "Customer Favorite",
+        "shipping_text": "Free Shipping on all Prepaid Orders",
+        "delivery_text": "Fastest Delivery in 4-6 Business Days",
+        "payment_heading": "We Ship With",
+        "guarantee_heading": "English Shoes guarantees",
+        "guarantee_1": "Hassle Free Return",
+        "guarantee_2": "Best Price Guaranteed",
+        "guarantee_3": "Timely Delivery",
+        "guarantee_4": "Best Quality Guaranteed",
+        "show_description": true,
+        "show_related": true,
+        "related_heading": "You may also like",
+        "show_recently_viewed": true,
+        "recent_heading": "Recently viewed products"
+      }
+    },
+    "customer_reviews_slider_wTi94R": {
+      "type": "customer-reviews-slider",
+      "blocks": {
+        "review_RmdTXH": {
+          "type": "review",
+          "settings": {
+            "review_image": "shopify://shop_images/1796309266__whatsappimage2026-11-28at50739pm__original.webp",
+            "review_image_asset": "",
+            "review_text": "Excellent quality and finishing. Highly recommended!",
+            "customer_name": "Customer Name",
+            "product_name": "Product Name",
+            "show_stars": true
+          }
+        },
+        "review_EiGAif": {
+          "type": "review",
+          "settings": {
+            "review_image": "shopify://shop_images/1793793249__d1dc3b7d-5287-470b-91ba-706c6b51e44d__original.webp",
+            "review_image_asset": "",
+            "review_text": "Excellent quality and finishing. Highly recommended!",
+            "customer_name": "Customer Name",
+            "product_name": "Product Name",
+            "show_stars": true
+          }
+        },
+        "review_Mh7UAh": {
+          "type": "review",
+          "settings": {
+            "review_image": "shopify://shop_images/1793457565__7fc1b5fd-f0b8-4253-901d-be446351e2bf__original.webp",
+            "review_image_asset": "",
+            "review_text": "Excellent quality and finishing. Highly recommended!",
+            "customer_name": "Customer Name",
+            "product_name": "Product Name",
+            "show_stars": true
+          }
+        },
+        "review_gxjtFh": {
+          "type": "review",
+          "settings": {
+            "review_image": "shopify://shop_images/1793276419__a703f63b-dae3-4208-91f8-bacd8fc7b611__original.webp",
+            "review_image_asset": "",
+            "review_text": "Excellent quality and finishing. Highly recommended!",
+            "customer_name": "Customer Name",
+            "product_name": "Product Name",
+            "show_stars": true
+          }
+        },
+        "review_zx3JbV": {
+          "type": "review",
+          "settings": {
+            "review_image": "shopify://shop_images/1796309266__whatsappimage2026-11-28at50739pm__original_11a90687-0577-4651-bba2-07ee92e0d58e.webp",
+            "review_image_asset": "",
+            "review_text": "Excellent quality and finishing. Highly recommended!",
+            "customer_name": "Customer Name",
+            "product_name": "Product Name",
+            "show_stars": true
+          }
+        }
+      },
+      "block_order": [
+        "review_RmdTXH",
+        "review_EiGAif",
+        "review_Mh7UAh",
+        "review_gxjtFh",
+        "review_zx3JbV"
+      ],
+      "name": "Customer Reviews Slider",
+      "settings": {
+        "heading": "Customers are saying",
+        "show_rating": true,
+        "rating_value": "4.77",
+        "total_reviews": "803",
+        "columns_desktop": 4,
+        "show_arrows": true,
+        "container_width": 1100,
+        "card_gap": 20,
+        "content_height": 250,
+        "heading_size": 36,
+        "mobile_heading_size": 24,
+        "heading_color": "#111111",
+        "summary_color": "#111111",
+        "review_size": 16,
+        "name_size": 15,
+        "product_size": 12,
+        "review_color": "#111111",
+        "name_color": "#111111",
+        "product_color": "#888888",
+        "star_color": "#168c7a",
+        "card_background": "#f8f8f8",
+        "arrow_color": "#000000",
+        "background": "#ffffff",
+        "padding_top": 50,
+        "padding_bottom": 40
+      }
+    }
+  },
+  "order": [
+    "main",
+    "customer_reviews_slider_wTi94R"
+  ]
+}

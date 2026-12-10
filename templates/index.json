@@ -12,7 +12,7 @@
     "homepage_banner": {
       "type": "homepage-banner",
       "settings": {
-        "image": "shopify://shop_images/WhatsApp_Image_2026-11-18_at_12.50.16_PM_1.jpg"
+        "image": "shopify://shop_images/WhatsApp_Image_2026-12-10_at_12.51.10_PM.avif"
       }
     },
     "top_picks_rLNUYB": {
@@ -114,9 +114,6 @@
         "font_weight": "500",
         "title_spacing": 18,
         "text_color": "#9b4249",
-        "line_color": "#555555",
-        "track_color": "#d9d9d9",
-        "mobile_line_thickness": 2,
         "background": "#ffffff",
         "padding_top": 45,
         "padding_bottom": 45
