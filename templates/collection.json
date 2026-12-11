@@ -11,7 +11,17 @@
   "sections": {
     "main": {
       "type": "es-collection",
-      "settings": {}
+      "settings": {
+        "limit": 48,
+        "per_page": 48,
+        "default_columns": "3",
+        "gap": 12,
+        "accent_color": "#9b2c2c",
+        "title_hover_color": "#1e5bd8",
+        "size_guide_url": "",
+        "contact_url": "",
+        "hover_image": true
+      }
     }
   },
   "order": [

@@ -46,7 +46,7 @@
         "collection_item_8yPg3k": {
           "type": "collection_item",
           "settings": {
-            "collection": "peshawari-chappal",
+            "collection": "formal-shoes",
             "custom_image": "shopify://shop_images/a1.webp",
             "custom_title": ""
           }
@@ -123,7 +123,7 @@
       "type": "featured-collection-products",
       "name": "Featured Collection Grid",
       "settings": {
-        "collection": "gents-footwear",
+        "collection": "formal-shoes",
         "heading": "Gents Footwear New Arrival",
         "show_view_all": true,
         "view_all_text": "View All",

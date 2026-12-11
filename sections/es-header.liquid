@@ -93,36 +93,38 @@
       </button>
 
       {%- comment -%} Logo {%- endcomment -%}
-      <a
-        class="esh__logo{% if logo_m != blank and logo != blank %} esh__logo--swap{% endif %}"
-        href="{{ routes.root_url }}"
-        aria-label="{{ shop.name | escape }}"
-      >
-        {%- if logo != blank -%}
-          {{
-            logo
-            | image_url: width: 480
-            | image_tag:
-              class: 'esh__logo-img esh__logo-img--d',
-              alt: shop.name,
-              loading: 'eager',
-              fetchpriority: 'high'
-          }}
-          {%- if logo_m != blank -%}
+      <div class="esh__logo-wrap">
+        <a
+          class="esh__logo{% if logo_m != blank and logo != blank %} esh__logo--swap{% endif %}"
+          href="{{ routes.root_url }}"
+          aria-label="{{ shop.name | escape }}"
+        >
+          {%- if logo != blank -%}
             {{
-              logo_m
+              logo
               | image_url: width: 480
               | image_tag:
-                class: 'esh__logo-img esh__logo-img--m',
+                class: 'esh__logo-img esh__logo-img--d',
                 alt: shop.name,
                 loading: 'eager',
                 fetchpriority: 'high'
             }}
+            {%- if logo_m != blank -%}
+              {{
+                logo_m
+                | image_url: width: 480
+                | image_tag:
+                  class: 'esh__logo-img esh__logo-img--m',
+                  alt: shop.name,
+                  loading: 'eager',
+                  fetchpriority: 'high'
+              }}
+            {%- endif -%}
+          {%- else -%}
+            <span class="esh__logo-text">{{ shop.name }}</span>
           {%- endif -%}
-        {%- else -%}
-          <span class="esh__logo-text">{{ shop.name }}</span>
-        {%- endif -%}
-      </a>
+        </a>
+      </div>
 
       {%- comment -%} Desktop navigation {%- endcomment -%}
       <nav class="esh__nav" aria-label="Main navigation">
@@ -134,6 +136,10 @@
               if highlight contains needle
                 assign is_hl = true
               endif
+              assign is_last = false
+              if forloop.last
+                assign is_last = true
+              endif
               assign link_title = link.title | strip | downcase
               assign show_chev = false
               if link.links.size > 0 or link_title == 'the big formal sale'
@@ -143,7 +149,7 @@
             <li class="esh__item{% if link.links.size > 0 %} has-sub{% endif %}">
               <a
                 href="{{ link.url }}"
-                class="esh__link{% if is_hl %} is-hl{% endif %}"
+                class="esh__link{% if is_hl %} is-hl{% endif %}{% if is_last %} is-last{% endif %}"
                 {% if link.current %}
                   aria-current="page"
                 {% endif %}
@@ -305,10 +311,14 @@
             if highlight contains needle
               assign is_hl = true
             endif
+            assign is_last = false
+            if forloop.last
+              assign is_last = true
+            endif
           -%}
           <li class="esd__item">
             <div class="esd__row">
-              <a href="{{ link.url }}" class="esd__link{% if is_hl %} is-hl{% endif %}">{{ link.title }}</a>
+              <a href="{{ link.url }}" class="esd__link{% if is_hl %} is-hl{% endif %}{% if is_last %} is-last{% endif %}">{{ link.title }}</a>
               {%- if link.links.size > 0 -%}
                 <button
                   type="button"
@@ -401,11 +411,11 @@
   .esh-root ul {
     list-style: none;
     margin: 0;
-    padding: 0 15px;
+    padding: 0 ;
   }
   .esh-root a {
     text-decoration: none;
-    color: inherit;
+    color: #000000;
   }
   .esh-root button {
     font: inherit;
@@ -439,12 +449,18 @@
     height: var(--esh-bar-height);
     min-height: var(--esh-h-d);
     margin: 0 auto;
-    padding: 0 15px 0 25px;
   }
 
   /* ---------- Logo ---------- */
+  .esh__logo-wrap {
+    display: flex;
+    padding: 0 15px;
+    width: 288px;
+    align-items: center;
+  }
   .esh__logo {
     display: inline-flex;
+    margin-left: 10px;
     align-items: center;
   }
   .esh__logo-img {
@@ -470,6 +486,7 @@
     align-self: stretch;
     height: 100%;
     max-width: 1240px;
+    padding: 0 15px;
     width: 100%;
     margin: auto;
   }
@@ -493,10 +510,10 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    padding:5px 17.500px;
+    padding: 5px 17.5px;
     font-family: 'Libre Baskerville';
     font-size: var(--esh-font);
-    font-weight: 600;
+    font-weight: 500;
     letter-spacing: 1px;
     white-space: nowrap;
     transition: color 0.2s ease;
@@ -508,6 +525,11 @@
   .esh__link.is-hl,
   .esd__link.is-hl {
     color: var(--esh-accent);
+  }
+  /* Last menu item — fixed color */
+  .esh__link.is-last,
+  .esd__link.is-last {
+    color: #b41010;
   }
   .esh__link[aria-current='page'] span {
     box-shadow: 0 1px 0 currentColor;
@@ -573,7 +595,7 @@
     transform: rotate(-90deg);
   }
 
-  /* Level 3 flyout (opens to the right on hover) */
+  /* Level 3 flyout */
   .esh__col.has-fly > .esh__subsub {
     position: absolute;
     top: 0;
@@ -611,8 +633,9 @@
   .esh__icons {
     display: flex;
     align-items: center;
-
-    justify-self: end;
+    justify-content: flex-end;
+    width: 288px;
+    padding: 0 15px;
   }
   .esh__btn {
     position: relative;
@@ -868,48 +891,96 @@
   /* ---------- Mobile layout ---------- */
   @media (max-width: 1199px) {
     .esh__bar {
-      --esh-bar-height: 106px;
-      grid-template-columns: 1fr auto 1fr;
+      --esh-bar-height: 107px;
+      grid-template-columns: 48px 1fr 48px;
       height: var(--esh-bar-height);
       min-height: var(--esh-h-m);
-      padding: 0 10px;
+      padding: 0 15px;
       column-gap: 8px;
     }
+
     .esh__nav {
       display: none;
     }
+
     .esh__toggle {
       display: inline-flex;
       justify-self: start;
+      width: 40px;
+      height: 40px;
     }
-    .esh__logo {
+
+    .esh__logo-wrap {
+      width: auto;
+      max-width: 100%;
+      padding: 0;
       justify-self: center;
+      justify-content: center;
     }
+
+    .esh__logo {
+      margin-left: 0;
+      justify-content: center;
+    }
+
     .esh__logo-img {
       width: var(--esh-logo-m);
+      max-width: 140px;
     }
+
     .esh__logo--swap .esh__logo-img--d {
       display: none;
     }
     .esh__logo--swap .esh__logo-img--m {
       display: block;
     }
+
     .esh__icons {
-      gap: 0;
+      width: auto;
+      padding: 0;
+      
+      justify-self: end;
     }
+
     .esh__wishlist {
       display: none;
     }
+
     .esh__btn {
       width: 38px;
       height: 38px;
     }
+
+    .esh__badge {
+      top: 2px;
+      right: 1px;
+      font-size: 9px;
+      line-height: 13px;
+      padding: 0 3px;
+    }
   }
+
+  /* Extra small phones */
+  @media (max-width: 380px) {
+    .esh__bar {
+      
+      column-gap: 4px;
+    }
+    .esh__logo-img {
+      max-width: 120px;
+    }
+    .esh__btn {
+      width: 34px;
+      height: 36px;
+    }
+  }
+
   @media (min-width: 1200px) {
     .esd {
       display: none;
     }
   }
+
   @media (prefers-reduced-motion: reduce) {
     .esh-root *,
     .esh-root *::before,
@@ -1077,7 +1148,6 @@
         refreshWishlist();
       });
       refreshWishlist();
-
     }
 
     function boot() {
@@ -1134,7 +1204,7 @@
       "type": "text",
       "id": "highlight_titles",
       "label": "Highlighted menu items (accent color)",
-      "info": "Comma separated. Must match the menu item titles.",
+      "info": "Comma separated. Must match the menu item titles. Last menu item always uses #b41010.",
       "default": "New In, UP TO 70% OFF"
     },
     { "type": "text", "id": "drawer_title", "label": "Mobile menu title", "default": "Menu" },

@@ -86,22 +86,27 @@
     background: #f5f1eb;
   }
 
+  #FC-{{ section.id }} .fc-image-link {
+    display: block;
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+  }
+
   #FC-{{ section.id }} .fc-product-image {
     display: block;
     width: 100%;
     height: 100%;
     object-fit: {{ section.settings.image_fit }};
     transition: transform .4s ease;
+    pointer-events: none;
+    -webkit-user-drag: none;
   }
 
   #FC-{{ section.id }} .fc-card:hover .fc-product-image {
     transform: scale(1.04);
-  }
-
-  #FC-{{ section.id }} .fc-image-link {
-    display: block;
-    width: 100%;
-    height: 100%;
   }
 
   #FC-{{ section.id }} .fc-placeholder {
@@ -128,6 +133,7 @@
     font-size: 13px;
     font-weight: 600;
     line-height: 1.2;
+    pointer-events: none;
   }
 
   #FC-{{ section.id }} .fc-quick {
@@ -207,6 +213,7 @@
     line-height: 1.4;
     text-decoration: none;
     transition: color .2s ease;
+    cursor: pointer;
   }
 
   @media (hover: hover) and (min-width: 750px) {
@@ -457,8 +464,12 @@
 
             <div class="fc-image-wrap">
 
-              <a href="{{ product.url }}" class="fc-image-link">
-
+              {% comment %} Product image link {% endcomment %}
+              <a
+                href="{{ product.url }}"
+                class="fc-image-link"
+                aria-label="View {{ product.title | escape }}"
+              >
                 {% if product.featured_image != blank %}
                   {{
                     product.featured_image
@@ -466,14 +477,14 @@
                     | image_tag:
                       class: 'fc-product-image',
                       loading: 'lazy',
-                      alt: product.title
+                      alt: product.title,
+                      draggable: false
                   }}
                 {% else %}
                   <div class="fc-placeholder">
                     {{ 'product-1' | placeholder_svg_tag }}
                   </div>
                 {% endif %}
-
               </a>
 
               {% if section.settings.show_sale_badge and product.compare_at_price_max > product.price %}
@@ -494,17 +505,25 @@
                 aria-label="Quick view {{ product.title | escape }}"
               >
                 <span class="fc-quick-text">Quick View</span>
+
                 <svg class="fc-quick-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
                   <circle cx="12" cy="12" r="3"/>
                 </svg>
+
                 <span class="es-qv-spinner" aria-hidden="true"></span>
               </button>
+
             </div>
 
             <div class="fc-info">
 
-              <a href="{{ product.url }}" class="fc-product-title">
+              {% comment %} Product title link {% endcomment %}
+              <a
+                href="{{ product.url }}"
+                class="fc-product-title"
+                aria-label="View {{ product.title | escape }}"
+              >
                 {{ product.title | upcase }}
               </a>
 
@@ -536,6 +555,7 @@
                           href="{{ product.url }}?variant={{ variant.id }}"
                           class="fc-swatch"
                           title="{{ variant.title | escape }}"
+                          aria-label="{{ variant.title | escape }}"
                         >
                           {{
                             variant.featured_image
@@ -576,42 +596,63 @@
 <script>
   (() => {
     const root = document.getElementById('FC-{{ section.id }}');
+
     if (!root || root.dataset.sliderInitialized === 'true') return;
 
     root.dataset.sliderInitialized = 'true';
 
     const grid = root.querySelector('.fc-grid');
     const cards = grid ? Array.from(grid.querySelectorAll('.fc-card')) : [];
+
     if (!grid || !cards.length) return;
 
     let index = 0;
     let timer = null;
     let dragging = false;
+    let activePointerId = null;
     let dragStartX = 0;
     let dragStartOffset = 0;
     let dragDistance = 0;
     let suppressClick = false;
+
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     const visibleCount = () => {
       if (window.matchMedia('(max-width: 749px)').matches) {
         return Number({{ section.settings.columns_mobile | json }});
       }
+
       if (window.matchMedia('(max-width: 989px)').matches) return 3;
+
       return {{ section.settings.columns_desktop }};
     };
 
     const maxIndex = () => Math.max(0, cards.length - visibleCount());
 
-    const maxOffset = () => cards[maxIndex()].offsetLeft - cards[0].offsetLeft;
+    const maxOffset = () => {
+      return cards[maxIndex()].offsetLeft - cards[0].offsetLeft;
+    };
 
     const updateDraggable = () => {
       grid.classList.toggle('is-draggable', maxIndex() > 0);
     };
 
+    const getCurrentOffset = () => {
+      const transform = getComputedStyle(grid).transform;
+      const matrix = transform.match(/matrix\(([^)]+)\)/);
+
+      if (matrix) {
+        return -parseFloat(matrix[1].split(',')[4]);
+      }
+
+      return cards[index].offsetLeft - cards[0].offsetLeft;
+    };
+
     const moveTo = (nextIndex) => {
       index = Math.max(0, Math.min(nextIndex, maxIndex()));
+
       const left = cards[index].offsetLeft - cards[0].offsetLeft;
+
       grid.style.transition = '';
       grid.style.transform = `translateX(-${left}px)`;
     };
@@ -643,10 +684,16 @@
     root.addEventListener('mouseenter', stop);
     root.addEventListener('mouseleave', start);
     root.addEventListener('focusin', stop);
+
     root.addEventListener('focusout', (event) => {
       if (!root.contains(event.relatedTarget)) start();
     });
 
+    /*
+      IMPORTANT:
+      No setPointerCapture here.
+      This keeps the actual anchor as the click target.
+    */
     grid.addEventListener('pointerdown', (event) => {
       if (
         event.button !== 0 ||
@@ -656,45 +703,48 @@
         return;
       }
 
-      const currentTransform = getComputedStyle(grid).transform;
-      const matrix = currentTransform.match(/matrix\(([^)]+)\)/);
-      const currentOffset = matrix
-        ? -parseFloat(matrix[1].split(',')[4])
-        : cards[index].offsetLeft - cards[0].offsetLeft;
-
       dragging = true;
+      activePointerId = event.pointerId;
       dragStartX = event.clientX;
-      dragStartOffset = Math.max(0, Math.min(currentOffset, maxOffset()));
+      dragStartOffset = Math.max(0, Math.min(getCurrentOffset(), maxOffset()));
       dragDistance = 0;
+
       stop();
+
       grid.classList.add('is-dragging');
       grid.style.transform = `translateX(-${dragStartOffset}px)`;
-      grid.setPointerCapture(event.pointerId);
     });
 
-    grid.addEventListener('pointermove', (event) => {
-      if (!dragging) return;
+    /*
+      Track pointer movement on document instead of capturing it.
+    */
+    document.addEventListener('pointermove', (event) => {
+      if (!dragging || event.pointerId !== activePointerId) return;
 
       dragDistance = event.clientX - dragStartX;
-      const offset = Math.max(
-        0,
-        Math.min(maxOffset(), dragStartOffset - dragDistance)
-      );
 
-      grid.style.transform = `translateX(-${offset}px)`;
-      if (Math.abs(dragDistance) > 5) event.preventDefault();
-    });
+      if (Math.abs(dragDistance) > 5) {
+        const offset = Math.max(
+          0,
+          Math.min(maxOffset(), dragStartOffset - dragDistance)
+        );
+
+        grid.style.transform = `translateX(-${offset}px)`;
+
+        if (event.cancelable) event.preventDefault();
+      }
+    }, { passive: false });
 
     const finishDrag = (event) => {
-      if (!dragging) return;
+      if (!dragging || event.pointerId !== activePointerId) return;
 
       dragging = false;
+      activePointerId = null;
+
       grid.classList.remove('is-dragging');
+
       if (Math.abs(dragDistance) > 5) {
         suppressClick = true;
-        window.setTimeout(() => {
-          suppressClick = false;
-        }, 0);
       }
 
       if (Math.abs(dragDistance) > 40) {
@@ -703,18 +753,32 @@
         moveTo(index);
       }
 
-      if (grid.hasPointerCapture(event.pointerId)) {
-        grid.releasePointerCapture(event.pointerId);
+      if (event.pointerType !== 'mouse' || !root.matches(':hover')) {
+        start();
       }
-      if (event.pointerType !== 'mouse' || !root.matches(':hover')) start();
     };
 
-    grid.addEventListener('pointerup', finishDrag);
-    grid.addEventListener('pointercancel', finishDrag);
+    document.addEventListener('pointerup', finishDrag);
+    document.addEventListener('pointercancel', finishDrag);
+
+    /*
+      Block navigation only after a real drag.
+      Normal image/title clicks are not blocked.
+    */
+    root.addEventListener('click', (event) => {
+      if (!suppressClick) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+      suppressClick = false;
+    }, true);
 
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) stop();
-      else start();
+      if (document.hidden) {
+        stop();
+      } else {
+        start();
+      }
     });
 
     window.addEventListener('resize', () => {
@@ -722,13 +786,6 @@
       moveTo(index);
       updateDraggable();
       start();
-    });
-
-    root.addEventListener('click', (event) => {
-      if (!suppressClick) return;
-      event.preventDefault();
-      event.stopPropagation();
-      suppressClick = false;
     });
 
     moveTo(0);

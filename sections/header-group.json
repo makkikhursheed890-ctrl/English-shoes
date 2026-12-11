@@ -28,7 +28,7 @@
         "mobile_height": 60,
         "bg_color": "#ffffff",
         "text_color": "#111111",
-        "accent_color": "#c8102e",
+        "accent_color": "#8a0808",
         "border_color": "#fff9f9",
         "badge_color": "#000000",
         "badge_text_color": "#ffffff"
@@ -42,22 +42,6 @@
           "settings": {
             "icon": "tag",
             "text": "12.12 MEGA SALE: Final Sale of the Year is LIVE! Enjoy FLAT 50% & FLAT 25% OFF",
-            "link": ""
-          }
-        },
-        "announcement_HWLe8h": {
-          "type": "announcement",
-          "settings": {
-            "icon": "tag",
-            "text": "Welcome to our store",
-            "link": ""
-          }
-        },
-        "announcement_e8KDrp": {
-          "type": "announcement",
-          "settings": {
-            "icon": "tag",
-            "text": "Welcome to our store",
             "link": ""
           }
         },
@@ -80,19 +64,15 @@
       },
       "block_order": [
         "announcement_imUEN8",
-        "announcement_HWLe8h",
-        "announcement_e8KDrp",
         "announcement_qKdQLz",
         "announcement_w7nMit"
       ],
       "settings": {
         "speed": 28,
         "item_spacing": 45,
-        "bar_height": 49,
         "font_size": 14,
-        "mobile_height": 45,
         "mobile_font_size": 12,
-        "background": "#990000",
+        "background": "#8a0808",
         "text_color": "#ffffff",
         "icon_color": "#ffffff",
         "dot_color": "#cc7777",

@@ -14,23 +14,17 @@
     pointer-events: none;
   }
 
-  [data-es-quick-view].is-loading {
-    pointer-events: none;
-  }
-
-  [data-es-quick-view].is-loading .es-qv-spinner {
-    opacity: 1;
-  }
-
+  [data-es-quick-view].is-loading { pointer-events: none; }
+  [data-es-quick-view].is-loading .es-qv-spinner { opacity: 1; }
   [data-es-quick-view].is-loading svg,
   [data-es-quick-view].is-loading .tp-quick-text,
-  [data-es-quick-view].is-loading .fc-quick-text {
-    opacity: 0;
-  }
+  [data-es-quick-view].is-loading .fc-quick-text { opacity: 0; }
 
   @keyframes es-qv-spin {
     to { transform: translate(-50%, -50%) rotate(360deg); }
   }
+
+  /* ===== Main quick view popup (screenshot 1 style) ===== */
 
   #es-qv-modal {
     position: fixed;
@@ -40,7 +34,7 @@
     align-items: center;
     justify-content: center;
     padding: 20px;
-    background: rgba(0, 0, 0, .55);
+    background: rgba(0, 0, 0, .5);
     opacity: 0;
     visibility: hidden;
     transition: opacity .25s ease, visibility .25s ease;
@@ -53,12 +47,7 @@
 
   #es-qv-modal .es-qv-box {
     position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    width: min(900px, 100%);
-    max-height: min(680px, 90vh);
-    overflow: auto;
-    background: #fff;
+    width: min(930px, 100%);
     transform: translateY(18px) scale(.98);
     transition: transform .25s ease;
   }
@@ -67,24 +56,33 @@
     transform: none;
   }
 
+  #es-qv-modal .es-qv-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    max-height: min(820px, 92vh);
+    overflow: auto;
+    background: #fff;
+  }
+
   #es-qv-modal .es-qv-close {
     position: absolute;
-    top: 10px;
-    right: 10px;
-    z-index: 3;
-    width: 38px;
-    height: 38px;
+    top: -10px;
+    right: -10px;
+    z-index: 6;
+    width: 40px;
+    height: 40px;
     border: 0;
-    border-radius: 50%;
-    background: #fff;
-    color: #222;
-    font-size: 25px;
+    border-radius: 0;
+    background: #111;
+    color: #fff;
+    font-size: 26px;
+    line-height: 1;
     cursor: pointer;
   }
 
   #es-qv-modal .es-qv-gallery {
     position: relative;
-    min-height: 420px;
+    min-height: 817px;
     overflow: hidden;
     background: #f5f5f5;
   }
@@ -93,40 +91,57 @@
     display: block;
     width: 100%;
     height: 100%;
-    min-height: 420px;
+    min-height: 817px;
     object-fit: cover;
   }
+
+  #es-qv-modal .es-qv-badge {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    z-index: 2;
+    padding: 3px 12px;
+    background: #8b0000;
+    color: #fff;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  #es-qv-modal .es-qv-badge[hidden] { display: none; }
 
   #es-qv-modal .es-qv-gallery-nav {
     position: absolute;
     top: 50%;
     display: flex;
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
     align-items: center;
     justify-content: center;
-    border: 0;
+    border: 2px solid #222;
     border-radius: 50%;
-    background: rgba(255, 255, 255, .9);
-    font-size: 20px;
+    background: transparent;
+    color: #222;
+    font-size: 22px;
+    line-height: 1;
     cursor: pointer;
     transform: translateY(-50%);
   }
 
-  #es-qv-modal .es-qv-prev { left: 12px; }
-  #es-qv-modal .es-qv-next { right: 12px; }
+  #es-qv-modal .es-qv-prev { left: 16px; }
+  #es-qv-modal .es-qv-next { right: 16px; }
 
   #es-qv-modal .es-qv-details {
     align-self: center;
-    padding: 42px 32px 30px;
+    padding: 40px 30px 30px;
   }
 
   #es-qv-modal .es-qv-title {
-    margin: 0 0 10px;
-    padding-right: 28px;
+    margin: 0 0 8px;
     color: #222;
-    font-size: 21px;
-    line-height: 1.35;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-transform: uppercase;
   }
 
   #es-qv-modal .es-qv-price {
@@ -134,37 +149,47 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 10px;
-    margin-bottom: 20px;
-    color: #9b292d;
+    margin-bottom: 14px;
+    color: #e0242b;
     font-size: 19px;
   }
 
   #es-qv-modal .es-qv-compare {
     color: #777;
-    font-size: 15px;
+    font-size: 16px;
+    text-decoration: line-through;
   }
 
-  #es-qv-modal .es-qv-savings {
-    display: inline-block;
-    padding: 3px 7px;
-    background: #8b0000;
-    color: #fff;
-    font-size: 11px;
-    font-weight: 700;
-    text-transform: uppercase;
+  #es-qv-modal .es-qv-savings { display: none; }
+
+  #es-qv-modal .es-qv-shipping {
+    margin: 0 0 16px;
+    color: #777;
+    font-size: 14px;
   }
 
-  #es-qv-modal .es-qv-options {
-    margin-bottom: 14px;
+  #es-qv-modal .es-qv-shipping a {
+    color: #777;
+    text-decoration: underline;
   }
 
-  #es-qv-modal .es-qv-option {
-    margin: 0 0 14px;
+  #es-qv-modal .es-qv-description {
+    margin: 0 0 20px;
+    color: #777;
+    font-size: 14px;
+    line-height: 1.7;
   }
+
+  #es-qv-modal .es-qv-description[hidden] { display: none; }
+
+  #es-qv-modal .es-qv-options { margin-bottom: 6px; }
+
+  #es-qv-modal .es-qv-option { margin: 0 0 16px; }
 
   #es-qv-modal .es-qv-option-label {
-    margin: 0 0 8px;
-    font-size: 13px;
+    margin: 0 0 12px;
+    color: #222;
+    font-size: 14px;
     font-weight: 600;
     text-transform: uppercase;
   }
@@ -177,20 +202,20 @@
 
   #es-qv-modal .es-qv-option-value {
     min-width: 34px;
-    min-height: 34px;
-    padding: 5px 10px;
-    border: 1px solid #d5d5d5;
-    border-radius: 20px;
+    height: 34px;
+    padding: 0 8px;
+    border: 1px solid #ccc;
+    border-radius: 50%;
     background: #fff;
     color: #555;
     font: inherit;
-    font-size: 13px;
+    font-size: 14px;
     cursor: pointer;
   }
 
   #es-qv-modal .es-qv-option-value.is-selected {
-    border-color: #333;
-    background: #333;
+    border-color: #222;
+    background: #222;
     color: #fff;
   }
 
@@ -203,91 +228,67 @@
     width: 34px;
     min-width: 34px;
     height: 34px;
-    padding: 2px;
+    padding: 0;
     border-radius: 50%;
-    background-clip: content-box;
     background-size: cover;
     background-position: center;
+    background-clip: padding-box;
   }
 
   #es-qv-modal .es-qv-option-value.is-color.is-selected {
-    border-color: #222;
-    background-color: #fff;
-    box-shadow: 0 0 0 1px #222;
-  }
-
-  #es-qv-modal .es-qv-description {
-    margin: 0 0 18px;
-    color: #555;
-    font-size: 14px;
-    line-height: 1.65;
-  }
-
-  #es-qv-modal .es-qv-info {
-    margin-top: 16px;
-    color: #777;
-    font-size: 13px;
-    line-height: 1.8;
-  }
-
-  #es-qv-modal .es-qv-info-row strong {
-    color: #333;
-    font-weight: 400;
-  }
-
-  #es-qv-modal .es-qv-links {
-    display: flex;
-    gap: 20px;
-    margin-top: 20px;
-  }
-
-  #es-qv-modal .es-qv-links a {
-    color: #222;
-    font-size: 13px;
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  #es-qv-modal .es-qv-links a:hover {
-    text-decoration: underline;
+    border: 2px solid #000;
+    background-color: #000;
+    box-shadow: inset 0 0 0 3px #fff;
   }
 
   #es-qv-modal .es-qv-buy {
     display: flex;
-    gap: 8px;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
   }
 
   #es-qv-modal .es-qv-qty {
     display: flex;
+    width: 120px;
     height: 46px;
+    flex: 0 0 120px;
     align-items: center;
-    border: 1px solid #bbb;
+    justify-content: space-between;
+    padding: 0 6px;
+    border: 1px solid #222;
+    border-radius: 30px;
   }
 
   #es-qv-modal .es-qv-qty button {
-    width: 34px;
+    width: 30px;
     height: 100%;
     border: 0;
-    background: #fff;
-    font-size: 19px;
+    background: none;
+    color: #222;
+    font-size: 20px;
     cursor: pointer;
   }
 
   #es-qv-modal .es-qv-qty output {
     min-width: 24px;
+    color: #222;
+    font-size: 15px;
     text-align: center;
   }
 
   #es-qv-modal .es-qv-add {
     position: relative;
     flex: 1;
-    min-height: 46px;
+    height: 46px;
     border: 0;
-    background: #8b0000;
+    border-radius: 30px;
+    background: #a33232;
     color: #fff;
     font: inherit;
-    font-size: 13px;
-    font-weight: 700;
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
     cursor: pointer;
   }
 
@@ -299,7 +300,6 @@
   #es-qv-modal .es-qv-add.is-loading {
     color: transparent;
     pointer-events: none;
-    animation: es-qv-add-pulse .7s ease-in-out infinite;
   }
 
   #es-qv-modal .es-qv-add.is-loading::after {
@@ -308,20 +308,12 @@
     left: 50%;
     width: 19px;
     height: 19px;
+    margin: -10px 0 0 -10px;
     border: 2px solid #fff;
     border-top-color: transparent;
     border-radius: 50%;
     content: "";
-    animation: es-qv-button-spin .7s linear infinite;
-  }
-
-  @keyframes es-qv-button-spin {
-    to { transform: translate(-50%, -50%) rotate(360deg); }
-  }
-
-  @keyframes es-qv-add-pulse {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-2px); }
+    animation: es-qv-spin .7s linear infinite;
   }
 
   #es-qv-modal .es-qv-wish {
@@ -331,58 +323,34 @@
     flex: 0 0 46px;
     align-items: center;
     justify-content: center;
-    border: 1px solid #bbb;
+    border: 1px solid #222;
+    border-radius: 50%;
     background: #fff;
-    color: #333;
+    color: #222;
     cursor: pointer;
   }
 
   #es-qv-modal .es-qv-wish.is-on {
-    border-color: #d20b32;
     color: #d20b32;
-  }
-
-  #es-qv-modal .es-qv-wish:hover {
-    border-color: #1681d3;
-    color: #1681d3;
-  }
-
-  #es-qv-modal .es-qv-wish.is-on:hover {
     border-color: #d20b32;
-    color: #d20b32;
   }
 
-  #es-qv-modal .es-qv-wish.is-on svg {
-    fill: currentColor;
-  }
-
-  #es-qv-modal .es-qv-status {
-    min-height: 22px;
-    margin: 12px 0 0;
-    color: #287348;
-    font-size: 13px;
-  }
-
-  #es-qv-modal .es-qv-status.is-error {
-    color: #b00020;
-  }
+  #es-qv-modal .es-qv-wish.is-on svg { fill: currentColor; }
 
   #es-qv-modal .es-qv-now {
     display: block;
     width: 100%;
-    min-height: 44px;
+    height: 46px;
     margin-top: 12px;
     border: 0;
-    background: #222;
+    border-radius: 30px;
+    background: #111;
     color: #fff;
     font: inherit;
-    font-size: 13px;
-    font-weight: 700;
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
     cursor: pointer;
-  }
-
-  #es-qv-modal .es-qv-now:hover {
-    background: #444;
   }
 
   #es-qv-modal .es-qv-now:disabled {
@@ -390,19 +358,238 @@
     cursor: not-allowed;
   }
 
+  #es-qv-modal .es-qv-status {
+    min-height: 20px;
+    margin: 10px 0 0;
+    color: #287348;
+    font-size: 13px;
+  }
+
+  #es-qv-modal .es-qv-status.is-error { color: #b00020; }
+
+  #es-qv-modal .es-qv-links {
+    display: flex;
+    gap: 22px;
+    margin-top: 18px;
+  }
+
+  #es-qv-modal .es-qv-links button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #222;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  #es-qv-modal .es-qv-links button:hover { text-decoration: underline; }
+
+  #es-qv-modal .es-qv-info {
+    margin-top: 18px;
+    color: #777;
+    font-size: 14px;
+    line-height: 1.9;
+  }
+
+  #es-qv-modal .es-qv-info-row strong {
+    color: #333;
+    font-weight: 400;
+  }
+
   #es-qv-modal .es-qv-more {
     display: inline-block;
-    margin-top: 12px;
+    margin-top: 10px;
     color: #222;
     font-size: 13px;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  /* ===== Second layer: Size Guide / Ask a Question (no X, no Back) ===== */
+
+  #es-qv-sub {
+    position: fixed;
+    inset: 0;
+    z-index: 100002;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(0, 0, 0, .45);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .25s ease, visibility .25s ease;
+  }
+
+  #es-qv-sub.is-open {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  #es-qv-sub .es-qv-sub-box {
+    width: min(570px, 100%);
+    max-height: 88vh;
+    overflow: auto;
+    background: #fff;
+    transform: translateY(14px);
+    transition: transform .25s ease;
+  }
+
+  #es-qv-sub.is-open .es-qv-sub-box { transform: none; }
+
+  #es-qv-sub .es-qv-sub-product {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px 30px;
+    background: #f5f5f5;
+  }
+
+  #es-qv-sub .es-qv-sub-product:empty { display: none; }
+
+  #es-qv-sub .es-qv-sub-thumb {
+    width: 80px;
+    height: 80px;
+    flex: 0 0 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #e9e9e9;
+  }
+
+  #es-qv-sub .es-qv-sub-name {
+    margin: 0 0 6px;
+    color: #222;
+    font-size: 14px;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  #es-qv-sub .es-qv-sub-price {
+    margin: 0;
+    color: #e0242b;
+    font-size: 15px;
+  }
+
+  #es-qv-sub .es-qv-sub-price s {
+    margin-right: 8px;
+    color: #777;
+  }
+
+  #es-qv-sub .es-qv-sub-body { padding: 28px 30px 30px; }
+
+  #es-qv-sub .es-qv-sub-title {
+    margin: 0 0 26px;
+    color: #1b1b1b;
+    font-size: 26px;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  #es-qv-sub .es-qv-form-field { margin-bottom: 16px; }
+
+  #es-qv-sub .es-qv-form-field label {
+    display: block;
+    margin-bottom: 8px;
+    color: #777;
+    font-size: 14px;
+  }
+
+  #es-qv-sub .es-qv-form-field input,
+  #es-qv-sub .es-qv-form-field textarea {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px;
+    border: 1px solid #d6d6d6;
+    border-radius: 0;
+    background: #fff;
+    color: #222;
+    font: inherit;
+    font-size: 14px;
+    box-sizing: border-box;
+  }
+
+  #es-qv-sub .es-qv-form-field textarea {
+    height: 150px;
+    padding: 10px 12px;
+    resize: vertical;
+  }
+
+  #es-qv-sub .es-qv-send {
+    width: 100%;
+    height: 48px;
+    margin-top: 6px;
+    border: 0;
+    border-radius: 0;
+    background: #a33232;
+    color: #fff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  #es-qv-sub .es-qv-send:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+  }
+
+  #es-qv-sub .es-qv-panel-status {
+    min-height: 20px;
+    margin: 12px 0 0;
+    color: #287348;
+    font-size: 13px;
+    text-align: center;
+  }
+
+  #es-qv-sub .es-qv-panel-status.is-error { color: #b00020; }
+
+  #es-qv-sub .es-qv-size-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+  }
+
+  #es-qv-sub .es-qv-size-grid h3 {
+    margin: 0 0 10px;
+    color: #222;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  #es-qv-sub .es-qv-size-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  #es-qv-sub .es-qv-size-table th,
+  #es-qv-sub .es-qv-size-table td {
+    padding: 9px 6px;
+    border: 1px solid #222;
+    color: #222;
+    text-align: center;
+  }
+
+  #es-qv-sub .es-qv-size-table th {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  #es-qv-sub .es-qv-size-note {
+    margin: 18px 0 0;
+    color: #555;
+    font-size: 13px;
+    text-align: center;
   }
 
   @media (max-width: 700px) {
     #es-qv-modal { padding: 12px; }
-    #es-qv-modal .es-qv-box {
-      display: block;
-      max-height: 92vh;
-    }
+    #es-qv-modal .es-qv-inner { display: block; max-height: 92vh; }
     #es-qv-modal .es-qv-gallery,
     #es-qv-modal .es-qv-image {
       min-height: 0;
@@ -410,19 +597,20 @@
       aspect-ratio: 1 / 1;
     }
     #es-qv-modal .es-qv-details { padding: 22px 18px; }
-    #es-qv-modal .es-qv-title { font-size: 18px; }
+    #es-qv-modal .es-qv-close { top: -8px; right: -8px; }
+    #es-qv-sub { padding: 12px; }
+    #es-qv-sub .es-qv-sub-product { padding: 14px 18px; }
+    #es-qv-sub .es-qv-sub-body { padding: 22px 18px 24px; }
+    #es-qv-sub .es-qv-sub-title { font-size: 22px; }
+    #es-qv-sub .es-qv-size-grid { grid-template-columns: 1fr; }
   }
 
   @media (prefers-reduced-motion: reduce) {
     #es-qv-modal,
-    #es-qv-modal .es-qv-box {
-      transition: none;
-    }
-    .es-qv-spinner,
-    #es-qv-modal .es-qv-add.is-loading::after,
-    #es-qv-modal .es-qv-add.is-loading {
-      animation-duration: 1.5s;
-    }
+    #es-qv-modal .es-qv-box,
+    #es-qv-sub,
+    #es-qv-sub .es-qv-sub-box { transition: none; }
+    .es-qv-spinner { animation-duration: 1.5s; }
   }
 </style>
 
@@ -432,25 +620,69 @@
 
     var rootUrl = (window.Shopify && Shopify.routes && Shopify.routes.root) || '/';
     var moneyFormat = {{ shop.money_format | json }};
+
+    /* ---------- Main quick view popup ---------- */
+
     var modal = document.createElement('div');
     modal.id = 'es-qv-modal';
     modal.innerHTML =
       '<div class="es-qv-box" role="dialog" aria-modal="true" aria-labelledby="es-qv-title" tabindex="-1">' +
         '<button type="button" class="es-qv-close" aria-label="Close quick view">&times;</button>' +
-        '<div class="es-qv-gallery"><img class="es-qv-image" alt=""><button type="button" class="es-qv-gallery-nav es-qv-prev" aria-label="Previous image">&#8249;</button><button type="button" class="es-qv-gallery-nav es-qv-next" aria-label="Next image">&#8250;</button></div>' +
-        '<div class="es-qv-details"><h2 class="es-qv-title" id="es-qv-title"></h2><div class="es-qv-price"></div>' +
-          '<p class="es-qv-shipping"></p><p class="es-qv-description"></p><div class="es-qv-options"></div>' +
-          '<div class="es-qv-buy"><div class="es-qv-qty"><button type="button" data-qv-qty="-1" aria-label="Decrease quantity">&minus;</button><output>1</output><button type="button" data-qv-qty="1" aria-label="Increase quantity">+</button></div>' +
-            '<button type="button" class="es-qv-add">Add to cart</button>' +
-            '<button type="button" class="es-qv-wish" aria-label="Add to wishlist"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></button>' +
-          '</div><button type="button" class="es-qv-now">Buy it now</button><p class="es-qv-status" role="status" aria-live="polite"></p>' +
-          '<div class="es-qv-links"><a class="es-qv-size-guide" href="' + rootUrl + 'pages/size-chart">Size Guide</a><a class="es-qv-ask" href="' + rootUrl + 'pages/contact">Ask a Question</a></div>' +
-          '<div class="es-qv-info"></div><a class="es-qv-more">View product details</a></div>' +
+        '<div class="es-qv-inner">' +
+          '<div class="es-qv-gallery">' +
+            '<span class="es-qv-badge" hidden></span>' +
+            '<img class="es-qv-image" alt="">' +
+            '<button type="button" class="es-qv-gallery-nav es-qv-prev" aria-label="Previous image">&#8249;</button>' +
+            '<button type="button" class="es-qv-gallery-nav es-qv-next" aria-label="Next image">&#8250;</button>' +
+          '</div>' +
+          '<div class="es-qv-details">' +
+            '<h2 class="es-qv-title" id="es-qv-title"></h2>' +
+            '<div class="es-qv-price"></div>' +
+            '<p class="es-qv-shipping"></p>' +
+            '<p class="es-qv-description"></p>' +
+            '<div class="es-qv-options"></div>' +
+            '<div class="es-qv-buy">' +
+              '<div class="es-qv-qty">' +
+                '<button type="button" data-qv-qty="-1" aria-label="Decrease quantity">&minus;</button>' +
+                '<output>1</output>' +
+                '<button type="button" data-qv-qty="1" aria-label="Increase quantity">+</button>' +
+              '</div>' +
+              '<button type="button" class="es-qv-add">Add to cart</button>' +
+              '<button type="button" class="es-qv-wish" aria-label="Add to wishlist">' +
+                '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg>' +
+              '</button>' +
+            '</div>' +
+            '<button type="button" class="es-qv-now">Buy it now</button>' +
+            '<p class="es-qv-status" role="status" aria-live="polite"></p>' +
+            '<div class="es-qv-links">' +
+              '<button type="button" class="es-qv-open-size">Size Guide</button>' +
+              '<button type="button" class="es-qv-open-ask">Ask a Question</button>' +
+            '</div>' +
+            '<div class="es-qv-info"></div>' +
+            '<a class="es-qv-more">View product details</a>' +
+          '</div>' +
+        '</div>' +
       '</div>';
     document.body.appendChild(modal);
 
+    /* ---------- Second layer popup (sirf bahar click / Escape se band) ---------- */
+
+    var sub = document.createElement('div');
+    sub.id = 'es-qv-sub';
+    sub.setAttribute('aria-hidden', 'true');
+    sub.innerHTML =
+      '<div class="es-qv-sub-box" role="dialog" aria-modal="true" tabindex="-1">' +
+        '<div class="es-qv-sub-product"></div>' +
+        '<div class="es-qv-sub-body"></div>' +
+      '</div>';
+    document.body.appendChild(sub);
+
     var box = modal.querySelector('.es-qv-box');
     var image = modal.querySelector('.es-qv-image');
+    var badge = modal.querySelector('.es-qv-badge');
+    var subBox = sub.querySelector('.es-qv-sub-box');
+    var subProduct = sub.querySelector('.es-qv-sub-product');
+    var subBody = sub.querySelector('.es-qv-sub-body');
     var currentVariant = null;
     var selectedOptions = [];
     var optionDefinitions = [];
@@ -608,15 +840,6 @@
         availability.appendChild(availabilityValue);
         info.appendChild(availability);
       }
-      if (product.tags && product.tags.length) {
-        var categories = document.createElement('div');
-        categories.className = 'es-qv-info-row';
-        categories.textContent = 'Categories: ';
-        var categoryValue = document.createElement('strong');
-        categoryValue.textContent = product.tags.join(', ');
-        categories.appendChild(categoryValue);
-        info.appendChild(categories);
-      }
     }
 
     function renderVariant() {
@@ -626,6 +849,8 @@
       var buyNow = modal.querySelector('.es-qv-now');
       price.innerHTML = '';
       add.textContent = editingItem ? 'Replace item' : 'Add to cart';
+      badge.hidden = true;
+
       if (!variant) {
         price.textContent = 'Unavailable';
         add.textContent = 'Unavailable';
@@ -636,17 +861,19 @@
           compare.className = 'es-qv-compare';
           compare.innerHTML = money(variant.compare_at_price);
           price.appendChild(compare);
-          var savings = document.createElement('span');
-          savings.className = 'es-qv-savings';
-          savings.innerHTML = 'Save ' + money(variant.compare_at_price - variant.price);
-          price.appendChild(savings);
+
+          var percent = Math.round((variant.compare_at_price - variant.price) * 100 / variant.compare_at_price);
+          badge.textContent = '-' + percent + '%';
+          badge.hidden = false;
         }
         var current = document.createElement('span');
         current.innerHTML = money(variant.price);
         price.appendChild(current);
+
         add.textContent = variant.available ? 'Add to cart' : 'Sold out';
         buyNow.textContent = variant.available ? 'Buy it now' : 'Sold out';
         add.disabled = buyNow.disabled = !variant.available;
+
         if (variant.featured_image && variant.featured_image.src) {
           var src = variant.featured_image.src.split('?')[0];
           var found = imageUrls.map(function (url) { return url.split('?')[0]; }).indexOf(src);
@@ -660,11 +887,13 @@
       if (!imageUrls.length) return;
       imageIndex = (index + imageUrls.length) % imageUrls.length;
       image.src = imageUrls[imageIndex];
+      image.alt = product && product.title ? product.title : '';
       modal.querySelector('.es-qv-prev').hidden = imageUrls.length < 2;
       modal.querySelector('.es-qv-next').hidden = imageUrls.length < 2;
     }
 
     function renderProduct(data, handle, url, cartItem) {
+      closeSub();
       product = data;
       editingItem = cartItem || null;
       variants = data.variants || [];
@@ -672,8 +901,9 @@
       imageIndex = 0;
       quantity = cartItem ? Math.max(1, Number(cartItem.quantity) || 1) : 1;
       modal.querySelector('.es-qv-title').textContent = data.title || '';
-      modal.querySelector('.es-qv-more').href = url;
+      modal.querySelector('.es-qv-more').dataset.url = url || '';
       modal.querySelector('.es-qv-qty output').textContent = quantity;
+
       var shipping = modal.querySelector('.es-qv-shipping');
       shipping.innerHTML = '';
       var shippingLink = document.createElement('a');
@@ -681,6 +911,7 @@
       shippingLink.textContent = 'Shipping';
       shipping.appendChild(shippingLink);
       shipping.appendChild(document.createTextNode(' calculated at checkout.'));
+
       var description = (data.description || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
       var descriptionElement = modal.querySelector('.es-qv-description');
       descriptionElement.hidden = !description;
@@ -696,7 +927,9 @@
           if (value && values.indexOf(value) < 0) values.push(value);
         });
         return { index: index, name: name, values: values };
-      }).filter(function (option) { return option.name !== 'Title' && option.values.length > 1; });
+      }).filter(function (option) {
+        return option.name !== 'Title' && option.values.length > 0;
+      });
 
       var initial = cartItem
         ? variants.filter(function (variant) { return Number(variant.id) === Number(cartItem.variantId); })[0]
@@ -715,7 +948,196 @@
       setStatus('');
     }
 
+    /* ---------- Second layer: Size Guide / Ask a Question ---------- */
+
+    function el(tag, className, text) {
+      var node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text != null) node.textContent = text;
+      return node;
+    }
+
+    function isSubOpen() {
+      return sub.classList.contains('is-open');
+    }
+
+    function buildSizeTable(title, rows) {
+      var wrap = el('div');
+      wrap.appendChild(el('h3', '', title));
+      var table = el('table', 'es-qv-size-table');
+      var thead = el('thead');
+      var headRow = el('tr');
+      headRow.appendChild(el('th', '', 'UK'));
+      headRow.appendChild(el('th', '', 'EUR ENGLISH SHOES'));
+      thead.appendChild(headRow);
+      table.appendChild(thead);
+      var tbody = el('tbody');
+      rows.forEach(function (row) {
+        var tr = el('tr');
+        tr.appendChild(el('td', '', row[0]));
+        tr.appendChild(el('td', '', row[1]));
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      wrap.appendChild(table);
+      return wrap;
+    }
+
+    function buildSizeGuide() {
+      subBody.appendChild(el('h2', 'es-qv-sub-title', 'Size Guide'));
+      var grid = el('div', 'es-qv-size-grid');
+      grid.appendChild(buildSizeTable('Gents', [
+        ['39', '6'], ['40', '7'], ['41', '8'], ['42', '9'],
+        ['43', '10'], ['44', '11'], ['45', '12']
+      ]));
+      grid.appendChild(buildSizeTable('Ladies', [
+        ['36', '6'], ['37', '7'], ['38', '8'], ['39', '9'],
+        ['40', '10'], ['41', '11'], ['42', '12']
+      ]));
+      subBody.appendChild(grid);
+      subBody.appendChild(el('p', 'es-qv-size-note', 'For more info contact us: 0300-6346442'));
+    }
+
+    function buildAskProductHeader() {
+      if (imageUrls.length) {
+        var thumb = el('img', 'es-qv-sub-thumb');
+        thumb.src = imageUrls[0];
+        thumb.alt = product && product.title ? product.title : '';
+        subProduct.appendChild(thumb);
+      }
+      var info = el('div');
+      info.appendChild(el('p', 'es-qv-sub-name', product ? product.title : ''));
+      var priceLine = el('p', 'es-qv-sub-price');
+      if (currentVariant) {
+        if (currentVariant.compare_at_price && currentVariant.compare_at_price > currentVariant.price) {
+          priceLine.appendChild(el('s', '', money(currentVariant.compare_at_price)));
+        }
+        priceLine.appendChild(document.createTextNode(money(currentVariant.price)));
+      }
+      info.appendChild(priceLine);
+      subProduct.appendChild(info);
+    }
+
+    function buildAskForm() {
+      subBody.appendChild(el('h2', 'es-qv-sub-title', 'Ask a Question'));
+
+      var form = el('form', 'es-qv-ask-form');
+      form.noValidate = true;
+
+      function field(labelText, input) {
+        var wrap = el('div', 'es-qv-form-field');
+        var label = el('label', '', labelText);
+        var id = 'es-qv-f-' + Math.random().toString(36).slice(2, 8);
+        input.id = id;
+        label.htmlFor = id;
+        wrap.appendChild(label);
+        wrap.appendChild(input);
+        return wrap;
+      }
+
+      var name = el('input');
+      name.type = 'text';
+      name.name = 'name';
+      var email = el('input');
+      email.type = 'email';
+      email.name = 'email';
+      var phone = el('input');
+      phone.type = 'tel';
+      phone.name = 'phone';
+      var message = el('textarea');
+      message.name = 'message';
+
+      form.appendChild(field('Your Name (required)', name));
+      form.appendChild(field('Your Email (required)', email));
+      form.appendChild(field('Your Phone Number', phone));
+      form.appendChild(field('Your Message', message));
+
+      var send = el('button', 'es-qv-send', 'Send');
+      send.type = 'submit';
+      form.appendChild(send);
+
+      var status = el('p', 'es-qv-panel-status');
+      status.setAttribute('role', 'status');
+      form.appendChild(status);
+
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        status.textContent = '';
+        status.classList.remove('is-error');
+
+        if (!name.value.trim() || !email.value.trim()) {
+          status.textContent = 'Name aur email zaroori hain.';
+          status.classList.add('is-error');
+          return;
+        }
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
+          status.textContent = 'Sahi email address likhein.';
+          status.classList.add('is-error');
+          return;
+        }
+
+        var body = new URLSearchParams();
+        body.append('form_type', 'contact');
+        body.append('utf8', '✓');
+        body.append('contact[name]', name.value.trim());
+        body.append('contact[email]', email.value.trim());
+        body.append('contact[phone]', phone.value.trim());
+        var text = message.value.trim();
+        if (product && product.title) {
+          text = 'Product: ' + product.title + (product.handle ? ' (' + product.handle + ')' : '') + '\n\n' + text;
+        }
+        body.append('contact[body]', text);
+
+        send.disabled = true;
+        send.textContent = 'Sending...';
+
+        fetch(rootUrl + 'contact', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: body.toString()
+        }).then(function (response) {
+          if (!response.ok) throw new Error('Message send nahi ho saka. Dobara koshish karein.');
+          form.innerHTML = '';
+          form.appendChild(el('p', 'es-qv-panel-status', 'Aap ka message bhej diya gaya hai. Shukriya!'));
+        }).catch(function (error) {
+          status.textContent = error.message || 'Kuch masla hua.';
+          status.classList.add('is-error');
+          send.disabled = false;
+          send.textContent = 'Send';
+        });
+      });
+
+      subBody.appendChild(form);
+    }
+
+    function openSub(type) {
+      subBody.innerHTML = '';
+      subProduct.innerHTML = '';
+      if (type === 'size') {
+        buildSizeGuide();
+      } else {
+        buildAskProductHeader();
+        buildAskForm();
+      }
+      sub.classList.add('is-open');
+      sub.setAttribute('aria-hidden', 'false');
+      subBox.scrollTop = 0;
+      subBox.focus();
+    }
+
+    function closeSub() {
+      if (!isSubOpen()) return;
+      sub.classList.remove('is-open');
+      sub.setAttribute('aria-hidden', 'true');
+      subBody.innerHTML = '';
+      subProduct.innerHTML = '';
+      box.focus();
+    }
+
+    /* ---------- Quick view open / close ---------- */
+
     function close() {
+      closeSub();
       modal.classList.remove('is-open');
       var cartDrawer = document.getElementById('pgc');
       document.body.style.overflow = cartDrawer && cartDrawer.classList.contains('is-open') ? 'hidden' : '';
@@ -785,6 +1207,12 @@
       });
     }
 
+    function showModal() {
+      modal.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+      box.focus();
+    }
+
     function openForCartItem(item) {
       if (loading || !item || !item.handle) return Promise.resolve(false);
       loading = true;
@@ -796,9 +1224,7 @@
         return response.json();
       }).then(function (data) {
         renderProduct(data, item.handle, item.url, item);
-        modal.classList.add('is-open');
-        document.body.style.overflow = 'hidden';
-        box.focus();
+        showModal();
         loading = false;
         return true;
       }).catch(function (error) {
@@ -827,9 +1253,7 @@
         var elapsed = Date.now() - started;
         window.setTimeout(function () {
           renderProduct(data, trigger.dataset.productHandle, trigger.dataset.productUrl, null);
-          modal.classList.add('is-open');
-          document.body.style.overflow = 'hidden';
-          box.focus();
+          showModal();
           trigger.classList.remove('is-loading');
           trigger.removeAttribute('aria-busy');
           trigger.setAttribute('aria-label', trigger.dataset.oldLabel);
@@ -844,15 +1268,36 @@
       });
     }
 
+    /* ---------- Events ---------- */
+
+    // Second layer: sirf bahar click se band hoti hai
+    sub.addEventListener('click', function (event) {
+      if (event.target === sub) closeSub();
+    });
+
     document.addEventListener('click', function (event) {
-      var trigger = event.target.closest('[data-es-quick-view]');
-      if (trigger) {
-        event.preventDefault();
-        open(trigger);
+      if (!modal.classList.contains('is-open')) {
+        var trigger = event.target.closest('[data-es-quick-view]');
+        if (trigger) {
+          event.preventDefault();
+          open(trigger);
+        }
         return;
       }
+
+      // Second layer khuli ho to uske andar ke clicks (inputs, submit) ko chhor dein
+      if (isSubOpen()) return;
+
       if (event.target === modal || event.target.closest('.es-qv-close')) {
         close();
+        return;
+      }
+      if (event.target.closest('.es-qv-open-size')) {
+        openSub('size');
+        return;
+      }
+      if (event.target.closest('.es-qv-open-ask')) {
+        openSub('ask');
         return;
       }
       if (event.target.closest('.es-qv-prev')) {
@@ -865,7 +1310,7 @@
       }
 
       var optionButton = event.target.closest('.es-qv-option-value');
-      if (optionButton && modal.classList.contains('is-open')) {
+      if (optionButton) {
         selectedOptions[Number(optionButton.dataset.optionIndex)] = optionButton.dataset.optionValue;
         currentVariant = findVariant();
         renderOptions();
@@ -875,7 +1320,7 @@
       }
 
       var qtyButton = event.target.closest('[data-qv-qty]');
-      if (qtyButton && modal.classList.contains('is-open')) {
+      if (qtyButton) {
         quantity = Math.max(1, quantity + Number(qtyButton.dataset.qvQty));
         modal.querySelector('.es-qv-qty output').textContent = quantity;
         return;
@@ -905,11 +1350,25 @@
       }
     });
 
+    modal.querySelector('.es-qv-more').addEventListener('click', function () {
+      var url = this.dataset.url;
+      if (url) window.location.href = url;
+    });
+
     document.addEventListener('keydown', function (event) {
+      if (isSubOpen()) {
+        if (event.key === 'Escape') closeSub();
+        return;
+      }
       if (!modal.classList.contains('is-open')) return;
-      if (event.key === 'Escape') close();
+
+      if (event.key === 'Escape') {
+        close();
+        return;
+      }
+
       if (event.key === 'Tab') {
-        var focusable = modal.querySelectorAll('button:not([disabled]), select:not([disabled]), a[href]');
+        var focusable = modal.querySelectorAll('button:not([disabled]), a[href]');
         if (!focusable.length) return;
         var first = focusable[0];
         var last = focusable[focusable.length - 1];
